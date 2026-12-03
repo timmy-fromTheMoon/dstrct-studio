@@ -2,7 +2,8 @@ export function mountBrandFilm({ reducedMotion } = {}) {
   const film = document.querySelector('.brand-film');
   if (!film || reducedMotion || window.scrollY > 24 || location.hash) return () => {};
 
-  const mark = film.querySelector('img');
+  const images = Array.from(film.querySelectorAll('.brand-film-mark img'));
+  const [mark] = images;
   const skip = film.querySelector('button');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   let running = false;
@@ -48,8 +49,8 @@ export function mountBrandFilm({ reducedMotion } = {}) {
     timer = setTimeout(finish, 2300);
   }
 
-  if (mark.complete && mark.naturalWidth) start();
-  else mark.decode().then(start, () => {});
+  if (images.every((image) => image.complete && image.naturalWidth)) start();
+  else Promise.allSettled(images.map((image) => image.decode())).then(start);
 
   return finish;
 }

@@ -6,7 +6,7 @@
   display: grid;
   place-items: center;
   isolation: isolate;
-  overflow: clip;
+  overflow: hidden;
   background: #06070a;
   color: #f4f5f2;
 }
@@ -17,12 +17,9 @@
 
 .brand-field {
   position: absolute;
-  inset: -54%;
+  inset: -28% -43%;
   z-index: -1;
-  background:
-    radial-gradient(ellipse at 34% 64%, #675af5ab 0%, #352b9c84 22%, transparent 52%),
-    radial-gradient(ellipse at 69% 39%, #aaf8d7ce 0%, #35a99787 21%, transparent 51%),
-    radial-gradient(ellipse at 48% 49%, #345793 0%, #182341a3 27%, transparent 58%);
+  background: linear-gradient(112deg, #332778 0%, #4a43ad 19%, #405da2 40%, #367d92 61%, #53a897 81%, #79bfa8 100%);
   animation: brand-field-travel var(--brand-film-duration) both;
 }
 
@@ -33,24 +30,19 @@
   animation: brand-mark-pop var(--brand-film-duration) both;
 }
 
-.brand-film-mark img,
-.brand-film-spectrum {
+.brand-film-mark img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.brand-film-mark img {
+.brand-film-ink {
   animation: brand-mark-settle var(--brand-film-duration) both;
 }
 
 .brand-film-spectrum {
-  background: linear-gradient(108deg, #a5a1ff 9%, #7160ff 27%, #78a8ff 43%, #d7efff 53%, #b8ffdc 68%, #6df2c9 86%);
-  background-size: 245% 100%;
-  -webkit-mask: url('./assets/district-reveal.webp') center / 100% 100% no-repeat;
-  mask: url('./assets/district-reveal.webp') center / 100% 100% no-repeat;
-  animation: brand-spectrum-travel var(--brand-film-duration) both;
+  animation: brand-spectrum-settle var(--brand-film-duration) both;
 }
 
 .brand-film-skip {
@@ -70,10 +62,10 @@
 #hero-title:focus { outline: none; }
 
 @keyframes brand-field-travel {
-  0% { opacity: 0; transform: translate3d(-15%, 13%, 0) rotate(-19deg) scale(.86); }
+  0% { opacity: 0; transform: translate3d(15%, -12%, 0); }
   16% { opacity: 1; }
-  39% { opacity: .66; }
-  68%, 100% { opacity: 0; transform: translate3d(18%, -14%, 0) rotate(20deg); }
+  36% { opacity: .75; }
+  69%, 100% { opacity: 0; transform: translate3d(-15%, 12%, 0); }
 }
 
 @keyframes brand-mark-pop {
@@ -84,15 +76,15 @@
 }
 
 @keyframes brand-mark-settle {
-  0%, 25% { opacity: 0; }
-  44% { opacity: .65; }
-  65%, 100% { opacity: 1; }
+  0%, 22% { opacity: 0; }
+  43% { opacity: .76; }
+  63%, 100% { opacity: 1; }
 }
 
-@keyframes brand-spectrum-travel {
-  0%, 5% { opacity: 0; background-position: 0% 50%; }
-  19%, 36% { opacity: 1; }
-  68%, 100% { opacity: 0; background-position: 100% 50%; }
+@keyframes brand-spectrum-settle {
+  0%, 5% { opacity: 0; }
+  19%, 34% { opacity: 1; }
+  66%, 100% { opacity: 0; }
 }
 
 @keyframes brand-film-close {
