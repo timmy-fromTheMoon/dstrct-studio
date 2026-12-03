@@ -1,7 +1,7 @@
 import { mountBrandFilm } from './brand-film.js?v=sweep';
-import { mountScrollGuide } from './scroll-guide.js';
+import { mountScrollGuide } from './scroll-guide.js?v=drawn-opening';
 import { mountSoftScroll } from './soft-scroll.js';
-import { mountIntroMotion } from './intro-motion.js';
+import { mountIntroMotion } from './intro-motion.js?v=drawn-opening';
 import { mountStudioOrbit } from './studio-orbit.js';
 import { mountStudioScenes } from './studio-scenes.js';
 import { mountStudioInsights } from './studio-insights.js';

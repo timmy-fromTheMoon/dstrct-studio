@@ -8,18 +8,19 @@
   <title>d/str/ct. Studio | Design with a pulse</title>
   <link rel="icon" href="./assets/icon.png" type="image/png">
   <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/district-reveal.webp" as="image" media="(prefers-reduced-motion: no-preference)">
-  <link rel="preload" href="./assets/district-spectrum.webp" as="image" media="(prefers-reduced-motion: no-preference)">
+  <link rel="preload" href="./assets/district-wordmark.svg" as="image">
+  <link rel="preload" href="./assets/district-wordmark-spectrum.svg" as="image" media="(prefers-reduced-motion: no-preference)">
   <link rel="stylesheet" href="./studio.css?v=period">
-  <link rel="stylesheet" href="./brand-mark.css">
-  <link rel="stylesheet" href="./brand-film.css?v=period">
+  <link rel="stylesheet" href="./brand-mark.css?v=wordmark">
+  <link rel="stylesheet" href="./brand-film.css?v=wordmark">
   <link rel="stylesheet" href="./intro-motion.css">
+  <link rel="stylesheet" href="./drawn-opening.css">
   <link rel="stylesheet" href="./studio-orbit.css">
   <link rel="stylesheet" href="./studio-scenes.css">
   <link rel="stylesheet" href="./studio-insights.css">
   <link rel="stylesheet" href="./glyph-pit.css">
   <link rel="stylesheet" href="./scroll-chapters.css">
-  <script type="module" src="./studio.js?v=soft-scroll"></script>
+  <script type="module" src="./studio.js?v=drawn-opening"></script>
 </head>
 <body>
   <canvas class="scroll-guide-canvas" data-guide-canvas aria-hidden="true" hidden></canvas>
@@ -28,8 +29,8 @@
     <div class="brand-field" aria-hidden="true"></div>
     <div class="brand-film-content">
       <div class="brand-film-mark" aria-hidden="true">
-        <span class="district-mark brand-film-ink"><img src="./assets/district-reveal.webp" width="750" height="151" alt=""></span>
-        <span class="district-mark brand-film-spectrum"><img src="./assets/district-spectrum.webp" width="750" height="151" alt=""></span>
+        <span class="district-mark brand-film-ink"><img src="./assets/district-wordmark.svg" width="750" height="151" alt=""><span class="district-period"></span></span>
+        <span class="district-mark brand-film-spectrum"><img src="./assets/district-wordmark-spectrum.svg" width="750" height="151" alt=""><span class="district-period"></span></span>
       </div>
       <p class="brand-film-tagline"><span>Digital</span> <span>web</span> <span>design</span></p>
     </div>
@@ -37,7 +38,7 @@
   </section>
   <header class="topbar">
     <div class="topbar-inner shell">
-      <a class="wordmark district-mark" href="./" aria-label="d/str/ct. Studio home"><img src="./assets/district-logo.webp" alt="d/str/ct." width="750" height="151"></a>
+      <a class="wordmark district-mark" href="./" aria-label="d/str/ct. Studio home"><img src="./assets/district-wordmark.svg" alt="d/str/ct." width="750" height="151"><span class="district-period" aria-hidden="true"></span></a>
       <nav class="main-nav" id="main-nav" aria-label="Main">
         <a href="#approach" data-chapter-link>Approach</a>
         <a href="#work" data-chapter-link>Work</a>
@@ -69,9 +70,19 @@
           <figure class="opener-tile" data-crop="surge"><img src="./assets/motion-surge.webp" width="1200" height="800" alt=""></figure>
         </div>
         <div class="opener-copy">
+          <span data-drawn-rule aria-hidden="true"></span>
           <p class="eyebrow opener-kicker">Independent digital studio</p>
           <h1 id="hero-title" tabindex="-1"><span class="opener-mask"><span>Design with</span></span> <span class="opener-mask"><span>a <em>pulse.</em></span></span></h1>
           <p class="opener-summary">Web design, digital identity, and experiences built to move.</p>
+        </div>
+        <div class="drawn-opening" data-drawn-diagram>
+          <figure class="drawn-frame" data-drawn-frame aria-hidden="true">
+            <img src="./assets/motion-surge.webp" width="1200" height="800" alt="" decoding="async">
+          </figure>
+          <span class="drawn-hub" data-drawn-hub aria-hidden="true"></span>
+          <a class="drawn-node drawn-node--approach" data-drawn-node href="#approach" tabindex="-1" aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Approach</a>
+          <a class="drawn-node drawn-node--work" data-drawn-node href="#work" tabindex="-1" aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Work</a>
+          <a class="drawn-node drawn-node--studio" data-drawn-node href="#studio" tabindex="-1" aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Studio</a>
         </div>
         <div class="shell opener-controls">
           <a class="scroll-link eyebrow" href="#introduce"><span class="scroll-glyph" aria-hidden="true"></span> Scroll to explore</a>
@@ -286,7 +297,7 @@
 
   <footer class="footer">
     <div class="shell footer-inner">
-      <a class="wordmark district-mark" href="#top" aria-label="d/str/ct. Studio, back to top"><img src="./assets/district-logo.webp" alt="d/str/ct." width="750" height="151"></a>
+      <a class="wordmark district-mark" href="#top" aria-label="d/str/ct. Studio, back to top"><img src="./assets/district-wordmark.svg" alt="d/str/ct." width="750" height="151"><span class="district-period" aria-hidden="true"></span></a>
       <p>Independent digital design and development</p>
       <a class="developer-link" href="https://dstrct-studio.elegantchip2.chatgpt.site/developers/"><span class="terminal" aria-hidden="true">&gt;_</span> Developers</a>
     </div>

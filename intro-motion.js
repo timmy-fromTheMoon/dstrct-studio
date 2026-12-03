@@ -113,7 +113,7 @@ export function mountIntroMotion({ reducedMotion = false } = {}) {
   function paint() {
     frame = 0;
     if (!reducedMotion) {
-      paintOpening();
+      if (!root.classList.contains('has-drawn-opening')) paintOpening();
       paintStatement();
       const contactBox = contact.getBoundingClientRect();
       if (contactBox.bottom > 0 && contactBox.top < innerHeight) {
@@ -135,7 +135,7 @@ export function mountIntroMotion({ reducedMotion = false } = {}) {
   }
 
   function move(event) {
-    if (!finePointer.matches || event.pointerType === 'touch') return;
+    if (root.classList.contains('has-drawn-opening') || !finePointer.matches || event.pointerType === 'touch') return;
     const bounds = stage.getBoundingClientRect();
     aimedX = ((event.clientX - bounds.left) / bounds.width - .5) * 51;
     aimedY = ((event.clientY - bounds.top) / bounds.height - .5) * 34;
