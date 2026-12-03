@@ -1,4 +1,4 @@
-import { mountBrandFilm } from './brand-film.js';
+import { mountBrandFilm } from './brand-film.js?v=sweep';
 import { mountIntroMotion } from './intro-motion.js';
 import { mountStudioOrbit } from './studio-orbit.js';
 import { mountStudioScenes } from './studio-scenes.js';

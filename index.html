@@ -11,25 +11,28 @@
   <link rel="preload" href="./assets/district-reveal.webp" as="image" media="(prefers-reduced-motion: no-preference)">
   <link rel="preload" href="./assets/district-spectrum.webp" as="image" media="(prefers-reduced-motion: no-preference)">
   <link rel="stylesheet" href="./studio.css">
-  <link rel="stylesheet" href="./brand-film.css?v=wash">
+  <link rel="stylesheet" href="./brand-film.css?v=sweep">
   <link rel="stylesheet" href="./intro-motion.css">
   <link rel="stylesheet" href="./studio-orbit.css">
   <link rel="stylesheet" href="./studio-scenes.css">
   <link rel="stylesheet" href="./studio-insights.css">
   <link rel="stylesheet" href="./glyph-pit.css">
-  <script type="module" src="./studio.js"></script>
+  <script type="module" src="./studio.js?v=sweep"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <div class="brand-film" hidden>
+  <section class="brand-film" id="top" aria-label="d/str/ct Studio">
     <div class="brand-field" aria-hidden="true"></div>
-    <div class="brand-film-mark" aria-hidden="true">
-      <img class="brand-film-ink" src="./assets/district-reveal.webp" width="750" height="151" alt="">
-      <img class="brand-film-spectrum" src="./assets/district-spectrum.webp" width="750" height="151" alt="">
+    <div class="brand-film-content">
+      <div class="brand-film-mark" aria-hidden="true">
+        <img class="brand-film-ink" src="./assets/district-reveal.webp" width="750" height="151" alt="">
+        <img class="brand-film-spectrum" src="./assets/district-spectrum.webp" width="750" height="151" alt="">
+      </div>
+      <p class="brand-film-tagline"><span>Digital</span> <span>web</span> <span>design</span></p>
     </div>
-    <button class="brand-film-skip eyebrow" type="button">Skip intro</button>
-  </div>
-  <header class="topbar" id="top">
+    <a class="brand-film-skip eyebrow" href="#main">Explore studio</a>
+  </section>
+  <header class="topbar">
     <div class="topbar-inner shell">
       <a class="wordmark" href="./" aria-label="d/str/ct studio home"><img src="./assets/district-logo.webp" alt="d/str/ct" width="750" height="151"></a>
       <nav class="main-nav" id="main-nav" aria-label="Main">
