@@ -1,3 +1,5 @@
+import { appendThreadCurve, appendThreadLine } from './thread-path.js';
+
 const clamp = (value) => Math.min(1, Math.max(0, value));
 const lerp = (from, to, amount) => from + (to - from) * amount;
 export function cue(value, start, end) {
@@ -70,12 +72,10 @@ function frameVertices({ left, right, top, bottom, width, height }) {
   ];
 }
 
-function setNodeActive(link, active) {
-  const hidden = String(!active && document.activeElement !== link);
-  if (link.getAttribute('aria-hidden') !== hidden) link.setAttribute('aria-hidden', hidden);
-  if (link.hasAttribute('data-node-active') === active) return;
-  link.toggleAttribute('data-node-active', active);
-  link.tabIndex = active ? 0 : -1;
+function setNodeVisible(node, active) {
+  const hidden = String(!active);
+  if (node.getAttribute('aria-hidden') !== hidden) node.setAttribute('aria-hidden', hidden);
+  node.toggleAttribute('data-node-active', active);
 }
 
 export function createDrawnOpening(opener, context) {
@@ -85,9 +85,9 @@ export function createDrawnOpening(opener, context) {
   const art = stage?.querySelector('[data-drawn-frame]');
   const rule = stage?.querySelector('[data-drawn-rule]');
   const copy = stage?.querySelector('.opener-copy');
-  const nodes = [...(diagram?.querySelectorAll('[data-drawn-node]') ?? [])].map((link) => ({
-    link,
-    pin: link.querySelector('[data-node-pin]'),
+  const nodes = [...(diagram?.querySelectorAll('[data-drawn-node]') ?? [])].map((node) => ({
+    node,
+    pin: node.querySelector('[data-node-pin]'),
   }));
   if (!stage || !diagram || !hub || !art || !rule || !copy || nodes.length === 0 || nodes.some(({ pin }) => !pin)) return null;
 
@@ -101,21 +101,25 @@ export function createDrawnOpening(opener, context) {
     };
   }
 
-  function paint({ scene, width, height, filmEnd, filmHeight, scroll, dot, socket }) {
+  function paint({ scene, height, filmEnd, filmHeight, scroll, dot, trackX }) {
     const { frame, progress, exit } = scene;
-    const trackX = width - Math.max(11, Math.min(29, width * .021));
-    const originProgress = cue(scroll, 8, filmHeight * .51);
+    const originProgress = cue(scroll, 8, filmHeight * .46);
     const origin = centre(dot);
     const launch = [trackX, filmEnd - scroll];
+    const points = [];
     if (launch[1] > -28) {
       const drop = Math.max(15, launch[1] - origin[1]);
-      curve(context, origin, [origin[0] + drop * .025, origin[1] + drop * .53],
-        [launch[0], launch[1] - drop * .44], launch, originProgress, 1, width < 600 ? 2.9 : 4.1, true);
+      points.push(origin);
+      appendThreadCurve(points, [origin[0] + drop * .025, origin[1] + drop * .53],
+        [launch[0] + 5, launch[1] - drop * .54], launch, originProgress);
+    } else {
+      points.push([trackX, -28]);
     }
 
     if (frame.top >= height + 12 || frame.bottom <= 0) {
       hideControls();
-      return;
+      if (originProgress >= .999) appendThreadLine(points, [trackX, Math.min(frame.top, height + 32)]);
+      return { points, complete: false };
     }
     const point = centre(hub.getBoundingClientRect());
     const field = diagram.getBoundingClientRect();
@@ -123,9 +127,9 @@ export function createDrawnOpening(opener, context) {
     const copyBox = copy.getBoundingClientRect();
     const silhouette = frameVertices(art.getBoundingClientRect());
     const terminals = nodes.map(({ pin }) => centre(pin.getBoundingClientRect()));
-    const arrival = cue(height - frame.top, 0, Math.min(height * .77, frame.height * .84));
+    const arrival = cue(height - frame.top, 0, Math.min(height * .77, frame.height * .84)) *
+      cue(scroll, filmHeight * .46, filmHeight * .59);
     const alpha = 1 - exit;
-    const handoff = cue(progress, .73, .94);
     const title = cue(progress, .05, .26);
     const frameBuild = cue(progress, .24, .65);
 
@@ -134,19 +138,21 @@ export function createDrawnOpening(opener, context) {
     stage.style.setProperty('--route-hub', cue(arrival, .70, .97).toFixed(3));
     stage.style.setProperty('--route-exit', exit.toFixed(3));
 
-    const entrance = [trackX, frame.top];
-    if (launch[1] <= height && launch[1] > -28 && originProgress > .94) {
-      outline(context, [launch, entrance], 1, alpha, width < 600 ? 2.9 : 4.1);
+    const departure = cue(progress, .52, .94);
+    if (originProgress >= .999) {
+      appendThreadLine(points, [trackX, frame.top]);
+      appendThreadCurve(points, [trackX, frame.top + frame.height * .30],
+        [Math.min(trackX, point[0] + field.width * .58), point[1]], point, arrival);
+      if (arrival >= .999 && departure > 0) {
+        appendThreadCurve(points, [point[0] + field.width * .08, lerp(point[1], frame.bottom, .78)],
+          [trackX, lerp(point[1], frame.bottom, .67)], [trackX, frame.bottom], departure);
+      }
     }
 
     context.save();
     context.beginPath();
-    context.rect(0, Math.max(0, frame.top), width, Math.min(height, frame.bottom) - Math.max(0, frame.top));
+    context.rect(frame.left, Math.max(0, frame.top), frame.width, Math.min(height, frame.bottom) - Math.max(0, frame.top));
     context.clip();
-
-    curve(context, entrance, [trackX, frame.top + frame.height * .30],
-      [Math.min(trackX, point[0] + field.width * .58), point[1]], point,
-      arrival, alpha * (1 - cue(progress, .44, .75)), width < 600 ? 2.7 : 3.8, true);
 
     const radial = cue(progress, .015, .27);
     if (radial > 0 && radial < 1) {
@@ -166,11 +172,10 @@ export function createDrawnOpening(opener, context) {
     outline(context, [titleCorner, [ruleBox.right, ruleBox.top], [ruleBox.left, ruleBox.top]],
       cue(progress, .105, .29), alpha * .83, 1.35);
 
-    nodes.forEach(({ link }, index) => {
+    nodes.forEach(({ node }, index) => {
       const terminal = terminals[index];
       const drawn = cue(progress, .09 + index * .072, .36 + index * .092);
       const landed = cue(drawn, .79, 1);
-      const hovering = link.matches(':hover, :focus-visible');
       context.globalAlpha = cue(arrival, .72, 1) * (1 - landed) * alpha * .52;
       context.strokeStyle = '#b7cef5';
       context.lineWidth = 1;
@@ -178,26 +183,22 @@ export function createDrawnOpening(opener, context) {
       context.arc(...terminal, 4.5, 0, Math.PI * 2);
       context.stroke();
       context.globalAlpha = 1;
-      link.style.setProperty('--node-reveal', landed.toFixed(3));
-      setNodeActive(link, drawn > .96 && alpha > .44);
+      node.style.setProperty('--node-reveal', landed.toFixed(3));
+      setNodeVisible(node, drawn > .96 && alpha > .44);
       const horizontal = lerp(point[0], terminal[0], .64);
       curve(context, point, [horizontal, point[1]], [horizontal, terminal[1]], terminal,
-        drawn, alpha * (hovering ? 1 : .79), hovering ? 2.7 : 1.55, true);
+        drawn, alpha * .79, 1.55, true);
     });
 
     const framePath = [point, ...silhouette];
     outline(context, framePath, frameBuild, alpha * .87, 1.6);
     context.restore();
 
-    if (socket) {
-      const bent = Math.max(point[0] + (trackX - point[0]) * .72, socket[0] + 15);
-      curve(context, point, [bent, point[1]], [bent, socket[1] + 52], socket,
-        handoff, (1 - cue(exit, .1, .92)) * .96, 2.25, true);
-    }
+    return { points, complete: departure >= .999 && arrival >= .999 };
   }
 
   function hideControls() {
-    for (const { link } of nodes) setNodeActive(link, false);
+    for (const { node } of nodes) setNodeVisible(node, false);
   }
 
   return {
@@ -206,9 +207,9 @@ export function createDrawnOpening(opener, context) {
     hideControls,
     cleanup() {
       for (const name of ['copy', 'art', 'hub', 'exit']) stage.style.removeProperty(`--route-${name}`);
-      for (const { link } of nodes) {
-        link.style.removeProperty('--node-reveal');
-        setNodeActive(link, false);
+      for (const { node } of nodes) {
+        node.style.removeProperty('--node-reveal');
+        setNodeVisible(node, false);
       }
     },
   };

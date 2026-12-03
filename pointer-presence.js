@@ -1,0 +1,77 @@
+export function mountPointerPresence({ reducedMotion } = {}) {
+  if (reducedMotion) return () => {};
+
+  const finePointer = window.matchMedia('(any-hover: hover) and (any-pointer: fine)');
+  const light = document.createElement('div');
+  light.className = 'pointer-presence';
+  light.setAttribute('aria-hidden', 'true');
+  document.body.append(light);
+
+  const controller = new AbortController();
+  const { signal } = controller;
+  let x = 0;
+  let y = 0;
+  let aimX = 0;
+  let aimY = 0;
+  let frame = 0;
+  let previousTime = 0;
+
+  function paint(time) {
+    frame = 0;
+    const elapsed = previousTime ? Math.min(time - previousTime, 40) : 16;
+    const ease = 1 - Math.exp(-elapsed / 20);
+    previousTime = time;
+    x += (aimX - x) * ease;
+    y += (aimY - y) * ease;
+
+    if (Math.hypot(aimX - x, aimY - y) < .35) {
+      x = aimX;
+      y = aimY;
+    } else {
+      frame = requestAnimationFrame(paint);
+    }
+
+    light.style.setProperty('--pointer-x', `${x.toFixed(2)}px`);
+    light.style.setProperty('--pointer-y', `${y.toFixed(2)}px`);
+  }
+
+  function hide() {
+    light.removeAttribute('data-pointer-active');
+    cancelAnimationFrame(frame);
+    frame = 0;
+    previousTime = 0;
+  }
+
+  function move(event) {
+    if (event.pointerType !== 'mouse' || !finePointer.matches) {
+      hide();
+      return;
+    }
+
+    aimX = event.clientX;
+    aimY = event.clientY;
+    if (!light.hasAttribute('data-pointer-active')) {
+      x = aimX;
+      y = aimY;
+      paint(performance.now());
+      light.setAttribute('data-pointer-active', '');
+    } else if (!frame) {
+      frame = requestAnimationFrame(paint);
+    }
+  }
+
+  window.addEventListener('pointermove', move, { passive: true, signal });
+  window.addEventListener('pointerdown', (event) => {
+    if (event.pointerType !== 'mouse') hide();
+  }, { passive: true, signal });
+  document.addEventListener('pointerleave', hide, { signal });
+  window.addEventListener('blur', hide, { signal });
+  document.addEventListener('visibilitychange', hide, { signal });
+  finePointer.addEventListener('change', hide, { signal });
+
+  return () => {
+    controller.abort();
+    hide();
+    light.remove();
+  };
+}

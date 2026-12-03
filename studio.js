@@ -1,5 +1,6 @@
 import { mountBrandFilm } from './brand-film.js?v=sweep';
-import { mountScrollGuide } from './scroll-guide.js?v=drawn-opening';
+import { mountScrollGuide } from './scroll-guide.js?v=continuous-thread';
+import { mountPointerPresence } from './pointer-presence.js';
 import { mountSoftScroll } from './soft-scroll.js';
 import { mountIntroMotion } from './intro-motion.js?v=drawn-opening';
 import { mountStudioOrbit } from './studio-orbit.js';
@@ -47,7 +48,8 @@ function setMotion() {
   motionToggle.hidden = motionPreference.matches;
   motionToggle.setAttribute('aria-pressed', String(motionPaused));
   motionLabel.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
-  cleanups = [mountIntroMotion, mountStudioOrbit, mountStudioScenes, mountStudioInsights, mountGlyphPit, mountScrollGuide, mountSoftScroll]
+  cleanups = [mountIntroMotion, mountStudioOrbit, mountStudioScenes, mountStudioInsights, mountGlyphPit, mountScrollGuide,
+    mountPointerPresence, mountSoftScroll]
     .map((mount) => mount({ reducedMotion }));
 }
 

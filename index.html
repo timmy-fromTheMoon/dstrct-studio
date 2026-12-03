@@ -14,13 +14,15 @@
   <link rel="stylesheet" href="./brand-mark.css?v=wordmark">
   <link rel="stylesheet" href="./brand-film.css?v=wordmark">
   <link rel="stylesheet" href="./intro-motion.css">
-  <link rel="stylesheet" href="./drawn-opening.css">
+  <link rel="stylesheet" href="./drawn-opening.css?v=continuous-thread">
+  <link rel="stylesheet" href="./thread-statement.css">
   <link rel="stylesheet" href="./studio-orbit.css">
   <link rel="stylesheet" href="./studio-scenes.css">
   <link rel="stylesheet" href="./studio-insights.css">
-  <link rel="stylesheet" href="./glyph-pit.css">
-  <link rel="stylesheet" href="./scroll-chapters.css">
-  <script type="module" src="./studio.js?v=drawn-opening"></script>
+  <link rel="stylesheet" href="./glyph-pit.css?v=continuous-thread">
+  <link rel="stylesheet" href="./scroll-guide.css">
+  <link rel="stylesheet" href="./pointer-presence.css">
+  <script type="module" src="./studio.js?v=continuous-thread"></script>
 </head>
 <body>
   <canvas class="scroll-guide-canvas" data-guide-canvas aria-hidden="true" hidden></canvas>
@@ -52,13 +54,6 @@
     </div>
   </header>
 
-  <nav class="scroll-chapters" aria-label="Scroll chapters" hidden>
-    <a href="#approach">Approach</a>
-    <a href="#work">Work</a>
-    <a href="#studio">Studio</a>
-    <a href="#contact">Contact</a>
-  </nav>
-
   <main id="main">
     <section class="opener" aria-labelledby="hero-title">
       <div class="opener-stage">
@@ -80,9 +75,9 @@
             <img src="./assets/motion-surge.webp" width="1200" height="800" alt="" decoding="async">
           </figure>
           <span class="drawn-hub" data-drawn-hub aria-hidden="true"></span>
-          <a class="drawn-node drawn-node--approach" data-drawn-node href="#approach" tabindex="-1" aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Approach</a>
-          <a class="drawn-node drawn-node--work" data-drawn-node href="#work" tabindex="-1" aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Work</a>
-          <a class="drawn-node drawn-node--studio" data-drawn-node href="#studio" tabindex="-1" aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Studio</a>
+          <span class="drawn-node drawn-node--approach" data-drawn-node aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Direction</span>
+          <span class="drawn-node drawn-node--work" data-drawn-node aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Design</span>
+          <span class="drawn-node drawn-node--studio" data-drawn-node aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Code</span>
         </div>
         <div class="shell opener-controls">
           <a class="scroll-link eyebrow" href="#introduce"><span class="scroll-glyph" aria-hidden="true"></span> Scroll to explore</a>
@@ -93,8 +88,8 @@
 
     <section class="intro-statement" id="introduce" aria-labelledby="intro-title">
       <div class="shell intro-statement-inner">
-        <figure class="statement-crop" aria-hidden="true"><img src="./assets/motion-veil.webp" width="800" height="1000" alt="" decoding="async"></figure>
-        <h2 id="intro-title"><span>We design for</span> <span>the moment you</span> <span><em>stop scrolling.</em></span></h2>
+        <figure class="statement-crop" data-thread-feature aria-hidden="true"><img src="./assets/motion-veil.webp" width="800" height="1000" alt="" decoding="async"></figure>
+        <h2 id="intro-title"><i data-thread-rule aria-hidden="true"></i><span>We design for</span> <span>the moment you</span> <span><em>stop scrolling.</em></span></h2>
         <p>We bring art direction, interaction, and code together so the details survive the build.</p>
         <figure class="statement-crop" aria-hidden="true"><img src="./assets/motion-surge.webp" width="1200" height="800" alt="" decoding="async"></figure>
       </div>
@@ -278,12 +273,8 @@
       </div>
     </section>
 
-    <section class="glyph-pit" id="play" aria-labelledby="pit-title">
+    <section class="glyph-pit" id="play" aria-label="Punctuation playground">
       <div class="glyph-pit-inner shell">
-        <div class="glyph-pit-heading">
-          <div><p class="eyebrow">Studio playground</p><h2 id="pit-title">The character pit.</h2></div>
-          <p id="pit-help">The punctuation that builds a website. Move through the pit or stir it up.</p>
-        </div>
         <div class="glyph-pit-field" aria-hidden="true">
           <canvas class="glyph-pit-canvas"></canvas>
           <div class="glyph-pit-fallback">
@@ -291,6 +282,8 @@
           </div>
         </div>
         <button class="button glyph-pit-stir" type="button" aria-describedby="pit-help" hidden>Stir it up</button>
+        <span id="pit-help" hidden>Send the illustrated punctuation bouncing.</span>
+        <span class="glyph-pit-terminal" data-thread-terminal aria-hidden="true"></span>
       </div>
     </section>
   </main>

@@ -1,41 +1,40 @@
-import { createDrawnOpening, cue } from './drawn-opening.js';
+import { createDrawnOpening } from './drawn-opening.js?v=continuous-thread';
+import { createPageThread } from './page-thread.js';
+import { appendThreadLine, paintThread, threadIntersection } from './thread-path.js';
 
 export function mountScrollGuide({ reducedMotion } = {}) {
   const root = document.documentElement;
   const canvas = document.querySelector('[data-guide-canvas]');
-  const navigation = document.querySelector('.scroll-chapters');
   const film = document.querySelector('.brand-film');
   const dot = film?.querySelector('.brand-film-ink .district-period');
   const topbar = document.querySelector('.topbar');
-  const headerLinks = topbar?.querySelector('.main-nav');
   const opener = document.querySelector('.opener');
-  const playground = document.querySelector('#play');
-  if (!canvas || !navigation || !dot || !headerLinks || !opener || !playground || reducedMotion) return () => {};
+  if (!canvas || !dot || !topbar || !opener || reducedMotion) return () => {};
   const context = canvas.getContext('2d');
   if (!context) return () => {};
   const opening = createDrawnOpening(opener, context);
-  if (!opening) return () => {};
+  const page = createPageThread(opener, context);
+  if (!opening || !page) return () => {};
 
-  const chapters = [...navigation.querySelectorAll('a[href^="#"]')].map((link) => ({
-    link,
-    target: document.getElementById(link.hash.slice(1)),
-  })).filter(({ target }) => target);
   const controller = new AbortController();
   const { signal } = controller;
   let geometry;
-  let activeChapter;
   let frame = 0;
   let needsMeasure = true;
+  let drawnPoints = [];
+  let lastPointer;
+  let pulse;
   root.classList.add('has-drawn-opening');
   canvas.hidden = false;
-  navigation.hidden = false;
 
   function measure() {
     const width = canvas.clientWidth;
     const height = canvas.clientHeight;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round(height * ratio);
+    const bufferWidth = Math.round(width * ratio);
+    const bufferHeight = Math.round(height * ratio);
+    if (canvas.width !== bufferWidth) canvas.width = bufferWidth;
+    if (canvas.height !== bufferHeight) canvas.height = bufferHeight;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.lineCap = 'round';
     context.lineJoin = 'round';
@@ -45,70 +44,58 @@ export function mountScrollGuide({ reducedMotion } = {}) {
       height,
       filmHeight: film.offsetHeight,
       filmEnd: film.getBoundingClientRect().bottom + scroll,
-      endY: playground.getBoundingClientRect().top + scroll,
-      chapterTops: chapters.map(({ target }) => target.getBoundingClientRect().top + scroll),
+      trackX: width - Math.max(8, Math.min(11, width * .01)),
     };
+    page.measure({ ...geometry, scroll });
     needsMeasure = false;
   }
 
-  function setChapter(chapter) {
-    if (chapter === activeChapter) return;
-    chapters[activeChapter]?.link.removeAttribute('aria-current');
-    chapters[chapter]?.link.setAttribute('aria-current', 'location');
-    activeChapter = chapter;
-  }
-
-  function paintChapterLines(dock, { width, height }, scroll, opacity) {
-    for (const side of [-1, 1]) {
-      const start = side === -1 ? dock.left : dock.right;
-      const y = dock.top + dock.height / 2;
-      const lane = side === -1 ? Math.max(12, width * .017) : width - Math.max(12, width * .017);
-      const tip = Math.min(height - 16, y + height * (.25 + .08 * Math.sin(scroll / 340 + side)));
-      const bend = Math.min(42, (tip - y) * .27);
-      if (bend <= 0) continue;
-
-      context.beginPath();
-      context.moveTo(start, y);
-      context.bezierCurveTo(start, y + bend * .62, lane, y + bend, lane, y + bend * 2);
-      context.quadraticCurveTo(lane, tip - 21, lane + side * 4, tip);
-      const gradient = context.createLinearGradient(0, y, 0, tip);
-      gradient.addColorStop(0, '#acebda');
-      gradient.addColorStop(.42, '#a7b3ff');
-      gradient.addColorStop(1, '#8a83de00');
-      context.strokeStyle = gradient;
-      context.globalAlpha = opacity * .74;
-      context.lineWidth = 1.8;
-      context.stroke();
-      context.globalAlpha = 1;
-    }
-  }
-
-  function paint() {
+  function paint(time = performance.now()) {
     frame = 0;
     if (needsMeasure) measure();
-    const { width, height, filmEnd, endY, chapterTops } = geometry;
+    const { width, height, filmEnd } = geometry;
     const scroll = window.scrollY;
     context.clearRect(0, 0, width, height);
+    drawnPoints = [];
     if (!width || !height) return;
 
-    const scene = opening.read(topbar.offsetHeight);
-    const finish = cue(endY - scroll, height * .15, height * .53);
-    const usingHeader = headerLinks.matches('.is-open, :focus-within');
-    const guideHasFocus = navigation.contains(document.activeElement);
-    const showNavigation = !usingHeader && (guideHasFocus || (scene.progress >= .94 && finish > .08));
-    navigation.toggleAttribute('data-guide-visible', showNavigation);
-    navigation.style.opacity = guideHasFocus ? '1' : finish;
-    setChapter(chapterTops.findLastIndex((top) => top <= scroll + height * .36));
+    // Let the thread pass the header in the outside margin and behind its controls.
+    const header = topbar.getBoundingClientRect();
+    const top = Math.max(0, header.top);
+    const bottom = Math.max(top, Math.min(height, header.bottom));
+    context.save();
+    if (bottom > top && top < height) {
+      context.beginPath();
+      context.rect(0, 0, width, top);
+      context.rect(0, bottom, width, height - bottom);
+      context.rect(geometry.trackX - 6, top, width - geometry.trackX + 6, bottom - top);
+      context.clip();
+    }
 
-    const dock = navigation.getBoundingClientRect();
-    const socket = usingHeader ? null : [dock.right, dock.top + dock.height / 2];
+    const scene = opening.read(topbar.offsetHeight);
+    let tip = true;
     if (scene.frame.bottom > 0) {
-      opening.paint({ ...geometry, scene, scroll, dot: dot.getBoundingClientRect(), socket });
+      const { points, complete } = opening.paint({ ...geometry, scene, scroll, dot: dot.getBoundingClientRect() });
+      drawnPoints = points;
+      if (complete) {
+        const start = page.start() - scroll;
+        if (start > scene.frame.bottom) appendThreadLine(drawnPoints, [geometry.trackX, Math.min(start, height + 42)]);
+        drawnPoints.push(...page.trace(scroll, height));
+        tip = false;
+      }
     } else {
       opening.hideControls();
+      drawnPoints = page.trace(scroll, height);
+      tip = false;
     }
-    if (showNavigation) paintChapterLines(dock, geometry, scroll, finish * cue(scene.progress + scene.exit, .94, 1.12));
-    if (scroll > 8 && scroll < filmEnd && film.classList.contains('is-playing')) schedule();
+
+    if (scene.frame.bottom <= height) page.decorate({ ...geometry, scroll });
+    const age = pulse ? Math.max(0, (time - pulse.time) / 1000) : 0;
+    if (age >= .6) pulse = null;
+    paintThread(context, drawnPoints, { width, height, scroll, tip, pulse, age });
+    context.restore();
+
+    if (pulse || (scroll > 8 && scroll < filmEnd && film.classList.contains('is-playing'))) schedule();
   }
 
   function schedule() {
@@ -120,20 +107,33 @@ export function mountScrollGuide({ reducedMotion } = {}) {
     schedule();
   }
 
+  function sensePointer(event) {
+    if (event.pointerType === 'touch') return;
+    const pointer = [event.clientX, event.clientY];
+    const now = performance.now();
+    if (!topbar.contains(event.target) && lastPointer && (!pulse || now - pulse.time > 90)) {
+      const crossing = threadIntersection(drawnPoints, lastPointer, pointer);
+      if (crossing) {
+        pulse = { x: crossing[0], y: crossing[1] + window.scrollY, time: now };
+        schedule();
+      }
+    }
+    lastPointer = pointer;
+  }
+
+  function releasePointer() {
+    lastPointer = null;
+  }
+
   const observer = new ResizeObserver(resize);
   observer.observe(document.body);
   observer.observe(film);
   observer.observe(topbar);
   window.addEventListener('resize', resize, { signal });
   window.addEventListener('scroll', schedule, { passive: true, signal });
-  for (const event of ['focusin', 'focusout', 'pointerover', 'pointerout']) {
-    opener.addEventListener(event, schedule, { signal });
-  }
-  for (const element of [navigation, topbar]) {
-    element.addEventListener('focusin', schedule, { signal });
-    element.addEventListener('focusout', schedule, { signal });
-  }
-  topbar.addEventListener('click', schedule, { signal });
+  window.addEventListener('pointermove', sensePointer, { passive: true, signal });
+  root.addEventListener('pointerleave', releasePointer, { signal });
+  window.addEventListener('blur', releasePointer, { signal });
   paint();
 
   return () => {
@@ -142,10 +142,7 @@ export function mountScrollGuide({ reducedMotion } = {}) {
     cancelAnimationFrame(frame);
     root.classList.remove('has-drawn-opening');
     opening.cleanup();
+    page.cleanup();
     canvas.hidden = true;
-    navigation.hidden = true;
-    navigation.removeAttribute('data-guide-visible');
-    navigation.style.removeProperty('opacity');
-    setChapter(-1);
   };
 }

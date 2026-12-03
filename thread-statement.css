@@ -1,0 +1,89 @@
+[data-thread-rule] {
+  display: none;
+}
+
+.has-drawn-opening .intro-statement {
+  background: #0a0b10;
+}
+
+.has-drawn-opening .intro-statement-inner {
+  grid-template-areas: "feature headline" "feature copy";
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1fr);
+  grid-template-rows: 1fr 1fr;
+  justify-items: start;
+  align-items: start;
+  row-gap: clamp(20px, 2.8vw, 42px);
+  column-gap: clamp(38px, 7.4vw, 122px);
+  padding-block: clamp(90px, 12vw, 178px);
+}
+
+.has-drawn-opening .intro-statement h2 {
+  position: relative;
+  grid-area: headline;
+  align-self: end;
+  max-width: 13ch;
+  text-align: left;
+  font-size: clamp(2.8rem, 5.35vw, 6.05rem);
+}
+
+.has-drawn-opening .intro-statement [data-thread-rule] {
+  position: absolute;
+  inset: auto auto calc(100% + clamp(20px, 2.1vw, 28px)) 0;
+  display: block;
+  width: clamp(58px, 8.3vw, 108px);
+  height: 1px;
+  pointer-events: none;
+}
+
+.has-drawn-opening .intro-statement-inner > p {
+  grid-area: copy;
+  max-width: 30ch;
+  text-align: left;
+  opacity: clamp(.66, var(--statement-copy-opacity, 1), 1);
+}
+
+.has-drawn-opening .statement-crop[data-thread-feature] {
+  --feature-fill: clamp(0, var(--thread-feature-progress, var(--statement-image-opacity, 1)), 1);
+  position: relative;
+  inset: auto;
+  grid-area: feature;
+  align-self: center;
+  width: 100%;
+  max-height: min(57vw, 620px);
+  aspect-ratio: 1 / 1.18;
+  opacity: 1;
+  transform: none;
+  clip-path: polygon(0 0, 100% 0, 100% 82%, 80% 100%, 0 100%);
+  background: #11121a;
+}
+
+.has-drawn-opening [data-thread-feature] img {
+  opacity: var(--feature-fill);
+  clip-path: inset(0 calc((1 - var(--feature-fill)) * 100%) 0 0);
+  object-position: 53% 52%;
+  transform: scale(calc(1.09 - var(--feature-fill) * .09));
+}
+
+.has-drawn-opening .intro-statement [data-thread-feature] ~ .statement-crop {
+  display: none;
+}
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .has-drawn-opening .intro-statement-inner {
+    grid-template-areas: "headline" "copy" "feature";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    gap: clamp(20px, 5vw, 34px);
+    padding-block: clamp(74px, 15vw, 110px) clamp(56px, 11vw, 82px);
+  }
+
+  .has-drawn-opening .intro-statement h2 {
+    font-size: clamp(2.8rem, 11vw, 4.65rem);
+  }
+
+  .has-drawn-opening .statement-crop[data-thread-feature] {
+    width: min(100%, 500px);
+    max-height: 95vw;
+    margin-top: clamp(9px, 2.4vw, 16px);
+  }
+}

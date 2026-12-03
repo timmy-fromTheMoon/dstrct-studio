@@ -168,16 +168,11 @@
   pointer-events: none;
 }
 
-.drawn-node[data-node-active] {
-  pointer-events: auto;
-}
-
 .drawn-node[data-node-active] [data-node-pin] {
   background: #acefd9;
 }
 
-.drawn-node[data-node-active]::before,
-.drawn-node:focus-visible::before {
+.drawn-node[data-node-active]::before {
   background: #0c111a;
   border-color: #9ee8d05e;
 }
@@ -199,18 +194,6 @@
   border: 1px solid #ceecfb;
   border-radius: 50%;
   background: #16222c;
-}
-
-.drawn-node:is(:hover, :focus-visible) {
-  color: var(--mint);
-}
-
-.drawn-node:is(:hover, :focus-visible) [data-node-pin] {
-  background: var(--mint);
-}
-
-.drawn-node:focus-visible {
-  outline-offset: -6px;
 }
 
 .drawn-node--approach {
