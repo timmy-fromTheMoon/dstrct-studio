@@ -1,0 +1,101 @@
+.brand-film {
+  --brand-film-duration: 3.25s;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  overflow: clip;
+  background: #06070a;
+  color: #f4f5f2;
+}
+
+.brand-film.is-playing {
+  animation: brand-film-close var(--brand-film-duration) ease-in-out both;
+}
+
+.brand-field {
+  position: absolute;
+  inset: -54%;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 34% 64%, #675af5ab 0%, #352b9c84 22%, transparent 52%),
+    radial-gradient(ellipse at 69% 39%, #aaf8d7ce 0%, #35a99787 21%, transparent 51%),
+    radial-gradient(ellipse at 48% 49%, #345793 0%, #182341a3 27%, transparent 58%);
+  animation: brand-field-travel var(--brand-film-duration) both;
+}
+
+.brand-film-mark {
+  position: relative;
+  width: min(76vw, 710px);
+  aspect-ratio: 750 / 151;
+  animation: brand-mark-pop var(--brand-film-duration) both;
+}
+
+.brand-film-mark img,
+.brand-film-spectrum {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.brand-film-mark img {
+  animation: brand-mark-settle var(--brand-film-duration) both;
+}
+
+.brand-film-spectrum {
+  background: linear-gradient(108deg, #a5a1ff 9%, #7160ff 27%, #78a8ff 43%, #d7efff 53%, #b8ffdc 68%, #6df2c9 86%);
+  background-size: 245% 100%;
+  -webkit-mask: url('./assets/district-reveal.webp') center / 100% 100% no-repeat;
+  mask: url('./assets/district-reveal.webp') center / 100% 100% no-repeat;
+  animation: brand-spectrum-travel var(--brand-film-duration) both;
+}
+
+.brand-film-skip {
+  position: absolute;
+  right: max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
+  min-height: 44px;
+  padding: 0 15px;
+  border: 1px solid #ffffff37;
+  background: #080910dc;
+  color: #e2e4ee;
+  cursor: pointer;
+}
+
+.brand-film-skip:hover { color: var(--mint); }
+.brand-film-skip:focus-visible { outline-offset: 3px; }
+#hero-title:focus { outline: none; }
+
+@keyframes brand-field-travel {
+  0% { opacity: 0; transform: translate3d(-17%, 15%, 0) rotate(-23deg) scale(.8); }
+  19% { opacity: 1; }
+  48% { opacity: .68; }
+  74%, 100% { opacity: 0; transform: translate3d(20%, -16%, 0) rotate(23deg) scale(1.04); }
+}
+
+@keyframes brand-mark-pop {
+  0%, 4% { opacity: 0; transform: translateY(10px) scale(.76); }
+  16% { opacity: 1; }
+  32% { transform: translateY(0) scale(1.026); }
+  55%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes brand-mark-settle {
+  0%, 28% { opacity: 0; clip-path: inset(0 100% 0 0); }
+  50% { opacity: .8; }
+  72%, 100% { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+@keyframes brand-spectrum-travel {
+  0%, 6% { opacity: 0; background-position: 0% 50%; }
+  22%, 44% { opacity: 1; }
+  74%, 100% { opacity: 0; background-position: 100% 50%; }
+}
+
+@keyframes brand-film-close {
+  0%, 86% { opacity: 1; }
+  100% { opacity: 0; }
+}

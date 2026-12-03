@@ -8,15 +8,26 @@
   <title>d/str/ct Studio | Design with a pulse</title>
   <link rel="icon" href="./assets/icon.png" type="image/png">
   <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/district-reveal.webp" as="image" media="(prefers-reduced-motion: no-preference)">
   <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./brand-film.css">
   <link rel="stylesheet" href="./intro-motion.css">
   <link rel="stylesheet" href="./studio-orbit.css">
   <link rel="stylesheet" href="./studio-scenes.css">
+  <link rel="stylesheet" href="./studio-insights.css">
   <link rel="stylesheet" href="./glyph-pit.css">
   <script type="module" src="./studio.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
+  <div class="brand-film" hidden>
+    <div class="brand-field" aria-hidden="true"></div>
+    <div class="brand-film-mark" aria-hidden="true">
+      <img src="./assets/district-reveal.webp" width="750" height="151" alt="">
+      <div class="brand-film-spectrum"></div>
+    </div>
+    <button class="brand-film-skip eyebrow" type="button">Skip intro</button>
+  </div>
   <header class="topbar" id="top">
     <div class="topbar-inner shell">
       <a class="wordmark" href="./" aria-label="d/str/ct studio home"><img src="./assets/district-logo.webp" alt="d/str/ct" width="750" height="151"></a>
@@ -45,7 +56,7 @@
         </div>
         <div class="opener-copy">
           <p class="eyebrow opener-kicker">Independent digital studio</p>
-          <h1 id="hero-title"><span class="opener-mask"><span>Design with</span></span> <span class="opener-mask"><span>a <em>pulse.</em></span></span></h1>
+          <h1 id="hero-title" tabindex="-1"><span class="opener-mask"><span>Design with</span></span> <span class="opener-mask"><span>a <em>pulse.</em></span></span></h1>
           <p class="opener-summary">Web design, digital identity, and experiences built to move.</p>
         </div>
         <div class="shell opener-controls">
@@ -108,6 +119,77 @@
           </nav>
         </div>
         <div class="method-scene-progress" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="studio-insights" id="services-in-motion" aria-labelledby="insights-title">
+      <div class="insights-stage">
+        <div class="insights-inner shell">
+          <header class="insights-header">
+            <p class="eyebrow">Studio services</p>
+            <h2 id="insights-title">Design in practice.</h2>
+          </header>
+          <div class="insights-panels">
+            <article id="insight-layout" data-insight-panel>
+              <div class="insight-copy">
+                <h3><span data-insight-word><span>Built for</span></span> <span data-insight-word><span>every screen.</span></span></h3>
+                <p>We recompose layouts for desktop, tablet, and phone so the reading order and main action stay clear.</p>
+              </div>
+              <figure class="insight-visual insight-visual--screens">
+                <div class="insight-devices" aria-hidden="true">
+                  <div class="insight-device insight-device--desktop" data-insight-piece>
+                    <div class="insight-device-screen"><div class="insight-device-type">Aa</div><div class="insight-device-art"></div><div class="insight-device-action"></div></div>
+                    <span class="insight-diagram-label">Desktop</span>
+                  </div>
+                  <div class="insight-device insight-device--tablet" data-insight-piece>
+                    <div class="insight-device-screen"><div class="insight-device-type">Aa</div><div class="insight-device-art"></div><div class="insight-device-action"></div></div>
+                    <span class="insight-diagram-label">Tablet</span>
+                  </div>
+                  <div class="insight-device insight-device--phone" data-insight-piece>
+                    <div class="insight-device-screen"><div class="insight-device-type">Aa</div><div class="insight-device-art"></div><div class="insight-device-action"></div></div>
+                    <span class="insight-diagram-label">Phone</span>
+                  </div>
+                </div>
+                <figcaption class="insights-visually-hidden">The same type, artwork, and action reorder into desktop, tablet, and phone layouts.</figcaption>
+              </figure>
+            </article>
+            <article id="insight-identity" data-insight-panel>
+              <div class="insight-copy">
+                <h3><span data-insight-word><span>A visual</span></span> <span data-insight-word><span>language</span></span> <span data-insight-word><span>of your own.</span></span></h3>
+                <p>We use type, color, and composition together so the same identity carries from page to page.</p>
+              </div>
+              <figure class="insight-visual insight-visual--identity">
+                <div class="insight-identity" aria-hidden="true">
+                  <div class="insight-type-tile" data-insight-piece><span class="insight-diagram-label">Type</span><strong>Aa</strong><span>Space Grotesk</span></div>
+                  <div class="insight-palette-tile" data-insight-piece>
+                    <span class="insight-diagram-label">Palette</span>
+                    <div class="insight-swatches"><span>Ink</span><span>Indigo</span><span>Mint</span></div>
+                  </div>
+                  <div class="insight-compose-tile" data-insight-piece><span class="insight-diagram-label">Composition</span><div class="insight-compose-mark"><i></i><i></i><i></i></div></div>
+                </div>
+                <figcaption class="insights-visually-hidden">An example using the studio’s Space Grotesk type and ink, indigo, and mint palette in a simple composition.</figcaption>
+              </figure>
+            </article>
+            <article id="insight-motion" data-insight-panel>
+              <div class="insight-copy">
+                <h3><span data-insight-word><span>Motion with</span></span> <span data-insight-word><span>a purpose.</span></span></h3>
+                <p>We use motion to signal a change or guide attention, with a reduced-motion option for the experience.</p>
+              </div>
+              <figure class="insight-visual insight-visual--motion">
+                <div class="insight-states" aria-hidden="true">
+                  <div class="insight-state-tile" data-insight-piece><span class="insight-diagram-label">Rest</span><div class="insight-state-demo"><span>View work</span></div></div>
+                  <div class="insight-state-tile insight-state-tile--focus" data-insight-piece><span class="insight-diagram-label">Keyboard focus</span><div class="insight-state-demo"><span>View work</span></div></div>
+                </div>
+                <figcaption class="insights-visually-hidden">The same control keeps its size and position as a mint outline highlights keyboard focus.</figcaption>
+              </figure>
+            </article>
+          </div>
+          <nav class="insights-controls" aria-label="Design in practice chapters" hidden>
+            <button type="button" data-insight-step aria-controls="insight-layout">Responsive layouts</button>
+            <button type="button" data-insight-step aria-controls="insight-identity">Visual identity</button>
+            <button type="button" data-insight-step aria-controls="insight-motion">Motion design</button>
+          </nav>
+        </div>
       </div>
     </section>
 

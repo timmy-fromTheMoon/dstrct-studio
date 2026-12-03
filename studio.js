@@ -1,6 +1,8 @@
+import { mountBrandFilm } from './brand-film.js';
 import { mountIntroMotion } from './intro-motion.js';
 import { mountStudioOrbit } from './studio-orbit.js';
 import { mountStudioScenes } from './studio-scenes.js';
+import { mountStudioInsights } from './studio-insights.js';
 import { mountGlyphPit } from './glyph-pit.js';
 
 const root = document.documentElement;
@@ -30,18 +32,20 @@ const motionToggle = document.querySelector('.motion-toggle');
 const motionLabel = motionToggle.querySelector('[data-motion-label]');
 let motionPaused = false;
 let cleanups = [];
+let stopBrandFilm = () => {};
 
 try { motionPaused = localStorage.getItem('district-motion') === 'off'; } catch { /* Optional preference. */ }
 
 function setMotion() {
   for (const cleanup of cleanups) cleanup();
   const reducedMotion = motionPaused || motionPreference.matches;
+  if (reducedMotion) stopBrandFilm();
   root.classList.toggle('motion-off', reducedMotion);
   root.classList.toggle('motion-enabled', !reducedMotion);
   motionToggle.hidden = motionPreference.matches;
   motionToggle.setAttribute('aria-pressed', String(motionPaused));
   motionLabel.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
-  cleanups = [mountIntroMotion, mountStudioOrbit, mountStudioScenes, mountGlyphPit]
+  cleanups = [mountIntroMotion, mountStudioOrbit, mountStudioScenes, mountStudioInsights, mountGlyphPit]
     .map((mount) => mount({ reducedMotion }));
 }
 
@@ -122,3 +126,4 @@ briefForm.addEventListener('submit', (event) => {
 });
 
 setMotion();
+stopBrandFilm = mountBrandFilm({ reducedMotion: motionPaused || motionPreference.matches });
