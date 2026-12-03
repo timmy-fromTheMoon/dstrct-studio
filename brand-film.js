@@ -45,7 +45,7 @@ export function mountBrandFilm({ reducedMotion } = {}) {
     skip.addEventListener('click', finish);
     window.addEventListener('scroll', checkPosition, { passive: true });
     window.addEventListener('keydown', onKey);
-    timer = setTimeout(finish, 3800);
+    timer = setTimeout(finish, 2300);
   }
 
   if (mark.complete && mark.naturalWidth) start();

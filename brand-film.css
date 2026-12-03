@@ -1,5 +1,5 @@
 .brand-film {
-  --brand-film-duration: 3.25s;
+  --brand-film-duration: 2s;
   position: fixed;
   inset: 0;
   z-index: 40;
@@ -70,32 +70,32 @@
 #hero-title:focus { outline: none; }
 
 @keyframes brand-field-travel {
-  0% { opacity: 0; transform: translate3d(-17%, 15%, 0) rotate(-23deg) scale(.8); }
-  19% { opacity: 1; }
-  48% { opacity: .68; }
-  74%, 100% { opacity: 0; transform: translate3d(20%, -16%, 0) rotate(23deg) scale(1.04); }
+  0% { opacity: 0; transform: translate3d(-15%, 13%, 0) rotate(-19deg) scale(.86); }
+  16% { opacity: 1; }
+  39% { opacity: .66; }
+  68%, 100% { opacity: 0; transform: translate3d(18%, -14%, 0) rotate(20deg); }
 }
 
 @keyframes brand-mark-pop {
-  0%, 4% { opacity: 0; transform: translateY(10px) scale(.76); }
-  16% { opacity: 1; }
-  32% { transform: translateY(0) scale(1.026); }
-  55%, 100% { opacity: 1; transform: translateY(0) scale(1); }
+  0%, 3% { opacity: 0; transform: translateY(7px) scale(.84); }
+  17% { opacity: 1; }
+  28% { transform: translateY(0) scale(1.015); }
+  48%, 100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes brand-mark-settle {
-  0%, 28% { opacity: 0; clip-path: inset(0 100% 0 0); }
-  50% { opacity: .8; }
-  72%, 100% { opacity: 1; clip-path: inset(0 0 0 0); }
+  0%, 25% { opacity: 0; }
+  44% { opacity: .65; }
+  65%, 100% { opacity: 1; }
 }
 
 @keyframes brand-spectrum-travel {
-  0%, 6% { opacity: 0; background-position: 0% 50%; }
-  22%, 44% { opacity: 1; }
-  74%, 100% { opacity: 0; background-position: 100% 50%; }
+  0%, 5% { opacity: 0; background-position: 0% 50%; }
+  19%, 36% { opacity: 1; }
+  68%, 100% { opacity: 0; background-position: 100% 50%; }
 }
 
 @keyframes brand-film-close {
-  0%, 86% { opacity: 1; }
+  0%, 85% { opacity: 1; }
   100% { opacity: 0; }
 }
