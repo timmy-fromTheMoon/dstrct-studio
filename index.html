@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06070a">
+  <meta name="description" content="d/str/ct is an independent digital design and development studio. Distinctive websites, digital identities and interactive experiences.">
+  <title>d/str/ct Studio | Design with a pulse</title>
+  <link rel="icon" href="./assets/icon.png" type="image/png">
+  <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./studio.css">
+  <link rel="stylesheet" href="./journey.css">
+  <script type="module" src="./studio.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <canvas class="district-path" aria-hidden="true"></canvas>
+  <header class="topbar" id="top">
+    <div class="topbar-inner shell">
+      <a class="wordmark" href="./" aria-label="d/str/ct studio home"><img src="./assets/district-logo.webp" alt="d/str/ct" width="750" height="151"></a>
+      <nav class="main-nav" id="main-nav" aria-label="Main">
+        <a href="#work">Work</a>
+        <a href="#studio">Studio</a>
+        <a href="#contact">Contact</a>
+      </nav>
+      <div class="topbar-actions">
+        <a class="developer-link" href="https://dstrct-studio.elegantchip2.chatgpt.site/developers/"><span class="terminal" aria-hidden="true">&gt;_</span> Developers</a>
+        <button class="menu-toggle" hidden type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-screen">
+        <div class="hero-graphic" aria-hidden="true"></div>
+        <div class="shell hero-inner">
+          <div class="hero-copy">
+            <div class="eyebrow hero-label">Independent digital studio</div>
+            <h1 id="hero-title"><span class="hero-line">Design with</span> <span class="hero-line">a <em>pulse.</em></span></h1>
+            <p>Distinctive websites and digital experiences, designed and built to be felt.</p>
+            <a class="button primary" href="#work">Explore the work</a>
+          </div>
+          <div class="hero-meta">
+            <a class="scroll-link eyebrow" href="#approach"><span class="scroll-glyph" aria-hidden="true"></span> Follow the lines</a>
+            <button class="motion-toggle eyebrow" type="button" hidden aria-pressed="false"><span class="pause-glyph" aria-hidden="true"></span> Pause motion</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="journey" id="approach" aria-label="How we work">
+      <div class="journey-frame shell">
+        <div class="journey-story">
+          <p class="eyebrow">How we work</p>
+          <div class="journey-panels">
+            <article id="step-listen" class="journey-panel">
+              <h2>Find the<br><em>focus.</em></h2>
+              <p>We start with what the site needs to do, who it’s for, and what they should be able to do next.</p>
+            </article>
+            <article id="step-design" class="journey-panel">
+              <h2>Make it<br><em>recognizable.</em></h2>
+              <p>We shape the typography, layout, and interaction together so the experience feels like your brand at every step.</p>
+            </article>
+            <article id="step-build" class="journey-panel">
+              <h2>Build it<br><em>to move.</em></h2>
+              <p>We turn that direction into a responsive site, then test the details across screens before it goes live.</p>
+            </article>
+          </div>
+        </div>
+        <nav class="journey-controls" aria-label="Process steps" hidden>
+          <button type="button" aria-controls="step-listen" aria-current="step">Discovery</button>
+          <button type="button" aria-controls="step-design">Design</button>
+          <button type="button" aria-controls="step-build">Development</button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="work shell section" id="work" aria-labelledby="work-title">
+      <div class="section-heading reveal">
+        <div>
+          <p class="eyebrow">Portfolio</p>
+          <h2 id="work-title">Selected work.</h2>
+        </div>
+        <p>Digital design and development in practice.</p>
+      </div>
+      <div class="projects">
+        <article class="project project-feature reveal">
+          <button class="project-trigger" type="button" data-project="pastizzi" aria-haspopup="dialog">
+            <div class="project-media pastizzi-media"><img src="./assets/pastizzi.webp" alt="Golden Maltese pastizzi" width="1280" height="720" loading="lazy"></div>
+            <div class="project-label"><div><div class="eyebrow">Web design · Development</div><h3>A Pastizzi Experience</h3></div><span class="case-open" aria-hidden="true">+</span></div>
+          </button>
+        </article>
+      </div>
+    </section>
+
+    <section class="studio section" id="studio" aria-labelledby="studio-title">
+      <div class="shell studio-inner">
+        <div class="studio-intro reveal">
+          <p class="eyebrow">The studio</p>
+          <h2 id="studio-title">From first sketch <br>to <em>live site.</em></h2>
+          <p>One studio for the way a site looks, feels, and works. We bring visual direction, interaction, and code together so the details survive the build.</p>
+        </div>
+        <dl class="services reveal">
+          <div><dt>Web design</dt><dd>Art direction, responsive layouts, and systems that make every page feel like yours.</dd></div>
+          <div><dt>Creative development</dt><dd>Fast, accessible builds with custom interactions and motion.</dd></div>
+          <div><dt>Digital identity</dt><dd>Typography, color, and a visual language built to carry across screens.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="contact section" id="contact" aria-labelledby="contact-title">
+      <div class="shell contact-inner reveal">
+        <div>
+          <p class="eyebrow">New projects</p>
+          <h2 id="contact-title">Have something<br><em>in mind?</em></h2>
+        </div>
+        <div class="contact-action"><p>Put the essentials in a brief you can save and share.</p><button class="button primary" type="button" data-open-brief>Start a project brief</button></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <a class="wordmark" href="#top" aria-label="d/str/ct studio, back to top"><img src="./assets/district-logo.webp" alt="d/str/ct" width="750" height="151"></a>
+      <p>Independent digital design and development</p>
+      <a class="developer-link" href="https://dstrct-studio.elegantchip2.chatgpt.site/developers/"><span class="terminal" aria-hidden="true">&gt;_</span> Developers</a>
+    </div>
+  </footer>
+
+  <dialog class="site-dialog project-dialog" aria-labelledby="project-dialog-title" id="project-dialog">
+    <button class="close-dialog" type="button" aria-label="Close project">×</button>
+    <img class="dialog-media" src="./assets/pastizzi.webp" alt="" width="1280" height="720" loading="lazy">
+    <div class="dialog-body">
+      <p class="eyebrow" id="project-dialog-category"></p>
+      <h2 id="project-dialog-title"></h2>
+      <p id="project-dialog-summary"></p>
+      <a class="button primary" id="project-dialog-link" href="https://apastizziexperience.mt/" target="_blank" rel="noopener" hidden>Visit live site</a>
+    </div>
+  </dialog>
+
+  <dialog class="site-dialog brief-dialog" aria-labelledby="brief-title" id="brief-dialog">
+    <button class="close-dialog" type="button" aria-label="Close project brief">×</button>
+    <div class="dialog-body">
+      <p class="eyebrow">Project brief</p>
+      <h2 id="brief-title">Tell us what you’re making.</h2>
+      <p>Download your brief as a text file when you’re ready.</p>
+      <form class="brief-form">
+        <label>Your name<input name="name" autocomplete="name" maxlength="120" required></label>
+        <label>Your email<input name="email" autocomplete="email" type="email" maxlength="254" required></label>
+        <label>What are you planning?<textarea name="description" rows="4" maxlength="4000" required placeholder="Tell us about the project, what it needs to do, and your timeline."></textarea></label>
+        <button class="button primary" type="submit">Download brief</button>
+        <p class="brief-status" aria-live="polite"></p>
+      </form>
+    </div>
+  </dialog>
+</body>
+</html>
