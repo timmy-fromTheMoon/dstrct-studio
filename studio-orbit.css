@@ -1,0 +1,138 @@
+.orbit-scene {
+  position: relative;
+  background: #080a0e;
+}
+
+.orbit-stage {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(2.5rem, 6vw, 5rem);
+  min-height: 65svh;
+  overflow: clip;
+  padding: clamp(4.5rem, 11vw, 10rem) 1.25rem;
+  background: radial-gradient(ellipse at 42% 60%, #15132a 0%, #090b10 54%, #080a0e 83%);
+}
+
+.orbit-stage::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse at 64% 57%, #162824 0%, #0c1719 47%, #080a0e 81%);
+  opacity: var(--orbit-tint, 0);
+  pointer-events: none;
+}
+
+.orbit-copy {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 41rem);
+  text-align: center;
+}
+
+.orbit-copy .eyebrow {
+  margin-bottom: clamp(1.15rem, 2.8vw, 2.35rem);
+}
+
+.orbit-copy h2 {
+  margin: 0;
+  color: var(--white, #f8f8fb);
+  font-size: clamp(3.35rem, 6.6vw, 7rem);
+  font-weight: 500;
+  letter-spacing: -.078em;
+  line-height: .96;
+  text-wrap: balance;
+}
+
+.orbit-copy em {
+  background: linear-gradient(90deg, #a59df8, #9fbff3 48%, #aaf2d7);
+  background-clip: text;
+  color: transparent;
+  font-style: normal;
+}
+
+.orbit-tiles {
+  display: grid;
+  width: min(100%, 54rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(88px, 100%), 1fr));
+  gap: .5rem;
+  align-items: center;
+}
+
+.orbit-tile {
+  --tile-ratio: 1.48;
+  --tile-width: 13vw;
+  position: relative;
+  margin: 0;
+  aspect-ratio: var(--tile-ratio);
+  overflow: hidden;
+  background: #16192b;
+}
+
+.orbit-tile:nth-child(2n) { --tile-ratio: 1.2; --tile-width: 10vw; }
+.orbit-tile:nth-child(3n) { --tile-ratio: 1.68; --tile-width: 15vw; }
+.orbit-tile:nth-child(5n) { --tile-ratio: 1.06; --tile-width: 11vw; }
+
+.orbit-tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--tile-position, center);
+}
+
+html:not(.motion-off) .orbit-scene.orbit-active {
+  height: 350svh;
+}
+
+html:not(.motion-off) .orbit-active .orbit-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding: 1.25rem;
+}
+
+html:not(.motion-off) .orbit-active .orbit-copy {
+  opacity: var(--orbit-copy-alpha, 1);
+  transform: translateY(var(--orbit-copy-lift, 0px));
+}
+
+html:not(.motion-off) .orbit-active .orbit-tiles {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+html:not(.motion-off) .orbit-active .orbit-tile {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(70px, var(--tile-width), 208px);
+  translate: -50% -50%;
+  transform: translate3d(var(--orbit-x, 0px), var(--orbit-y, 0px), 0) scale(var(--orbit-size, .1));
+  opacity: var(--orbit-alpha, 0);
+}
+
+@media (max-width: 669px) {
+  .orbit-copy {
+    width: min(100%, 68vw);
+  }
+
+  .orbit-copy h2 {
+    font-size: clamp(2.35rem, 9.2vw, 4.65rem);
+    letter-spacing: -.065em;
+  }
+
+  html:not(.motion-off) .orbit-scene.orbit-active {
+    height: 310svh;
+  }
+
+  html:not(.motion-off) .orbit-active .orbit-tile {
+    width: clamp(45px, calc(var(--tile-width) * 1.48), 110px);
+  }
+}

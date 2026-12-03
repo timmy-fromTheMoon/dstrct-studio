@@ -9,19 +9,22 @@
   <link rel="icon" href="./assets/icon.png" type="image/png">
   <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./studio.css">
-  <link rel="stylesheet" href="./journey.css">
+  <link rel="stylesheet" href="./intro-motion.css">
+  <link rel="stylesheet" href="./studio-orbit.css">
+  <link rel="stylesheet" href="./studio-scenes.css">
+  <link rel="stylesheet" href="./glyph-pit.css">
   <script type="module" src="./studio.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <canvas class="district-path" aria-hidden="true"></canvas>
   <header class="topbar" id="top">
     <div class="topbar-inner shell">
       <a class="wordmark" href="./" aria-label="d/str/ct studio home"><img src="./assets/district-logo.webp" alt="d/str/ct" width="750" height="151"></a>
       <nav class="main-nav" id="main-nav" aria-label="Main">
-        <a href="#work">Work</a>
-        <a href="#studio">Studio</a>
-        <a href="#contact">Contact</a>
+        <a href="#approach" data-chapter-link>Approach</a>
+        <a href="#work" data-chapter-link>Work</a>
+        <a href="#studio" data-chapter-link>Studio</a>
+        <a href="#contact" data-chapter-link>Contact</a>
       </nav>
       <div class="topbar-actions">
         <a class="developer-link" href="https://dstrct-studio.elegantchip2.chatgpt.site/developers/"><span class="terminal" aria-hidden="true">&gt;_</span> Developers</a>
@@ -31,91 +34,156 @@
   </header>
 
   <main id="main">
-    <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-screen">
-        <div class="hero-graphic" aria-hidden="true"></div>
-        <div class="shell hero-inner">
-          <div class="hero-copy">
-            <div class="eyebrow hero-label">Independent digital studio</div>
-            <h1 id="hero-title"><span class="hero-line">Design with</span> <span class="hero-line">a <em>pulse.</em></span></h1>
-            <p>Distinctive websites and digital experiences, designed and built to be felt.</p>
-            <a class="button primary" href="#work">Explore the work</a>
-          </div>
-          <div class="hero-meta">
-            <a class="scroll-link eyebrow" href="#approach"><span class="scroll-glyph" aria-hidden="true"></span> Follow the lines</a>
-            <button class="motion-toggle eyebrow" type="button" hidden aria-pressed="false"><span class="pause-glyph" aria-hidden="true"></span> Pause motion</button>
-          </div>
+    <section class="opener" aria-labelledby="hero-title">
+      <div class="opener-stage">
+        <div class="opener-collage" aria-hidden="true">
+          <figure class="opener-tile" data-crop="night"><img src="./assets/motion-night.webp" width="1200" height="800" fetchpriority="high" alt=""></figure>
+          <figure class="opener-tile" data-crop="stone"><img src="./assets/motion-stone.webp" width="800" height="1200" alt=""></figure>
+          <figure class="opener-tile" data-crop="bloom"><img src="./assets/motion-bloom.webp" width="800" height="1200" fetchpriority="high" alt=""></figure>
+          <figure class="opener-tile" data-crop="veil"><img src="./assets/motion-veil.webp" width="800" height="1000" alt=""></figure>
+          <figure class="opener-tile" data-crop="surge"><img src="./assets/motion-surge.webp" width="1200" height="800" alt=""></figure>
+        </div>
+        <div class="opener-copy">
+          <p class="eyebrow opener-kicker">Independent digital studio</p>
+          <h1 id="hero-title"><span class="opener-mask"><span>Design with</span></span> <span class="opener-mask"><span>a <em>pulse.</em></span></span></h1>
+          <p class="opener-summary">Web design, digital identity, and experiences built to move.</p>
+        </div>
+        <div class="shell opener-controls">
+          <a class="scroll-link eyebrow" href="#introduce"><span class="scroll-glyph" aria-hidden="true"></span> Scroll to explore</a>
+          <button class="motion-toggle eyebrow" type="button" hidden aria-pressed="false"><span class="pause-glyph" aria-hidden="true"></span><span data-motion-label>Pause motion</span></button>
         </div>
       </div>
     </section>
 
-    <section class="journey" id="approach" aria-label="How we work">
-      <div class="journey-frame shell">
-        <div class="journey-story">
-          <p class="eyebrow">How we work</p>
-          <div class="journey-panels">
-            <article id="step-listen" class="journey-panel">
-              <h2>Find the<br><em>focus.</em></h2>
-              <p>We start with what the site needs to do, who it’s for, and what they should be able to do next.</p>
+    <section class="intro-statement" id="introduce" aria-labelledby="intro-title">
+      <div class="shell intro-statement-inner">
+        <figure class="statement-crop" aria-hidden="true"><img src="./assets/motion-veil.webp" width="800" height="1000" alt="" decoding="async"></figure>
+        <h2 id="intro-title"><span>We design for</span> <span>the moment you</span> <span><em>stop scrolling.</em></span></h2>
+        <p>We bring art direction, interaction, and code together so the details survive the build.</p>
+        <figure class="statement-crop" aria-hidden="true"><img src="./assets/motion-surge.webp" width="1200" height="800" alt="" decoding="async"></figure>
+      </div>
+    </section>
+
+    <section class="orbit-scene" id="approach" aria-labelledby="orbit-title">
+      <div class="orbit-stage">
+        <div class="orbit-copy"><p class="eyebrow">How we work</p><h2 id="orbit-title">What should a site make you <em>feel?</em></h2></div>
+        <div class="orbit-tiles" aria-hidden="true">
+          <figure class="orbit-tile"><img src="./assets/motion-bloom.webp" width="800" height="1200" alt="" loading="lazy"></figure>
+          <figure class="orbit-tile"><img src="./assets/motion-surge.webp" width="1200" height="800" alt="" loading="lazy"></figure>
+          <figure class="orbit-tile"><img src="./assets/motion-stone.webp" width="800" height="1200" alt="" loading="lazy"></figure>
+          <figure class="orbit-tile"><img src="./assets/motion-night.webp" width="1200" height="800" alt="" loading="lazy"></figure>
+          <figure class="orbit-tile"><img src="./assets/motion-veil.webp" width="800" height="1000" alt="" loading="lazy"></figure>
+          <figure class="orbit-tile"><img src="./assets/motion-surge.webp" width="1200" height="800" alt="" loading="lazy"></figure>
+          <figure class="orbit-tile"><img src="./assets/motion-stone.webp" width="800" height="1200" alt="" loading="lazy"></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="sequence--method" id="method" aria-label="Our process">
+      <div class="method-stage">
+        <div class="method-images" aria-hidden="true">
+          <figure data-method-image><img src="./assets/motion-stone.webp" width="800" height="1200" alt="" loading="lazy"></figure>
+          <figure data-method-image><img src="./assets/motion-bloom.webp" width="800" height="1200" alt="" loading="lazy"></figure>
+          <figure data-method-image><img src="./assets/motion-night.webp" width="1200" height="800" alt="" loading="lazy"></figure>
+        </div>
+        <div class="method-content shell">
+          <div class="method-copy">
+            <article id="step-listen" data-method-panel>
+              <p class="eyebrow">Discovery</p><h2>Find the<br><em>focus.</em></h2>
+              <p class="method-description">We start with what the site needs to do, who it’s for, and what they should be able to do next.</p>
             </article>
-            <article id="step-design" class="journey-panel">
-              <h2>Make it<br><em>recognizable.</em></h2>
-              <p>We shape the typography, layout, and interaction together so the experience feels like your brand at every step.</p>
+            <article id="step-design" data-method-panel>
+              <p class="eyebrow">Design</p><h2>Make it<br><em>recognizable.</em></h2>
+              <p class="method-description">We shape the typography, layout, and interaction together so the experience feels like your brand at every step.</p>
             </article>
-            <article id="step-build" class="journey-panel">
-              <h2>Build it<br><em>to move.</em></h2>
-              <p>We turn that direction into a responsive site, then test the details across screens before it goes live.</p>
+            <article id="step-build" data-method-panel>
+              <p class="eyebrow">Development</p><h2>Build it<br><em>to move.</em></h2>
+              <p class="method-description">We turn that direction into a responsive site, then test the details across screens before it goes live.</p>
+            </article>
+          </div>
+          <nav class="method-steps" aria-label="Process steps" hidden>
+            <button data-method-step type="button" aria-controls="step-listen">Discovery</button>
+            <button data-method-step type="button" aria-controls="step-design">Design</button>
+            <button data-method-step type="button" aria-controls="step-build">Development</button>
+          </nav>
+        </div>
+        <div class="method-scene-progress" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <section class="sequence--selected" id="work" aria-labelledby="work-title">
+      <div class="selected-stage">
+        <header class="selected-heading shell">
+          <div><p class="eyebrow">Portfolio</p><h2 id="work-title">Selected work.</h2></div>
+        </header>
+        <div class="selected-window">
+          <div class="selected-track">
+            <article class="reel-card" id="reel-pastizzi" data-reel-card>
+              <button class="project-trigger" type="button" data-project="pastizzi" aria-haspopup="dialog">
+                <div class="project-media pastizzi-media"><img src="./assets/pastizzi-drawn.webp" alt="Hand-drawn golden Maltese pastizzi" width="1200" height="800" loading="lazy"></div>
+                <div class="project-label"><div><div class="eyebrow">Web design · Development</div><h3>A Pastizzi Experience</h3></div><span class="case-open" aria-hidden="true">+</span></div>
+              </button>
+            </article>
+            <article class="reel-card" id="reel-negative" data-reel-card>
+              <button class="project-trigger" type="button" data-project="negative" aria-haspopup="dialog">
+                <div class="project-media"><img src="./assets/motion-stone.webp" alt="Chalk drawing of concrete stairs edged by silver light" width="800" height="1200" loading="lazy"></div>
+                <div class="project-label"><div><div class="eyebrow">Art direction · Studio study</div><h3>Negative Space</h3></div><span class="case-open" aria-hidden="true">+</span></div>
+              </button>
+            </article>
+            <article class="reel-card" id="reel-afterlight" data-reel-card>
+              <button class="project-trigger" type="button" data-project="afterlight" aria-haspopup="dialog">
+                <div class="project-media"><img src="./assets/motion-night.webp" alt="Hand-drawn violet light trails seen through a tram window" width="1200" height="800" loading="lazy"></div>
+                <div class="project-label"><div><div class="eyebrow">Motion · Studio study</div><h3>Afterlight</h3></div><span class="case-open" aria-hidden="true">+</span></div>
+              </button>
             </article>
           </div>
         </div>
-        <nav class="journey-controls" aria-label="Process steps" hidden>
-          <button type="button" aria-controls="step-listen" aria-current="step">Discovery</button>
-          <button type="button" aria-controls="step-design">Design</button>
-          <button type="button" aria-controls="step-build">Development</button>
+        <nav class="selected-controls shell" aria-label="Portfolio projects" hidden>
+          <button data-reel-step aria-controls="reel-pastizzi" type="button">Pastizzi</button>
+          <button data-reel-step aria-controls="reel-negative" type="button">Negative Space</button>
+          <button data-reel-step aria-controls="reel-afterlight" type="button">Afterlight</button>
         </nav>
-      </div>
-    </section>
-
-    <section class="work shell section" id="work" aria-labelledby="work-title">
-      <div class="section-heading reveal">
-        <div>
-          <p class="eyebrow">Portfolio</p>
-          <h2 id="work-title">Selected work.</h2>
-        </div>
-        <p>Digital design and development in practice.</p>
-      </div>
-      <div class="projects">
-        <article class="project project-feature reveal">
-          <button class="project-trigger" type="button" data-project="pastizzi" aria-haspopup="dialog">
-            <div class="project-media pastizzi-media"><img src="./assets/pastizzi.webp" alt="Golden Maltese pastizzi" width="1280" height="720" loading="lazy"></div>
-            <div class="project-label"><div><div class="eyebrow">Web design · Development</div><h3>A Pastizzi Experience</h3></div><span class="case-open" aria-hidden="true">+</span></div>
-          </button>
-        </article>
       </div>
     </section>
 
     <section class="studio section" id="studio" aria-labelledby="studio-title">
       <div class="shell studio-inner">
-        <div class="studio-intro reveal">
+        <div class="studio-intro" data-enter>
           <p class="eyebrow">The studio</p>
           <h2 id="studio-title">From first sketch <br>to <em>live site.</em></h2>
           <p>One studio for the way a site looks, feels, and works. We bring visual direction, interaction, and code together so the details survive the build.</p>
         </div>
-        <dl class="services reveal">
-          <div><dt>Web design</dt><dd>Art direction, responsive layouts, and systems that make every page feel like yours.</dd></div>
-          <div><dt>Creative development</dt><dd>Fast, accessible builds with custom interactions and motion.</dd></div>
-          <div><dt>Digital identity</dt><dd>Typography, color, and a visual language built to carry across screens.</dd></div>
+        <dl class="services">
+          <div data-enter><dt>Web design</dt><dd>Art direction, responsive layouts, and systems that make every page feel like yours.</dd></div>
+          <div data-enter><dt>Creative development</dt><dd>Fast, accessible builds with custom interactions and motion.</dd></div>
+          <div data-enter><dt>Digital identity</dt><dd>Typography, color, and a visual language built to carry across screens.</dd></div>
         </dl>
       </div>
     </section>
 
     <section class="contact section" id="contact" aria-labelledby="contact-title">
-      <div class="shell contact-inner reveal">
+      <div class="shell contact-inner">
         <div>
           <p class="eyebrow">New projects</p>
           <h2 id="contact-title">Have something<br><em>in mind?</em></h2>
         </div>
-        <div class="contact-action"><p>Put the essentials in a brief you can save and share.</p><button class="button primary" type="button" data-open-brief>Start a project brief</button></div>
+        <div class="contact-action" data-enter><p>Put the essentials in a brief you can save and share.</p><button class="button primary" type="button" data-open-brief>Start a project brief</button></div>
+      </div>
+    </section>
+
+    <section class="glyph-pit" id="play" aria-labelledby="pit-title">
+      <div class="glyph-pit-inner shell">
+        <div class="glyph-pit-heading">
+          <div><p class="eyebrow">Studio playground</p><h2 id="pit-title">The character pit.</h2></div>
+          <p id="pit-help">The punctuation that builds a website. Move through the pit or stir it up.</p>
+        </div>
+        <div class="glyph-pit-field" aria-hidden="true">
+          <canvas class="glyph-pit-canvas"></canvas>
+          <div class="glyph-pit-fallback">
+            <span>&lt;</span><span>&gt;</span><span>{</span><span>}</span><span>[</span><span>]</span><span>/</span><span>;</span><span>:</span><span>#</span><span>.</span><span>=</span><span>&amp;</span><span>+</span><span>*</span><span>?</span><span>_</span><span>(</span><span>)</span><span>!</span><span>%</span><span>|</span><span>~</span><span>@</span>
+          </div>
+        </div>
+        <button class="button glyph-pit-stir" type="button" aria-describedby="pit-help" hidden>Stir it up</button>
       </div>
     </section>
   </main>
@@ -130,7 +198,7 @@
 
   <dialog class="site-dialog project-dialog" aria-labelledby="project-dialog-title" id="project-dialog">
     <button class="close-dialog" type="button" aria-label="Close project">×</button>
-    <img class="dialog-media" src="./assets/pastizzi.webp" alt="" width="1280" height="720" loading="lazy">
+    <img class="dialog-media" src="./assets/pastizzi-drawn.webp" alt="" width="1200" height="800" loading="lazy">
     <div class="dialog-body">
       <p class="eyebrow" id="project-dialog-category"></p>
       <h2 id="project-dialog-title"></h2>

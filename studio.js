@@ -1,4 +1,7 @@
-import './journey.js';
+import { mountIntroMotion } from './intro-motion.js';
+import { mountStudioOrbit } from './studio-orbit.js';
+import { mountStudioScenes } from './studio-scenes.js';
+import { mountGlyphPit } from './glyph-pit.js';
 
 const root = document.documentElement;
 const navigation = document.querySelector('.main-nav');
@@ -22,14 +25,50 @@ document.addEventListener('keydown', (event) => {
   }
 });
 
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const motionToggle = document.querySelector('.motion-toggle');
+const motionLabel = motionToggle.querySelector('[data-motion-label]');
+let motionPaused = false;
+let cleanups = [];
+
+try { motionPaused = localStorage.getItem('district-motion') === 'off'; } catch { /* Optional preference. */ }
+
+function setMotion() {
+  for (const cleanup of cleanups) cleanup();
+  const reducedMotion = motionPaused || motionPreference.matches;
+  root.classList.toggle('motion-off', reducedMotion);
+  root.classList.toggle('motion-enabled', !reducedMotion);
+  motionToggle.hidden = motionPreference.matches;
+  motionToggle.setAttribute('aria-pressed', String(motionPaused));
+  motionLabel.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
+  cleanups = [mountIntroMotion, mountStudioOrbit, mountStudioScenes, mountGlyphPit]
+    .map((mount) => mount({ reducedMotion }));
+}
+
+motionToggle.addEventListener('click', () => {
+  motionPaused = !motionPaused;
+  try { localStorage.setItem('district-motion', motionPaused ? 'off' : 'on'); } catch { /* Optional preference. */ }
+  setMotion();
+});
+motionPreference.addEventListener('change', setMotion);
+
 const projects = {
   pastizzi: {
-    title: 'A Pastizzi Experience', category: 'Web design · Development', image: 'pastizzi.webp',
-    alt: 'Golden pastizzi cooling on a dark oven tray',
+    title: 'A Pastizzi Experience', category: 'Web design · Development', image: 'pastizzi-drawn.webp',
+    alt: 'Pastel illustration of golden pastizzi on a dark oven tray',
     summary: 'A website for a hands-on Maltese pastry workshop. The experience takes visitors from the story behind pastizzi to class booking and the shop.',
     url: 'https://apastizziexperience.mt/',
   },
-
+  negative: {
+    title: 'Negative Space', category: 'Art direction · Studio study', image: 'motion-stone.webp',
+    alt: 'Chalk drawing of an impossible staircase edged in silver',
+    summary: 'A drawing study in composition and scale. The staircase gave us a way to test how cropping and motion can lead the eye through a page.',
+  },
+  afterlight: {
+    title: 'Afterlight', category: 'Motion · Studio study', image: 'motion-night.webp',
+    alt: 'Hand-drawn city at night with violet light trails',
+    summary: 'A motion study built around the view from a moving tram. Drawn light trails and shifting crops explore how a sequence can feel fast while giving the eye somewhere to rest.',
+  },
 };
 
 const projectDialog = document.querySelector('#project-dialog');
@@ -81,3 +120,5 @@ briefForm.addEventListener('submit', (event) => {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   briefStatus.textContent = 'Your brief is ready to share.';
 });
+
+setMotion();
