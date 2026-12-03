@@ -7,9 +7,8 @@ export function mountScrollGuide({ reducedMotion } = {}) {
   const canvas = document.querySelector('[data-guide-canvas]');
   const film = document.querySelector('.brand-film');
   const dot = film?.querySelector('.brand-film-ink .district-period');
-  const topbar = document.querySelector('.topbar');
   const opener = document.querySelector('.opener');
-  if (!canvas || !dot || !topbar || !opener || reducedMotion) return () => {};
+  if (!canvas || !dot || !opener || reducedMotion) return () => {};
   const context = canvas.getContext('2d');
   if (!context) return () => {};
   const opening = createDrawnOpening(opener, context);
@@ -59,20 +58,7 @@ export function mountScrollGuide({ reducedMotion } = {}) {
     drawnPoints = [];
     if (!width || !height) return;
 
-    // Let the thread pass the header in the outside margin and behind its controls.
-    const header = topbar.getBoundingClientRect();
-    const top = Math.max(0, header.top);
-    const bottom = Math.max(top, Math.min(height, header.bottom));
-    context.save();
-    if (bottom > top && top < height) {
-      context.beginPath();
-      context.rect(0, 0, width, top);
-      context.rect(0, bottom, width, height - bottom);
-      context.rect(geometry.trackX - 6, top, width - geometry.trackX + 6, bottom - top);
-      context.clip();
-    }
-
-    const scene = opening.read(topbar.offsetHeight);
+    const scene = opening.read(0);
     let tip = true;
     if (scene.frame.bottom > 0) {
       const { points, complete } = opening.paint({ ...geometry, scene, scroll, dot: dot.getBoundingClientRect() });
@@ -93,7 +79,6 @@ export function mountScrollGuide({ reducedMotion } = {}) {
     const age = pulse ? Math.max(0, (time - pulse.time) / 1000) : 0;
     if (age >= .6) pulse = null;
     paintThread(context, drawnPoints, { width, height, scroll, tip, pulse, age });
-    context.restore();
 
     if (pulse || (scroll > 8 && scroll < filmEnd && film.classList.contains('is-playing'))) schedule();
   }
@@ -111,7 +96,7 @@ export function mountScrollGuide({ reducedMotion } = {}) {
     if (event.pointerType === 'touch') return;
     const pointer = [event.clientX, event.clientY];
     const now = performance.now();
-    if (!topbar.contains(event.target) && lastPointer && (!pulse || now - pulse.time > 90)) {
+    if (lastPointer && (!pulse || now - pulse.time > 90)) {
       const crossing = threadIntersection(drawnPoints, lastPointer, pointer);
       if (crossing) {
         pulse = { x: crossing[0], y: crossing[1] + window.scrollY, time: now };
@@ -128,7 +113,6 @@ export function mountScrollGuide({ reducedMotion } = {}) {
   const observer = new ResizeObserver(resize);
   observer.observe(document.body);
   observer.observe(film);
-  observer.observe(topbar);
   window.addEventListener('resize', resize, { signal });
   window.addEventListener('scroll', schedule, { passive: true, signal });
   window.addEventListener('pointermove', sensePointer, { passive: true, signal });

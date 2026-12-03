@@ -1,34 +1,15 @@
-import { mountBrandFilm } from './brand-film.js?v=sweep';
-import { mountScrollGuide } from './scroll-guide.js?v=continuous-thread';
+import { mountBrandFilm } from './brand-film.js?v=next-up';
+import { mountScrollGuide } from './scroll-guide.js?v=next-up';
 import { mountPointerPresence } from './pointer-presence.js';
 import { mountSoftScroll } from './soft-scroll.js';
-import { mountIntroMotion } from './intro-motion.js?v=drawn-opening';
+import { mountIntroMotion } from './intro-motion.js?v=next-up';
+import { mountNextUp } from './next-up.js';
 import { mountStudioOrbit } from './studio-orbit.js';
 import { mountStudioScenes } from './studio-scenes.js';
 import { mountStudioInsights } from './studio-insights.js';
 import { mountGlyphPit } from './glyph-pit.js';
 
 const root = document.documentElement;
-const navigation = document.querySelector('.main-nav');
-const menu = document.querySelector('.menu-toggle');
-
-root.classList.add('nav-enhanced');
-menu.hidden = false;
-function setMenu(open) {
-  menu.setAttribute('aria-expanded', String(open));
-  menu.textContent = open ? 'Close' : 'Menu';
-  navigation.classList.toggle('is-open', open);
-}
-menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') === 'false'));
-navigation.addEventListener('click', (event) => {
-  if (event.target.closest('a')) setMenu(false);
-});
-document.addEventListener('keydown', (event) => {
-  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
-    setMenu(false);
-    menu.focus();
-  }
-});
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const motionToggle = document.querySelector('.motion-toggle');
@@ -130,4 +111,5 @@ briefForm.addEventListener('submit', (event) => {
 });
 
 setMotion();
+mountNextUp();
 stopBrandFilm = mountBrandFilm({ reducedMotion: motionPaused || motionPreference.matches });

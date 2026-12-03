@@ -10,19 +10,20 @@
   <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/district-wordmark.svg" as="image">
   <link rel="preload" href="./assets/district-wordmark-spectrum.svg" as="image" media="(prefers-reduced-motion: no-preference)">
-  <link rel="stylesheet" href="./studio.css?v=period">
+  <link rel="stylesheet" href="./studio.css?v=next-up">
   <link rel="stylesheet" href="./brand-mark.css?v=wordmark">
-  <link rel="stylesheet" href="./brand-film.css?v=wordmark">
-  <link rel="stylesheet" href="./intro-motion.css">
-  <link rel="stylesheet" href="./drawn-opening.css?v=continuous-thread">
+  <link rel="stylesheet" href="./brand-film.css?v=next-up">
+  <link rel="stylesheet" href="./intro-motion.css?v=next-up">
+  <link rel="stylesheet" href="./drawn-opening.css?v=next-up">
   <link rel="stylesheet" href="./thread-statement.css">
   <link rel="stylesheet" href="./studio-orbit.css">
-  <link rel="stylesheet" href="./studio-scenes.css">
-  <link rel="stylesheet" href="./studio-insights.css">
+  <link rel="stylesheet" href="./studio-scenes.css?v=next-up">
+  <link rel="stylesheet" href="./studio-insights.css?v=next-up">
   <link rel="stylesheet" href="./glyph-pit.css?v=continuous-thread">
   <link rel="stylesheet" href="./scroll-guide.css">
   <link rel="stylesheet" href="./pointer-presence.css?v=soft-glow">
-  <script type="module" src="./studio.js?v=continuous-thread"></script>
+  <link rel="stylesheet" href="./next-up.css">
+  <script type="module" src="./studio.js?v=next-up"></script>
 </head>
 <body>
   <canvas class="scroll-guide-canvas" data-guide-canvas aria-hidden="true" hidden></canvas>
@@ -36,23 +37,15 @@
       </div>
       <p class="brand-film-tagline"><span>Digital</span> <span>web</span> <span>design</span></p>
     </div>
-    <a class="brand-film-skip eyebrow" href="#main">Explore studio</a>
   </section>
-  <header class="topbar">
-    <div class="topbar-inner shell">
-      <a class="wordmark district-mark" href="./" aria-label="d/str/ct. Studio home"><img src="./assets/district-wordmark.svg" alt="d/str/ct." width="750" height="151"><span class="district-period" aria-hidden="true"></span></a>
-      <nav class="main-nav" id="main-nav" aria-label="Main">
-        <a href="#approach" data-chapter-link>Approach</a>
-        <a href="#work" data-chapter-link>Work</a>
-        <a href="#studio" data-chapter-link>Studio</a>
-        <a href="#contact" data-chapter-link>Contact</a>
-      </nav>
-      <div class="topbar-actions">
-        <a class="developer-link" href="https://dstrct-studio.elegantchip2.chatgpt.site/developers/"><span class="terminal" aria-hidden="true">&gt;_</span> Developers</a>
-        <button class="menu-toggle" hidden type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
-      </div>
-    </div>
-  </header>
+  <nav class="next-up" aria-label="Page chapters">
+    <a class="next-up-link" href="#main">
+      <span class="next-up-kicker">Next up</span>
+      <span class="next-up-destination" data-next-up-destination>Design with a pulse</span>
+      <span class="next-up-arrow" data-next-up-arrow aria-hidden="true">↓</span>
+    </a>
+    <span class="next-up-progress" role="progressbar" aria-label="Page scroll" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
+  </nav>
 
   <main id="main">
     <section class="opener" aria-labelledby="hero-title">
@@ -80,7 +73,6 @@
           <span class="drawn-node drawn-node--studio" data-drawn-node aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Code</span>
         </div>
         <div class="shell opener-controls">
-          <a class="scroll-link eyebrow" href="#introduce"><span class="scroll-glyph" aria-hidden="true"></span> Scroll to explore</a>
           <button class="motion-toggle eyebrow" type="button" hidden aria-pressed="false"><span class="pause-glyph" aria-hidden="true"></span><span data-motion-label>Pause motion</span></button>
         </div>
       </div>

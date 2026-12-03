@@ -5,7 +5,7 @@
   --insights-mint: #a1efd4;
   --insights-muted: #b6b9c9;
   --insights-frame: #404460;
-  --insights-viewport: calc(100svh - var(--studio-header-height, 0px));
+  --insights-viewport: calc(100svh - var(--next-up-clearance, 68px));
   background: var(--insights-paper);
   border-block: 1px solid #fff2;
 }
@@ -296,7 +296,7 @@
 }
 .studio-insights[data-insights-ready] .insights-stage {
   position: sticky;
-  top: var(--studio-header-height, 0px);
+  top: 0;
   height: var(--insights-viewport);
   overflow: clip;
 }

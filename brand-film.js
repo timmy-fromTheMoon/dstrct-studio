@@ -5,7 +5,7 @@ export function mountBrandFilm({ reducedMotion } = {}) {
   const images = Array.from(film.querySelectorAll('.brand-film-mark img'));
   const [mark] = images;
   const field = film.querySelector('.brand-field');
-  const skip = film.querySelector('.brand-film-skip');
+  const next = document.querySelector('.next-up-link');
   const preference = matchMedia('(prefers-reduced-motion: reduce)');
   let stopped = false;
   let timer;
@@ -15,7 +15,7 @@ export function mountBrandFilm({ reducedMotion } = {}) {
     clearTimeout(timer);
     film.classList.remove('is-playing');
     field.removeEventListener('animationend', complete);
-    skip.removeEventListener('click', finish);
+    next?.removeEventListener('click', finish);
     window.removeEventListener('keydown', onKey);
   }
 
@@ -31,7 +31,7 @@ export function mountBrandFilm({ reducedMotion } = {}) {
     if (stopped || preference.matches || window.scrollY > 24 || location.hash || !mark.naturalWidth) return;
     film.classList.add('is-playing');
     field.addEventListener('animationend', complete);
-    skip.addEventListener('click', finish);
+    next?.addEventListener('click', finish);
     window.addEventListener('keydown', onKey);
     timer = setTimeout(finish, 2300);
   }

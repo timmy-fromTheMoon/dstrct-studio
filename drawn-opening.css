@@ -215,7 +215,6 @@
   z-index: 4;
 }
 
-.has-drawn-opening .opener-controls a,
 .has-drawn-opening .opener-controls button {
   background: #07090d;
 }
@@ -278,8 +277,7 @@
 
 @media (max-height: 560px) and (orientation: landscape) {
   .has-drawn-opening .opener-stage {
-    top: var(--studio-header-height);
-    height: max(300px, calc(100svh - var(--studio-header-height)));
+    height: calc(100svh - var(--next-up-clearance, 68px));
   }
 
   .has-drawn-opening .opener-copy {

@@ -16,8 +16,8 @@ const tileMotion = {
 };
 
 export function mountIntroMotion({ reducedMotion = false } = {}) {
+  if (reducedMotion) return () => {};
   const root = document.documentElement;
-  const header = document.querySelector('.topbar');
   const opener = document.querySelector('.opener');
   const stage = opener.querySelector('.opener-stage');
   const tiles = Array.from(opener.querySelectorAll('.opener-tile'));
@@ -26,19 +26,12 @@ export function mountIntroMotion({ reducedMotion = false } = {}) {
   const statementWords = Array.from(statement.querySelectorAll('h2 span'));
   const statementArt = Array.from(statement.querySelectorAll('.statement-crop'));
   const contact = document.querySelector('.contact');
-  const pit = document.querySelector('.glyph-pit');
-  const chapters = Array.from(header.querySelectorAll('[data-chapter-link]'), (link) => ({
-    link,
-    section: document.getElementById(link.hash.slice(1)),
-  }));
   const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
   let frame = 0;
-  let headerHeight = header.offsetHeight;
   let pointerX = 0;
   let pointerY = 0;
   let aimedX = 0;
   let aimedY = 0;
-  let activeChapter;
 
   function schedule() {
     if (!frame) frame = requestAnimationFrame(paint);
@@ -49,7 +42,7 @@ export function mountIntroMotion({ reducedMotion = false } = {}) {
     if (opening.bottom < -20 || opening.top > innerHeight + 20) return;
     const screenWidth = stage.clientWidth;
     const screenHeight = stage.clientHeight;
-    const progress = clamp((headerHeight - opening.top) / Math.max(1, opening.height - screenHeight));
+    const progress = clamp(-opening.top / Math.max(1, opening.height - screenHeight));
     pointerX += (aimedX - pointerX) * .16;
     pointerY += (aimedY - pointerY) * .16;
     if (Math.abs(aimedX - pointerX) + Math.abs(aimedY - pointerY) > .3) schedule();
@@ -84,13 +77,12 @@ export function mountIntroMotion({ reducedMotion = false } = {}) {
       row.style.setProperty('--opener-line-y', `${-125 * lift}%`);
       row.style.setProperty('--opener-line-angle', `${-3.5 * lift}deg`);
     });
-    header.style.setProperty('--mark-scale', (1 - .13 * cue(progress, .18, .8)).toFixed(3));
   }
 
   function paintStatement() {
     const bounds = statement.getBoundingClientRect();
     if (bounds.bottom < -30 || bounds.top > innerHeight + 30) return;
-    const position = clamp((innerHeight - bounds.top) / (innerHeight + bounds.height - headerHeight));
+    const position = clamp((innerHeight - bounds.top) / (innerHeight + bounds.height));
     statementWords.forEach((word, index) => {
       const enter = cue(position, .12 + .075 * index, .43 + .06 * index);
       word.style.setProperty('--statement-opacity', enter.toFixed(3));
@@ -112,25 +104,12 @@ export function mountIntroMotion({ reducedMotion = false } = {}) {
 
   function paint() {
     frame = 0;
-    if (!reducedMotion) {
-      if (!root.classList.contains('has-drawn-opening')) paintOpening();
-      paintStatement();
-      const contactBox = contact.getBoundingClientRect();
-      if (contactBox.bottom > 0 && contactBox.top < innerHeight) {
-        const enter = clamp((innerHeight - contactBox.top) / (innerHeight - headerHeight));
-        contact.style.setProperty('--contact-rise', `${-44 * Math.sin(enter * Math.PI)}px`);
-      }
-    }
-
-    let active;
-    for (const chapter of chapters) {
-      if (chapter.section?.getBoundingClientRect().top <= headerHeight + innerHeight * .24) active = chapter;
-    }
-    if (active && pit.getBoundingClientRect().top < headerHeight + innerHeight * .23) active = undefined;
-    if (activeChapter !== active) {
-      activeChapter?.link.removeAttribute('aria-current');
-      active?.link.setAttribute('aria-current', 'location');
-      activeChapter = active;
+    if (!root.classList.contains('has-drawn-opening')) paintOpening();
+    paintStatement();
+    const contactBox = contact.getBoundingClientRect();
+    if (contactBox.bottom > 0 && contactBox.top < innerHeight) {
+      const enter = clamp((innerHeight - contactBox.top) / innerHeight);
+      contact.style.setProperty('--contact-rise', `${-44 * Math.sin(enter * Math.PI)}px`);
     }
   }
 
@@ -148,33 +127,20 @@ export function mountIntroMotion({ reducedMotion = false } = {}) {
     schedule();
   }
 
-  function resize() {
-    headerHeight = Math.round(header.getBoundingClientRect().height);
-    root.style.setProperty('--studio-header-height', `${headerHeight}px`);
-    schedule();
-  }
-
-  const headerObserver = new ResizeObserver(resize);
-  headerObserver.observe(header);
   window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', resize, { passive: true });
-  if (!reducedMotion) {
-    root.classList.add('intro-moving');
-    stage.addEventListener('pointermove', move, { passive: true });
-    stage.addEventListener('pointerleave', leave);
-  }
-  resize();
+  window.addEventListener('resize', schedule, { passive: true });
+  root.classList.add('intro-moving');
+  stage.addEventListener('pointermove', move, { passive: true });
+  stage.addEventListener('pointerleave', leave);
+  schedule();
 
   return () => {
     cancelAnimationFrame(frame);
-    headerObserver.disconnect();
     root.classList.remove('intro-moving');
     window.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', resize);
+    window.removeEventListener('resize', schedule);
     stage.removeEventListener('pointermove', move);
     stage.removeEventListener('pointerleave', leave);
-    activeChapter?.link.removeAttribute('aria-current');
-    header.style.removeProperty('--mark-scale');
     for (const element of [opener, ...tiles, ...titleRows, statement, ...statementWords, ...statementArt, contact]) {
       element.removeAttribute('style');
     }
