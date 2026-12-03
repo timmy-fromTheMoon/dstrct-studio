@@ -1,0 +1,80 @@
+.scroll-guide-canvas {
+  position: fixed;
+  z-index: 21;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.scroll-chapters {
+  position: fixed;
+  z-index: 22;
+  inset-inline: max(18px, env(safe-area-inset-left)) max(18px, env(safe-area-inset-right));
+  top: calc(var(--studio-header-height) + 6px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 308px;
+  margin-inline: auto;
+  border: 1px solid #353846;
+  border-inline-color: #69718b;
+  border-radius: 2px;
+  background: #0a0c11;
+  visibility: hidden;
+}
+
+.scroll-chapters[data-guide-visible] {
+  visibility: visible;
+}
+
+.scroll-chapters a {
+  display: grid;
+  position: relative;
+  place-items: center;
+  min-height: 44px;
+  color: #bfc3d1;
+  font: 400 .76rem/1 var(--mono);
+}
+
+.scroll-chapters a:is(:hover, :focus-visible) {
+  color: var(--white);
+}
+
+.scroll-chapters a:focus-visible {
+  z-index: 1;
+  outline-offset: -3px;
+}
+
+.scroll-chapters a[aria-current]:not([aria-current="false"]) {
+  color: var(--mint);
+}
+
+.scroll-chapters a[aria-current]:not([aria-current="false"])::after {
+  position: absolute;
+  inset-inline: 25%;
+  bottom: 4px;
+  height: 2px;
+  background: var(--spectrum);
+  content: '';
+}
+
+@media (min-width: 651px) {
+  .scroll-chapters {
+    top: calc((var(--studio-header-height) - 46px) / 2);
+  }
+
+  body:has(.scroll-chapters[data-guide-visible]) .main-nav {
+    visibility: hidden;
+  }
+}
+
+@media (min-width: 851px) {
+  .scroll-chapters { max-width: 368px; }
+}
+
+@media (max-width: 650px) {
+  .scroll-chapters a {
+    font-size: clamp(.65rem, 3.1vw, .74rem);
+  }
+}
