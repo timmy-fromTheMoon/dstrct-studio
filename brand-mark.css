@@ -1,0 +1,23 @@
+.district-mark {
+  position: relative;
+  aspect-ratio: 784 / 151;
+}
+
+.district-mark > img {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 95.66%;
+  height: 100%;
+}
+
+.district-mark::after {
+  content: '';
+  position: absolute;
+  right: .83%;
+  bottom: 5.6%;
+  width: 2.68%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--period-fill, linear-gradient(#83bcb4, #7c98be 50%, #7173cb));
+  pointer-events: none;
+}
