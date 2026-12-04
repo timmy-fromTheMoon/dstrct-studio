@@ -276,10 +276,6 @@
 }
 
 @media (max-height: 560px) and (orientation: landscape) {
-  .has-drawn-opening .opener-stage {
-    height: calc(100svh - var(--next-up-clearance, 68px));
-  }
-
   .has-drawn-opening .opener-copy {
     top: 44%;
   }

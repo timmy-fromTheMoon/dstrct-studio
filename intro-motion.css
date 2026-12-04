@@ -3,7 +3,7 @@ main{position:relative;z-index:1;background:var(--base)}
 .opener{position:relative;background:#06070a}
 .opener-stage{position:relative;display:grid;place-items:center;isolation:isolate;overflow:clip;height:max(535px,calc(100vh - var(--next-up-clearance,68px)));height:max(535px,calc(100svh - var(--next-up-clearance,68px)));background:radial-gradient(ellipse at 82% 55%,#16152b 0%,transparent 53%),radial-gradient(ellipse at 14% 34%,#131e1d 0%,transparent 42%),#06070a}
 .intro-moving .opener{height:max(1150px,198vh);height:max(1150px,198svh)}
-.intro-moving .opener-stage{position:sticky;top:0}
+.intro-moving .opener-stage{position:sticky;top:0;height:calc(100vh - var(--next-up-clearance,68px));height:calc(100svh - var(--next-up-clearance,68px))}
 .opener-collage{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .opener-collage::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 51% 49%,#06070afa 0%,#06070ad9 23%,#06070a3d 58%,transparent 77%);opacity:var(--opener-shade,1)}
 .opener-tile{position:absolute;left:var(--tile-left);top:var(--tile-top);width:var(--tile-width);aspect-ratio:var(--tile-ratio);margin:0;overflow:hidden;background:#0d0e17;opacity:var(--tile-opacity,1);transform:translate3d(calc(-50% + var(--tile-dx,0px)),calc(-50% + var(--tile-dy,0px)),0) rotate(calc(var(--tile-angle) + var(--tile-spin,0deg))) scale(var(--tile-scale,1));box-shadow:0 12px 32px #0006;isolation:isolate}
