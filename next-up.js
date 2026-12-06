@@ -1,5 +1,7 @@
 const chapters = [
   ['main', 'Design with a pulse'],
+  ['gather', 'Every detail comes together'],
+  ['tools', 'Try the tools'],
   ['introduce', 'Design philosophy'],
   ['approach', 'How we work'],
   ['method', 'Our process'],

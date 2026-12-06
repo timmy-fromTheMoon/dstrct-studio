@@ -1,19 +1,19 @@
-import { createDrawnOpening } from './drawn-opening.js?v=continuous-thread';
-import { createPageThread } from './page-thread.js';
-import { appendThreadLine, paintThread, threadIntersection } from './thread-path.js';
+import { createStoryline } from './storyline.js';
+import { createPageThread } from './page-thread.js?v=storyboard';
+import { paintThread, threadIntersection } from './thread-path.js';
 
 export function mountScrollGuide({ reducedMotion } = {}) {
   const root = document.documentElement;
   const canvas = document.querySelector('[data-guide-canvas]');
   const film = document.querySelector('.brand-film');
   const dot = film?.querySelector('.brand-film-ink .district-period');
-  const opener = document.querySelector('.opener');
-  if (!canvas || !dot || !opener || reducedMotion) return () => {};
+  if (!canvas || !dot || reducedMotion) return () => {};
   const context = canvas.getContext('2d');
   if (!context) return () => {};
-  const opening = createDrawnOpening(opener, context);
-  const page = createPageThread(opener, context);
-  if (!opening || !page) return () => {};
+  const story = createStoryline(context);
+  if (!story) return () => {};
+  const page = createPageThread(story.exit, context);
+  if (!page) return () => {};
 
   const controller = new AbortController();
   const { signal } = controller;
@@ -23,7 +23,7 @@ export function mountScrollGuide({ reducedMotion } = {}) {
   let drawnPoints = [];
   let lastPointer;
   let pulse;
-  root.classList.add('has-drawn-opening');
+  root.classList.add('has-drawn-opening', 'has-storyline');
   canvas.hidden = false;
 
   function measure() {
@@ -58,27 +58,15 @@ export function mountScrollGuide({ reducedMotion } = {}) {
     drawnPoints = [];
     if (!width || !height) return;
 
-    const scene = opening.read(0);
-    let tip = true;
-    if (scene.frame.bottom > 0) {
-      const { points, complete } = opening.paint({ ...geometry, scene, scroll, dot: dot.getBoundingClientRect() });
-      drawnPoints = points;
-      if (complete) {
-        const start = page.start() - scroll;
-        if (start > scene.frame.bottom) appendThreadLine(drawnPoints, [geometry.trackX, Math.min(start, height + 42)]);
-        drawnPoints.push(...page.trace(scroll, height));
-        tip = false;
-      }
-    } else {
-      opening.hideControls();
-      drawnPoints = page.trace(scroll, height);
-      tip = false;
+    const { points, complete, end } = story.draw({ ...geometry, scroll, dot: dot.getBoundingClientRect() });
+    drawnPoints = points;
+    if (complete) {
+      drawnPoints.push(...page.trace(scroll, height));
     }
-
-    if (scene.frame.bottom <= height) page.decorate({ ...geometry, scroll });
+    if (end <= height) page.decorate({ ...geometry, scroll });
     const age = pulse ? Math.max(0, (time - pulse.time) / 1000) : 0;
     if (age >= .6) pulse = null;
-    paintThread(context, drawnPoints, { width, height, scroll, tip, pulse, age });
+    paintThread(context, drawnPoints, { width, height, scroll, tip: !complete, pulse, age });
 
     if (pulse || (scroll > 8 && scroll < filmEnd && film.classList.contains('is-playing'))) schedule();
   }
@@ -124,8 +112,8 @@ export function mountScrollGuide({ reducedMotion } = {}) {
     controller.abort();
     observer.disconnect();
     cancelAnimationFrame(frame);
-    root.classList.remove('has-drawn-opening');
-    opening.cleanup();
+    root.classList.remove('has-drawn-opening', 'has-storyline');
+    story.cleanup();
     page.cleanup();
     canvas.hidden = true;
   };

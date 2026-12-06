@@ -1,22 +1,22 @@
 .district-mark {
   position: relative;
-  aspect-ratio: 776 / 151;
+  aspect-ratio: 1852 / 248;
 }
 
 .district-mark > img {
   position: absolute;
-  inset: 0 auto 0 0;
-  width: 96.65%;
+  inset: 0;
+  width: 100%;
   height: 100%;
 }
 
 .district-period {
   position: absolute;
-  right: 1%;
-  bottom: 4.9%;
-  width: 2.32%;
+  right: .42%;
+  bottom: 1.93%;
+  width: 1.81%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--period-fill, linear-gradient(#83bcb4, #7c98be 50%, #7173cb));
+  background: var(--period-fill, #7681c4);
   pointer-events: none;
 }

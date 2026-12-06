@@ -1,9 +1,11 @@
 import { mountBrandFilm } from './brand-film.js?v=next-up';
-import { mountScrollGuide } from './scroll-guide.js?v=next-up';
+import { mountScrollGuide } from './scroll-guide.js?v=storyboard';
 import { mountPointerPresence } from './pointer-presence.js';
 import { mountSoftScroll } from './soft-scroll.js';
-import { mountIntroMotion } from './intro-motion.js?v=next-up';
-import { mountNextUp } from './next-up.js';
+import { mountIntroMotion } from './intro-motion.js?v=storyboard';
+import { mountNextUp } from './next-up.js?v=storyboard';
+import { mountStoryDeck } from './story-deck.js';
+import { mountStoryLab } from './story-lab.js';
 import { mountStudioOrbit } from './studio-orbit.js';
 import { mountStudioScenes } from './studio-scenes.js';
 import { mountStudioInsights } from './studio-insights.js';
@@ -29,7 +31,7 @@ function setMotion() {
   motionToggle.hidden = motionPreference.matches;
   motionToggle.setAttribute('aria-pressed', String(motionPaused));
   motionLabel.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
-  cleanups = [mountIntroMotion, mountStudioOrbit, mountStudioScenes, mountStudioInsights, mountGlyphPit, mountScrollGuide,
+  cleanups = [mountStoryDeck, mountIntroMotion, mountStudioOrbit, mountStudioScenes, mountStudioInsights, mountGlyphPit, mountScrollGuide,
     mountPointerPresence, mountSoftScroll]
     .map((mount) => mount({ reducedMotion }));
 }
@@ -111,5 +113,6 @@ briefForm.addEventListener('submit', (event) => {
 });
 
 setMotion();
+mountStoryLab();
 mountNextUp();
 stopBrandFilm = mountBrandFilm({ reducedMotion: motionPaused || motionPreference.matches });

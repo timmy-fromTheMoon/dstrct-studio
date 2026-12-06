@@ -8,13 +8,15 @@
   <title>d/str/ct. Studio | Design with a pulse</title>
   <link rel="icon" href="./assets/icon.png" type="image/png">
   <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="./assets/district-wordmark.svg" as="image">
-  <link rel="preload" href="./assets/district-wordmark-spectrum.svg" as="image" media="(prefers-reduced-motion: no-preference)">
+  <link rel="preload" href="./assets/district-wordmark.svg?v=story-mark" as="image">
+  <link rel="preload" href="./assets/district-wordmark-spectrum.svg?v=story-mark" as="image" media="(prefers-reduced-motion: no-preference)">
   <link rel="stylesheet" href="./studio.css?v=next-up">
-  <link rel="stylesheet" href="./brand-mark.css?v=wordmark">
-  <link rel="stylesheet" href="./brand-film.css?v=next-up">
-  <link rel="stylesheet" href="./intro-motion.css?v=next-up-compact">
-  <link rel="stylesheet" href="./drawn-opening.css?v=next-up-compact">
+  <link rel="stylesheet" href="./brand-mark.css?v=story-mark">
+  <link rel="stylesheet" href="./brand-film.css?v=story-mark">
+  <link rel="stylesheet" href="./intro-motion.css?v=storyboard">
+  <link rel="stylesheet" href="./story-deck.css">
+  <link rel="stylesheet" href="./story-gather.css">
+  <link rel="stylesheet" href="./story-lab.css">
   <link rel="stylesheet" href="./thread-statement.css">
   <link rel="stylesheet" href="./studio-orbit.css">
   <link rel="stylesheet" href="./studio-scenes.css?v=next-up">
@@ -23,7 +25,7 @@
   <link rel="stylesheet" href="./scroll-guide.css">
   <link rel="stylesheet" href="./pointer-presence.css?v=soft-glow">
   <link rel="stylesheet" href="./next-up.css">
-  <script type="module" src="./studio.js?v=next-up"></script>
+  <script type="module" src="./studio.js?v=storyboard"></script>
 </head>
 <body>
   <canvas class="scroll-guide-canvas" data-guide-canvas aria-hidden="true" hidden></canvas>
@@ -32,8 +34,8 @@
     <div class="brand-field" aria-hidden="true"></div>
     <div class="brand-film-content">
       <div class="brand-film-mark" aria-hidden="true">
-        <span class="district-mark brand-film-ink"><img src="./assets/district-wordmark.svg" width="750" height="151" alt=""><span class="district-period"></span></span>
-        <span class="district-mark brand-film-spectrum"><img src="./assets/district-wordmark-spectrum.svg" width="750" height="151" alt=""><span class="district-period"></span></span>
+        <span class="district-mark brand-film-ink"><img src="./assets/district-wordmark.svg?v=story-mark" width="1852" height="248" alt=""><span class="district-period"></span></span>
+        <span class="district-mark brand-film-spectrum"><img src="./assets/district-wordmark-spectrum.svg?v=story-mark" width="1852" height="248" alt=""><span class="district-period"></span></span>
       </div>
       <p class="brand-film-tagline"><span>Digital</span> <span>web</span> <span>design</span></p>
     </div>
@@ -48,32 +50,177 @@
   </nav>
 
   <main id="main">
-    <section class="opener" aria-labelledby="hero-title">
+    <section class="opener story-deck" id="story-deck" aria-labelledby="hero-title">
       <div class="opener-stage">
-        <div class="opener-collage" aria-hidden="true">
-          <figure class="opener-tile" data-crop="night"><img src="./assets/motion-night.webp" width="1200" height="800" fetchpriority="high" alt=""></figure>
-          <figure class="opener-tile" data-crop="stone"><img src="./assets/motion-stone.webp" width="800" height="1200" alt=""></figure>
-          <figure class="opener-tile" data-crop="bloom"><img src="./assets/motion-bloom.webp" width="800" height="1200" fetchpriority="high" alt=""></figure>
-          <figure class="opener-tile" data-crop="veil"><img src="./assets/motion-veil.webp" width="800" height="1000" alt=""></figure>
-          <figure class="opener-tile" data-crop="surge"><img src="./assets/motion-surge.webp" width="1200" height="800" alt=""></figure>
+        <div class="shell story-deck-stage">
+          <div class="story-deck-panels">
+            <article class="story-deck-beat" id="story-direction" data-story-beat>
+              <div class="story-deck-copy">
+                <p class="eyebrow">Art direction</p>
+                <h1 id="hero-title" tabindex="-1"><span>Design with</span> <span>a <em>pulse.</em></span></h1>
+                <p>We set a visual direction worth following, from the first sketch to the way the finished site feels.</p>
+              </div>
+              <div class="story-deck-art">
+                <figure class="story-sheet story-sheet--back" aria-hidden="true"><img src="./assets/motion-bloom.webp" width="800" height="1200" alt="" decoding="async"></figure>
+                <figure class="story-sheet story-sheet--middle" aria-hidden="true"><img src="./assets/motion-night.webp" width="1200" height="800" alt="" decoding="async"></figure>
+                <figure class="story-sheet story-sheet--front"><img src="./assets/motion-surge.webp" width="1200" height="800" alt="Etched mint waves cresting under a bright moon" decoding="async"></figure>
+              </div>
+            </article>
+            <article class="story-deck-beat" id="story-design" data-story-beat>
+              <div class="story-deck-copy">
+                <p class="eyebrow">Web design</p>
+                <h2><span>Make it</span> <span><em>intuitive.</em></span></h2>
+                <p>We turn type, imagery and interaction into a site that feels clear on any screen.</p>
+              </div>
+              <div class="story-deck-art">
+                <figure class="story-sheet story-sheet--back" aria-hidden="true"><img src="./assets/motion-stone.webp" width="800" height="1200" alt="" decoding="async"></figure>
+                <figure class="story-sheet story-sheet--middle" aria-hidden="true"><img src="./assets/motion-surge.webp" width="1200" height="800" alt="" decoding="async"></figure>
+                <figure class="story-sheet story-sheet--front"><img src="./assets/motion-veil.webp" width="800" height="1000" alt="Violet hand-drawn ribbons changing direction and folding over each other" decoding="async"></figure>
+              </div>
+            </article>
+            <article class="story-deck-beat" id="story-development" data-story-beat>
+              <div class="story-deck-copy">
+                <p class="eyebrow">Development</p>
+                <h2><span>Build it</span> <span>to <em>move.</em></span></h2>
+                <p>We bring the design to life in code, with motion, performance and real devices in mind.</p>
+              </div>
+              <div class="story-deck-art">
+                <figure class="story-sheet story-sheet--back" aria-hidden="true"><img src="./assets/motion-veil.webp" width="800" height="1000" alt="" decoding="async"></figure>
+                <figure class="story-sheet story-sheet--middle" aria-hidden="true"><img src="./assets/motion-bloom.webp" width="800" height="1200" alt="" decoding="async"></figure>
+                <figure class="story-sheet story-sheet--front"><img src="./assets/motion-stone.webp" width="800" height="1200" alt="Drawn staircases crossing through dark architectural shapes" decoding="async"></figure>
+              </div>
+            </article>
+          </div>
+          <span class="story-deck-pin" data-story-deck-pin aria-hidden="true"></span>
+          <div class="story-deck-controls">
+            <div class="story-deck-steps" aria-label="Studio disciplines" role="group">
+              <button type="button" aria-controls="story-direction" data-story-step hidden>Art direction</button>
+              <button type="button" aria-controls="story-design" data-story-step hidden>Web design</button>
+              <button type="button" aria-controls="story-development" data-story-step hidden>Development</button>
+            </div>
+            <button class="motion-toggle eyebrow" type="button" hidden aria-pressed="false"><span class="pause-glyph" aria-hidden="true"></span><span data-motion-label>Pause motion</span></button>
+          </div>
         </div>
-        <div class="opener-copy">
-          <span data-drawn-rule aria-hidden="true"></span>
-          <p class="eyebrow opener-kicker">Independent digital studio</p>
-          <h1 id="hero-title" tabindex="-1"><span class="opener-mask"><span>Design with</span></span> <span class="opener-mask"><span>a <em>pulse.</em></span></span></h1>
-          <p class="opener-summary">Web design, digital identity, and experiences built to move.</p>
+      </div>
+    </section>
+
+    <section class="story-gather" id="gather" aria-labelledby="gather-title">
+      <div class="story-gather-stage">
+        <figure class="story-gather-fragment" aria-hidden="true"><img src="./assets/motion-veil.webp" width="800" height="1000" alt="" loading="lazy"></figure>
+        <figure class="story-gather-fragment" aria-hidden="true"><img src="./assets/motion-surge.webp" width="1200" height="800" alt="" loading="lazy"></figure>
+        <figure class="story-gather-fragment" aria-hidden="true"><img src="./assets/motion-stone.webp" width="800" height="1200" alt="" loading="lazy"></figure>
+        <span class="story-gather-pin" data-story-gather-pin aria-hidden="true"></span>
+        <h2 class="story-gather-heading" id="gather-title">Every detail <em>comes together.</em></h2>
+      </div>
+    </section>
+
+    <section class="story-lab" id="tools" aria-labelledby="story-lab-title">
+      <div class="shell story-lab-inner">
+        <header class="story-lab-heading">
+          <h2 id="story-lab-title">Try the <em>tools.</em></h2>
+          <p>Pick a tool and change something. The preview responds as you go.</p>
+        </header>
+
+        <div class="story-lab-map">
+          <span class="story-lab-pin" data-story-lab-pin aria-hidden="true"></span>
+          <div class="story-lab-tabs" aria-label="Tools" data-lab-tabs hidden>
+            <button type="button" class="story-lab-tab" id="tool-motion-label" aria-controls="tool-motion">Motion</button>
+            <button type="button" class="story-lab-tab" id="tool-layout-label" aria-controls="tool-layout">Layout</button>
+            <button type="button" class="story-lab-tab" id="tool-type-label" aria-controls="tool-type">Type</button>
+            <button type="button" class="story-lab-tab" id="tool-palette-label" aria-controls="tool-palette">Palette</button>
+            <button type="button" class="story-lab-tab" id="tool-interaction-label" aria-controls="tool-interaction">Interaction</button>
+          </div>
+          <div class="story-lab-branches" data-lab-branches aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i>
+          </div>
         </div>
-        <div class="drawn-opening" data-drawn-diagram>
-          <figure class="drawn-frame" data-drawn-frame aria-hidden="true">
-            <img src="./assets/motion-surge.webp" width="1200" height="800" alt="" decoding="async">
-          </figure>
-          <span class="drawn-hub" data-drawn-hub aria-hidden="true"></span>
-          <span class="drawn-node drawn-node--approach" data-drawn-node aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Direction</span>
-          <span class="drawn-node drawn-node--work" data-drawn-node aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Design</span>
-          <span class="drawn-node drawn-node--studio" data-drawn-node aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Code</span>
-        </div>
-        <div class="shell opener-controls">
-          <button class="motion-toggle eyebrow" type="button" hidden aria-pressed="false"><span class="pause-glyph" aria-hidden="true"></span><span data-motion-label>Pause motion</span></button>
+
+        <div class="story-lab-stage">
+          <article class="story-lab-demo" id="tool-motion" data-lab-panel>
+            <div class="story-lab-copy">
+              <h3>Give it a rhythm.</h3>
+              <p>Glide slows into place. Spring travels past its mark before it settles.</p>
+            </div>
+            <figure class="story-lab-preview story-lab-motion" aria-label="Moving point on a track">
+              <div class="story-lab-motion-track" aria-hidden="true">
+                <i class="story-lab-bead" data-lab-motion-bead></i>
+              </div>
+            </figure>
+            <div class="story-lab-controls">
+              <fieldset class="story-lab-options" aria-label="Motion curve">
+                <label><input type="radio" name="lab-curve" value="glide" checked><span>Glide</span></label>
+                <label><input type="radio" name="lab-curve" value="spring"><span>Spring</span></label>
+              </fieldset>
+              <button type="button" class="story-lab-action" data-lab-play>Play motion <span aria-hidden="true">↗</span></button>
+            </div>
+          </article>
+
+          <article class="story-lab-demo" id="tool-layout" data-lab-panel>
+            <div class="story-lab-copy">
+              <h3>Make room.</h3>
+              <p>Switch the viewport to see the same layout reorganize itself.</p>
+            </div>
+            <figure class="story-lab-preview story-lab-layout" aria-label="Responsive layout preview">
+              <div class="story-lab-mock" aria-hidden="true">
+                <div class="story-lab-mock-header"><i></i><i></i><i></i></div>
+                <div class="story-lab-mock-grid"><i></i><i></i><i></i></div>
+              </div>
+            </figure>
+            <div class="story-lab-controls">
+              <fieldset class="story-lab-options" aria-label="Preview size">
+                <label><input type="radio" name="lab-layout" value="wide" checked><span>Desktop</span></label>
+                <label><input type="radio" name="lab-layout" value="narrow"><span>Phone</span></label>
+              </fieldset>
+            </div>
+          </article>
+
+          <article class="story-lab-demo" id="tool-type" data-lab-panel>
+            <div class="story-lab-copy">
+              <h3>Find a voice.</h3>
+              <p>Change the weight of the same typeface, from light to bold.</p>
+            </div>
+            <figure class="story-lab-preview story-lab-type" aria-label="Live type specimen">
+              <div aria-hidden="true">Aa<span>.</span></div>
+            </figure>
+            <div class="story-lab-controls story-lab-type-controls">
+              <label for="lab-weight">Weight</label>
+              <input id="lab-weight" type="range" min="300" max="700" step="10" value="500">
+              <output for="lab-weight" data-lab-weight>500</output>
+            </div>
+          </article>
+
+          <article class="story-lab-demo" id="tool-palette" data-lab-panel>
+            <div class="story-lab-copy">
+              <h3>Shift the mood.</h3>
+              <p>Three palettes change the character of the same composition.</p>
+            </div>
+            <figure class="story-lab-preview story-lab-palette" aria-label="Palette preview">
+              <div class="story-lab-color-field" aria-hidden="true"><i></i><i></i><i></i></div>
+            </figure>
+            <div class="story-lab-controls">
+              <fieldset class="story-lab-options" aria-label="Color palette">
+                <label><input type="radio" name="lab-palette" value="district" checked><span>District</span></label>
+                <label><input type="radio" name="lab-palette" value="dusk"><span>Dusk</span></label>
+                <label><input type="radio" name="lab-palette" value="signal"><span>Signal</span></label>
+              </fieldset>
+            </div>
+          </article>
+
+          <article class="story-lab-demo" id="tool-interaction" data-lab-panel>
+            <div class="story-lab-copy">
+              <h3>Make it respond.</h3>
+              <p>Move across the field, then press the switch to change its state.</p>
+            </div>
+            <div class="story-lab-preview story-lab-interaction" data-lab-interaction>
+              <span class="story-lab-focus-ring" aria-hidden="true"></span>
+              <button type="button" class="story-lab-switch" aria-pressed="false" data-lab-switch>
+                <span aria-hidden="true"></span> <b data-lab-switch-label>Switch on</b>
+              </button>
+            </div>
+            <div class="story-lab-controls">
+              <span class="story-lab-interaction-state" data-lab-interaction-state aria-live="polite">Idle</span>
+            </div>
+          </article>
         </div>
       </div>
     </section>
@@ -282,7 +429,7 @@
 
   <footer class="footer">
     <div class="shell footer-inner">
-      <a class="wordmark district-mark" href="#top" aria-label="d/str/ct. Studio, back to top"><img src="./assets/district-wordmark.svg" alt="d/str/ct." width="750" height="151"><span class="district-period" aria-hidden="true"></span></a>
+      <a class="wordmark district-mark" href="#top" aria-label="d/str/ct. Studio, back to top"><img src="./assets/district-wordmark.svg?v=story-mark" alt="d/str/ct." width="1852" height="248"><span class="district-period" aria-hidden="true"></span></a>
       <p>Independent digital design and development</p>
       <a class="developer-link" href="https://dstrct-studio.elegantchip2.chatgpt.site/developers/"><span class="terminal" aria-hidden="true">&gt;_</span> Developers</a>
     </div>

@@ -1,0 +1,93 @@
+.story-gather {
+  position: relative;
+  background: #080910;
+}
+
+.story-gather-stage {
+  display: grid;
+  position: relative;
+  isolation: isolate;
+  place-items: center;
+  min-height: 340px;
+  height: calc(100svh - var(--next-up-clearance, 68px));
+  max-height: 1000px;
+  overflow: clip;
+  background: radial-gradient(ellipse at 50% 48%, #161932 0%, #0c0e18 39%, #080910 75%);
+}
+
+.has-storyline .story-gather { min-height: 175svh; }
+.has-storyline .story-gather-stage { position: sticky; top: 0; }
+
+.story-gather-stage::before {
+  position: absolute;
+  z-index: -1;
+  inset: 5%;
+  background-image: linear-gradient(#acb8f014 1px, transparent 1px), linear-gradient(90deg, #acb8f014 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse, #000 3%, transparent 65%);
+  content: '';
+}
+
+.story-gather-pin {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 14px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid #e1fff3;
+  background: #a7ebdb;
+  box-shadow: 0 0 0 5px #a5eedb23, 0 0 30px #a5eedb8c;
+  opacity: var(--gather-pin, 1);
+  transform: translate(-50%, -50%) scale(calc(.55 + var(--gather-pin, 1) * .45));
+}
+
+.story-gather-heading {
+  z-index: 1;
+  position: absolute;
+  inset: auto max(20px, 7vw) clamp(27px, 8svh, 90px);
+  max-width: 15ch;
+  font-size: clamp(2.15rem, 5vw, 5.2rem);
+  font-weight: 500;
+  line-height: .96;
+  letter-spacing: -.075em;
+  text-wrap: balance;
+  pointer-events: none;
+}
+
+.story-gather-fragment {
+  --fragment-x: 0;
+  --fragment-y: 0;
+  --fragment-angle: 0deg;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: clamp(64px, 16vw, 226px);
+  margin: 0;
+  aspect-ratio: 1.32;
+  overflow: hidden;
+  clip-path: polygon(0 0, 86% 0, 100% 24%, 100% 100%, 14% 100%, 0 76%);
+  opacity: calc(.68 * (1 - var(--gather-pull, .38)));
+  transform: translate(-50%, -50%) rotate(calc(var(--gather-pull, .38) * 112deg))
+    translate(calc(var(--fragment-x) * min(25vw, 39vh) * (1 - var(--gather-pull, .38))),
+      calc(var(--fragment-y) * min(22vw, 33vh) * (1 - var(--gather-pull, .38))))
+    rotate(var(--fragment-angle)) scale(calc(1 - var(--gather-pull, .38) * .92));
+}
+
+.story-gather-fragment:nth-of-type(1) { --fragment-x: -.98; --fragment-y: -.49; --fragment-angle: -15deg; }
+.story-gather-fragment:nth-of-type(2) { --fragment-x: .83; --fragment-y: -.68; --fragment-angle: 14deg; }
+.story-gather-fragment:nth-of-type(3) { --fragment-x: .71; --fragment-y: .71; --fragment-angle: -11deg; }
+.story-gather-fragment img { width: 100%; height: 100%; object-fit: cover; }
+
+@media (max-width: 680px) {
+  .story-gather-stage::before { background-size: 29px 29px; }
+  .story-gather-fragment { width: clamp(74px, 26vw, 124px); }
+  .story-gather-heading { max-width: 13ch; }
+}
+
+@media (max-height: 460px) {
+  .story-gather-stage { min-height: 245px; }
+  .story-gather-heading { bottom: 24px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-gather-stage { height: min(62svh, 600px); }
+}

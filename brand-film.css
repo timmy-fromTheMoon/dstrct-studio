@@ -42,8 +42,8 @@
 
 .brand-film-mark {
   position: relative;
-  width: min(76vw, 710px);
-  aspect-ratio: 776 / 151;
+  width: min(86vw, 976px);
+  aspect-ratio: 1852 / 248;
 }
 
 .brand-film-mark .district-mark {
@@ -51,8 +51,12 @@
   inset: 0;
 }
 
+.brand-film-ink {
+  z-index: 1;
+}
+
 .brand-film-spectrum {
-  --period-fill: rgb(150 208 240 / 76%);
+  --period-fill: #757fc7;
   opacity: 0;
 }
 
@@ -93,22 +97,21 @@
 }
 
 @keyframes brand-mark-pop {
-  0%, 3% { opacity: 0; transform: translateY(7px) scale(.84); }
-  17% { opacity: 1; }
-  28% { transform: translateY(0) scale(1.015); }
+  0% { opacity: .7; transform: translateY(5px) scale(.96); }
+  15% { opacity: 1; }
+  28% { transform: translateY(0) scale(1.012); }
   48%, 100% { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes brand-mark-settle {
-  0%, 22% { opacity: 0; }
-  43% { opacity: .76; }
-  63%, 100% { opacity: 1; }
+  0%, 23% { opacity: 0; }
+  46% { opacity: .76; }
+  61%, 100% { opacity: 1; }
 }
 
 @keyframes brand-spectrum-settle {
-  0%, 5% { opacity: 0; }
-  19%, 34% { opacity: 1; }
-  66%, 100% { opacity: 0; }
+  0%, 57% { opacity: 1; }
+  67%, 100% { opacity: 0; }
 }
 
 @keyframes brand-tagline-in {
