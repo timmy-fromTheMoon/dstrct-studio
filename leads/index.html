@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+
+  <meta name="theme-color" content="#08090d">
+  <title>Business Finder · d/str/ct.</title>
+  <link rel="icon" href="../assets/icon.png" type="image/png">
+  <link rel="stylesheet" href="./finder-base.css">
+  <link rel="stylesheet" href="../brand-mark.css?v=story-mark">
+  <link rel="stylesheet" href="./leads.css?v=website-review">
+  <script type="module" src="./leads.js?v=keyless-review"></script>
+</head>
+<body data-finder-mode="public">
+  <a class="leads-skip" href="#lead-content">Skip to lead finder</a>
+  <header class="topbar">
+    <a class="brand district-mark" href="../" aria-label="d/str/ct. Studio">
+      <img src="../assets/district-wordmark.svg?v=story-mark" alt="d/str/ct." width="1852" height="248"><span class="district-period" aria-hidden="true"></span>
+    </a>
+
+
+    <a class="studio-link" href="../">Back to studio</a>
+  </header>
+
+  <main class="leads-shell" id="lead-content">
+    <div class="leads-heading">
+      <h1>Business Finder<span aria-hidden="true">.</span></h1>
+      <p>Find nearby businesses that might need a website or a refresh. Review the evidence before reaching out.</p>
+    </div>
+
+    <div class="leads-layout">
+      <section class="lead-search" aria-labelledby="lead-search-title">
+        <h2 id="lead-search-title">Search an area</h2>
+        <form id="lead-scan-form">
+          <label class="lead-field">
+            <span>Location</span>
+            <input id="lead-location" name="location" type="text" placeholder="City, postcode or address" maxlength="160" autocomplete="off" required>
+          </label>
+          <label class="lead-field">
+            <span>Radius <span class="lead-unit">(km)</span></span>
+            <input name="radiusKm" type="number" value="5" min="1" max="10" step="1" inputmode="numeric" required>
+          </label>
+          <fieldset class="lead-types">
+            <legend>Business types</legend>
+            <div class="lead-type-options">
+              <label><input name="types" type="checkbox" value="food" checked> Food &amp; drink</label>
+              <label><input name="types" type="checkbox" value="stays" checked> Stays</label>
+              <label><input name="types" type="checkbox" value="tourism" checked> Tours &amp; attractions</label>
+              <label><input name="types" type="checkbox" value="retail"> Local shops</label>
+              <label><input name="types" type="checkbox" value="services"> Personal services</label>
+              <label><input name="types" type="checkbox" value="trades"> Trades</label>
+            </div>
+          </fieldset>
+          <div class="lead-actions">
+            <button type="submit" class="button button-primary" id="lead-start" aria-describedby="lead-provider-status" disabled>Find leads</button>
+            <button type="button" class="button button-outline" id="lead-sample">Try sample</button>
+          </div>
+        </form>
+        <p class="lead-provider" id="lead-provider-status" role="status">Checking provider availability…</p>
+
+        <noscript><p class="lead-provider">Enable JavaScript to run a scan or try the sample.</p></noscript>
+      </section>
+
+      <section class="lead-results" id="lead-results-region" aria-labelledby="lead-results-title">
+        <div class="lead-results-header">
+          <div>
+            <h2 id="lead-results-title">Results</h2>
+            <p id="lead-run-summary">Businesses are grouped by type and sorted by priority.</p>
+          </div>
+          <label class="lead-field lead-filter" id="lead-filter-field" hidden>
+            <span>Website status</span>
+            <select id="lead-filter">
+              <option value="opportunities">Possible leads</option>
+              <option value="no_website">No website listed</option>
+              <option value="social_only">Social or directory only</option>
+              <option value="outdated">Website needs a review</option>
+              <option value="needs_check">Needs a manual check</option>
+              <option value="no_flags">No flags found</option>
+              <option value="all">All scanned businesses</option>
+            </select>
+          </label>
+        </div>
+        <p class="lead-feedback" id="lead-feedback" role="status" aria-atomic="true"></p>
+        <div id="lead-groups">
+          <div class="lead-empty">
+            <p>Search a location or try the sample to see how leads are ranked.</p>
+          </div>
+        </div>
+        <div class="lead-sources" id="lead-sources" hidden>
+
+          <p id="lead-source-osm" hidden>Business listings © <a class="lead-policy-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a>. Data available under the Open Database License.</p>
+        </div>
+        <details class="lead-notes" id="lead-notes" hidden>
+          <summary>Ranking and scan limits</summary>
+          <p>Priority uses website signals and matching mentions from sources such as Tripadvisor. An outdated-site flag reflects the checks shown with the result.</p>
+          <ul id="lead-limits"></ul>
+        </details>
+      </section>
+    </div>
+    <footer class="leads-footer">
+      <a class="lead-policy-link" href="./policies.html">Privacy and terms</a>
+    </footer>
+  </main>
+</body>
+</html>
