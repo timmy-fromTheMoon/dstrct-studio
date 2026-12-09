@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 .5H.5V40" fill="none" stroke="#31394a" stroke-opacity=".46"/></pattern>
+    <pattern id="hatch" width="13" height="13" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0v13" stroke="#9eebd4" stroke-opacity=".16" stroke-width="2"/></pattern>
+    <linearGradient id="wash" x1="0" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#1b2038"/><stop offset="1" stop-color="#10181e"/></linearGradient>
+    <clipPath id="desktop"><rect x="203" y="146" width="681" height="497" rx="12"/></clipPath>
+    <clipPath id="mobile"><rect x="771" y="269" width="208" height="384" rx="17"/></clipPath>
+    <g id="land" fill="none" stroke="#a3e6cf" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 175l53-42 28 5 54-66 31 16 40-57 43 23 62-48 48 53 24 4 25 29 32 8 54 75"/>
+      <path d="M57 133l25 24 57-85 20 57 51-98 9 81 96-106-22 115 70-62 28 85 21-48 32 4m-319 66c47-25 108-21 149-33 42-11 110-2 156 14" stroke-opacity=".55"/>
+      <path d="M1 176h497M118 177c49-21 103-19 122-23 74-11 145-4 197 8" stroke-opacity=".4"/>
+      <circle cx="310" cy="64" r="44" stroke="#b3a5f0" stroke-opacity=".65"/>
+    </g>
+  </defs>
+  <path fill="#10131d" d="M0 0h1200v800H0z"/>
+  <path fill="url(#grid)" d="M0 0h1200v800H0z"/>
+  <g fill="none" stroke="#8c9bbb" stroke-opacity=".56">
+    <path d="M126 123h935m-935 561h935M179 109v601m829-601v601" stroke-dasharray="3 8"/>
+    <path d="M114 130v-12h13m933 0h14v12m-960 550v13h14m931 0h15v-13"/>
+    <path d="M204 111h681m-681-8v16m681-16v16M771 678h208m-208-8v16m208-16v16"/>
+  </g>
+  <g fill="#aab4ca" font-family="monospace" font-size="12" letter-spacing="2">
+    <text x="205" y="90">DESKTOP LAYOUT</text><text x="771" y="714">MOBILE LAYOUT</text>
+  </g>
+  <rect x="212" y="157" width="681" height="497" rx="12" fill="#060911" stroke="#464d69" stroke-width="2"/>
+  <rect x="203" y="146" width="681" height="497" rx="12" fill="#171c2a" stroke="#8988b2" stroke-width="2"/>
+  <g clip-path="url(#desktop)">
+    <path d="M203 176H883" stroke="#555f82"/>
+    <g fill="#b5aaf0"><circle cx="227" cy="161" r="3"/><circle cx="238" cy="161" r="3" opacity=".66"/><circle cx="249" cy="161" r="3" opacity=".34"/></g>
+    <path d="M271 186h550v411H271z" fill="#0c141b"/>
+    <path d="M271 186h550v292H271z" fill="url(#wash)"/>
+    <text x="299" y="215" fill="#c6efdc" font-family="monospace" font-size="15" font-weight="700" letter-spacing="3">FIELDNOTES</text>
+    <path d="M661 212h29m10 0h29m10 0h29" fill="none" stroke="#c6efdc" stroke-opacity=".75" stroke-width="2"/>
+    <g transform="translate(346 281) scale(.91)" opacity=".8"><use href="#land"/></g>
+    <path d="M349 439l53-34 25 4 43-59 32 19 43-60 39 22 48-42 51 49 29 10 54 91z" fill="url(#hatch)"/>
+    <g fill="#edf8ee" font-family="Georgia, serif" font-size="51" letter-spacing="-2">
+      <text x="299" y="295">The long</text><text x="299" y="349">way home.</text>
+    </g>
+    <path d="M301 377h92m-92 10h71" stroke="#a5bba9" stroke-width="2"/>
+    <rect x="300" y="408" width="91" height="23" rx="11" fill="#b9eed2"/>
+    <path d="M317 421h38m12 0h8m-3-3 3 3-3 3" fill="none" stroke="#202c26" stroke-width="1.6"/>
+    <path d="M294 504h147v67H294zm160 0h147v67H454zm160 0h147v67H614z" fill="#202c3b" stroke="#53677e"/>
+    <path d="M300 562l35-13 31 5 59-42m35 40 77-37 47 28m35 10 37-30 30 9 69-22" fill="none" stroke="#9eebd4" stroke-width="1.5" opacity=".56"/>
+    <path d="M294 584h55m106 0h67m92 0h69" stroke="#abb8c9" stroke-width="2"/>
+  </g>
+  <rect x="776" y="276" width="208" height="384" rx="17" fill="#060911" stroke="#464d69" stroke-width="2"/>
+  <rect x="771" y="269" width="208" height="384" rx="17" fill="#151d2b" stroke="#b2a9ee" stroke-width="2"/>
+  <g clip-path="url(#mobile)">
+    <path d="M771 288h208v273H771z" fill="url(#wash)"/>
+    <path d="M850 280h50" stroke="#6b7294" stroke-width="3" stroke-linecap="round"/>
+    <text x="791" y="315" fill="#b9eed2" font-family="monospace" font-size="11" letter-spacing="2">FIELDNOTES</text>
+    <path d="M940 309h17m-17 5h17" stroke="#b9eed2" stroke-width="1.5"/>
+    <g transform="translate(762 387) scale(.46)" opacity=".85"><use href="#land"/></g>
+    <g fill="#edf8ee" font-family="Georgia, serif" font-size="29" letter-spacing="-1"><text x="791" y="360">The long</text><text x="791" y="390">way home.</text></g>
+    <rect x="792" y="410" width="54" height="14" rx="7" fill="#b9eed2"/><path d="M800 417h26" stroke="#202c26"/>
+    <path d="M791 489h166v96H791z" fill="#263346" stroke="#7585a0"/>
+    <path d="M792 572l36-18 25 7 28-35 22 11 20-25 35 15" fill="none" stroke="#9eebd4" opacity=".7"/>
+    <path d="M794 605h79m-79 9h55m-55 10h42" stroke="#99a9c5" stroke-width="1.4"/>
+  </g>
+  <path d="M1036 366c29 3 48 21 42 46-5 17-28 33-72 34m14-8-16 8 17 6m-93 244c22 9 56 10 74-6" fill="none" stroke="#afa5ee" stroke-width="2" stroke-linecap="round" opacity=".75"/>
+</svg>

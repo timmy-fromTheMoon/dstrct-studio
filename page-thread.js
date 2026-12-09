@@ -1,4 +1,4 @@
-import { cue } from './storyline.js';
+import { cue } from './drawn-opening.js?v=continuous-thread';
 import { appendThreadCurve, appendThreadLine, visibleThread } from './thread-path.js';
 
 const chapterHeadings = [
@@ -10,7 +10,7 @@ const chapterHeadings = [
   ['#contact', '.contact-inner .eyebrow'],
 ];
 
-export function createPageThread(previousSection, context) {
+export function createPageThread(opener, context) {
   const statement = document.querySelector('#introduce');
   const art = statement?.querySelector('[data-thread-feature]');
   const rule = statement?.querySelector('[data-thread-rule]');
@@ -29,7 +29,7 @@ export function createPageThread(previousSection, context) {
 
   function measure({ width, height, trackX, scroll }) {
     rail = Math.max(10, Math.min(24, width * .021));
-    routeStart = previousSection.getBoundingClientRect().bottom + scroll;
+    routeStart = opener.getBoundingClientRect().bottom + scroll;
     const picture = art.getBoundingClientRect();
     const firstRule = rule.getBoundingClientRect();
     const approachY = Math.max(routeStart + 36, Math.min(picture.top, firstRule.top) + scroll - 28);
@@ -151,6 +151,7 @@ export function createPageThread(previousSection, context) {
     measure,
     trace,
     decorate,
+    start: () => routeStart,
     cleanup: () => statement.style.removeProperty('--thread-feature-progress'),
   };
 }

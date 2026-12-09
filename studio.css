@@ -43,7 +43,7 @@ em{color:var(--mint);background:var(--spectrum);background-clip:text;-webkit-tex
 .studio-intro>p:last-child,.contact-action p{color:var(--muted);max-width:35ch;font-size:clamp(1rem,1.34vw,1.23rem);line-height:1.55}
 .project-trigger{display:block;width:100%;border:0;padding:0;text-align:left;background:transparent;cursor:pointer}
 .project-media{overflow:hidden;aspect-ratio:1.45;background:#0b1017;border:1px solid #ffffff18}
-.project-media img{width:100%;height:100%;object-fit:cover;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.project-media img{width:100%;height:100%;object-fit:contain;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
 .project-trigger:hover img{transform:scale(1.045)}
 .pastizzi-media img{object-position:center 55%}
 .project-label{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:19px;border-bottom:1px solid var(--line)}
@@ -71,7 +71,7 @@ em{color:var(--mint);background:var(--spectrum);background-clip:text;-webkit-tex
 
 .site-dialog{color:var(--white);background:var(--panel);border:1px solid #454853;width:min(90vw,780px);max-height:90svh;padding:0;overscroll-behavior:contain}
 .site-dialog::backdrop{background:#030408c9;backdrop-filter:blur(7px)}
-.dialog-media{width:100%;height:min(38vh,340px);object-fit:cover}
+.dialog-media{width:100%;height:min(38vh,340px);object-fit:contain;background:#0b1017}
 .dialog-body{padding:clamp(25px,5vw,54px)}
 .dialog-body h2{font-weight:500;font-size:clamp(2.3rem,5vw,4.4rem);line-height:1;letter-spacing:-.07em;margin:.21em 0 .35em}
 .dialog-body>p:not(.eyebrow){color:var(--muted);font-size:1.05rem;line-height:1.55;max-width:58ch}

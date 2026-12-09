@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 .5H.5V36" fill="none" stroke="#615043" stroke-opacity=".44"/></pattern>
+    <pattern id="paper" width="17" height="19" patternUnits="userSpaceOnUse"><circle cx="2" cy="5" r=".7" fill="#724c24" opacity=".36"/><circle cx="11" cy="15" r=".55" fill="#724c24" opacity=".41"/></pattern>
+    <g id="pastry" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-147 47c42-18 61-61 108-85 30-16 70-12 102 8 42 27 61 54 88 58-43 48-86 73-151 78-68 5-105-24-147-59z" fill="#c28143" stroke="#57361f" stroke-width="3"/>
+      <path d="M-148 46c41-12 62-59 110-83 31-15 69-11 101 8 39 23 64 53 89 58-31 32-87 56-140 52-56-4-124-11-160-35z" fill="#efb36c" stroke="#6e472b" stroke-width="3"/>
+      <path d="M-103 43c28-12 48-40 67-54 25-18 63-17 83-2 23 16 38 41 61 49-31 20-69 26-101 18-38-9-76-12-110-11z" fill="#aa6939" stroke="#81502d" stroke-width="2"/>
+      <path d="M-71 35c24-13 40-36 61-40 36-8 49 17 83 30-24 13-38 16-65 13-19-2-41-8-79-3z" fill="#e7c894" stroke="#67452b" stroke-width="1.8"/>
+      <g fill="none" stroke="#804d2b" stroke-width="2" opacity=".92">
+        <path d="M-136 49c37 15 62-3 92 2 48 6 95 11 174-15M-120 62c49 17 78-1 105 3 48 6 95 9 133-21m-223 30c32 16 69 5 93 9 37 4 75-2 110-18m-187 18c30 12 54 7 75 13 19 5 46-3 69-9"/>
+        <path d="M-116 44c45-19 56-58 94-66 37-8 59 0 85 21 21 17 39 32 67 34m-214 4c25-14 47-42 70-44 24-2 47 15 69 24m-103 8c14-8 34-7 47-3 17 4 34 4 58 9"/>
+      </g>
+      <g fill="none" stroke="#f8d7a1" stroke-width="2.2" opacity=".9"><path d="M-124 53c37 12 61-4 99 5 43 9 93 1 124-9M-93 35c26-20 54-57 89-58 18-1 40 4 55 15M-36 88c35 7 72 3 100-8"/></g>
+    </g>
+  </defs>
+  <path d="M0 0h1200v800H0z" fill="#1e1b21"/>
+  <path d="M0 0h1200v800H0z" fill="url(#grid)"/>
+  <path d="M122 143h956m-956 530h956M150 123v569m899-569v569" fill="none" stroke="#987d64" stroke-opacity=".76" stroke-dasharray="3 8"/>
+  <text x="169" y="123" fill="#c2a389" font-family="monospace" font-size="12" letter-spacing="3">HOSPITALITY WEBSITE CONCEPT</text>
+  <rect x="182" y="174" width="861" height="473" rx="15" fill="#100d13" stroke="#594438" stroke-width="2"/>
+  <rect x="169" y="159" width="861" height="473" rx="15" fill="#32251f" stroke="#9a7858" stroke-width="2"/>
+  <path d="M169 195h861" stroke="#a18b6e" stroke-opacity=".67"/>
+  <g fill="#d5aa7d"><circle cx="192" cy="177" r="3.5"/><circle cx="204" cy="177" r="3.5" opacity=".65"/><circle cx="216" cy="177" r="3.5" opacity=".42"/></g>
+  <path d="M195 212h811v385H195z" fill="#ecd7ad"/>
+  <path d="M195 212h811v385H195z" fill="url(#paper)"/>
+  <path d="M225 262h750m-750 305h750" stroke="#75543b" opacity=".6"/>
+  <text x="226" y="245" fill="#55321e" font-family="Georgia, serif" font-size="20" font-weight="700">A PASTIZZI EXPERIENCE</text>
+  <path d="M839 241h33m16 0h32m17 0h39" stroke="#74553d" stroke-width="1.5"/>
+  <g fill="#55321e" font-family="Georgia, serif" font-size="67" letter-spacing="-3"><text x="231" y="358">Good things</text><text x="231" y="426">come flaky.</text></g>
+  <path d="M235 453h185m-185 10h151m-151 10h102" fill="none" stroke="#826047" stroke-width="2"/>
+  <rect x="234" y="495" width="130" height="35" rx="17.5" fill="#704628"/>
+  <text x="254" y="517" fill="#f3e4bf" font-family="monospace" font-size="12">EXPLORE THE MENU</text>
+  <g transform="translate(771 403) rotate(-8)">
+    <ellipse rx="186" ry="131" fill="#b68e64" opacity=".27"/>
+    <ellipse cy="-6" rx="184" ry="130" fill="#e8c79b" stroke="#8e6546" stroke-width="2"/>
+    <ellipse cy="-8" rx="171" ry="117" fill="none" stroke="#ad8059" stroke-width="1.6" stroke-dasharray="3 5"/>
+    <g transform="translate(30 -50) scale(.79) rotate(26)"><use href="#pastry"/></g>
+    <g transform="translate(-29 17) scale(.91) rotate(-13)"><use href="#pastry"/></g>
+    <g fill="none" stroke="#976742" stroke-width="2"><path d="M123 39l7 6m-15 7 8 3m-13 7 5 1m-208-124-6 4m5 7-7 1m18-22-9 4m111 160 7 4m8-3 11 4"/></g>
+  </g>
+  <path d="M1041 305c43 0 64 31 55 54-6 16-25 22-57 23m13-9-13 9 13 6m-895 97c-26 10-33 24-26 40 5 12 20 20 41 17m-11-6 11 6-7 10" fill="none" stroke="#ca9667" stroke-width="2.3" stroke-linecap="round" opacity=".82"/>
+</svg>

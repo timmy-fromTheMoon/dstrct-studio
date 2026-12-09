@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse"><path d="M36 .5H.5V36" fill="none" stroke="#384759" stroke-opacity=".52"/></pattern>
+    <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(37)"><path d="M0 0v9" stroke="#608e74" stroke-opacity=".55"/></pattern>
+    <clipPath id="land"><path d="M594 236h302v277H594z"/></clipPath>
+  </defs>
+  <path d="M0 0h1200v800H0z" fill="#141b25"/>
+  <path d="M0 0h1200v800H0z" fill="url(#grid)"/>
+  <path d="M117 110h965m-965 575h965M147 94v612m902-612v612" fill="none" stroke="#8699aa" stroke-opacity=".53" stroke-dasharray="3 9"/>
+  <g fill="#a2c2b9" font-family="monospace" font-size="12" letter-spacing="3"><text x="179" y="106">EDITORIAL WEBSITE</text><text x="839" y="714">TYPE / GRID / IMAGE</text></g>
+  <rect x="194" y="147" width="822" height="502" rx="13" fill="#080d12" stroke="#4b6775" stroke-width="2"/>
+  <rect x="179" y="135" width="822" height="502" rx="13" fill="#25353b" stroke="#869b99" stroke-width="2"/>
+  <path d="M180 169h820" stroke="#839697" opacity=".7"/>
+  <g fill="#c6d9cd"><circle cx="200" cy="152" r="3.5"/><circle cx="212" cy="152" r="3.5" opacity=".68"/><circle cx="224" cy="152" r="3.5" opacity=".34"/></g>
+  <path d="M212 183h755v421H212z" fill="#dee8d8"/>
+  <path d="M246 230h687m-687 297h687" stroke="#617369" opacity=".64"/>
+  <text x="247" y="217" fill="#263f33" font-family="Georgia, serif" font-size="22" font-weight="700">COMMON GROUND</text>
+  <path d="M773 212h30m14 0h37m15 0h64" stroke="#53675e" stroke-width="2"/>
+  <g fill="#263d33">
+    <text x="252" y="286" font-family="monospace" font-size="12" letter-spacing="3">THE FIELD JOURNAL</text>
+    <g font-family="Georgia, serif" font-size="84" letter-spacing="-5"><text x="245" y="369">In good</text><text x="245" y="449">company.</text></g>
+  </g>
+  <path d="M251 479h204m-204 9h171m-171 9h120" stroke="#718278" stroke-width="2"/>
+  <g clip-path="url(#land)">
+    <path d="M594 236h302v277H594z" fill="#b5caba"/>
+    <circle cx="766" cy="313" r="56" fill="none" stroke="#628c73" stroke-width="2"/>
+    <path d="M595 459c62-73 80-53 140-73 43-14 40-45 74-56 24-7 58-2 86 5v180H595z" fill="#638879"/>
+    <path d="M582 486c39-27 90-18 126-60 39-48 103-65 190-58v145H582z" fill="#779e89"/>
+    <path d="M583 515c52-23 74-64 123-63 66 2 80 20 192-19v82H583z" fill="url(#hatch)"/>
+    <g fill="none" stroke="#e0e6ce" stroke-width="1.5" opacity=".7">
+      <path d="M580 483c38-16 67-14 100-31 34-18 46-55 87-71 41-17 108-22 135-23"/>
+      <path d="M577 501c39-22 74-16 111-35 33-17 47-50 86-69 41-21 100-25 128-25"/>
+      <path d="M605 508c42-19 64-14 97-29 32-16 43-46 78-64 41-21 90-27 122-31"/>
+      <path d="M623 516c35-13 59-10 91-25 41-19 53-50 87-62 32-12 74-25 102-23"/>
+    </g>
+    <path d="M793 304l16-10m-9 10 17-11m-107-17-12 8 14-5-13 9" fill="none" stroke="#385b53" opacity=".75"/>
+  </g>
+  <path d="M594 236h302v277H594z" fill="none" stroke="#456d5e" stroke-width="1.3"/>
+  <g fill="#33493b" font-family="Georgia, serif" font-size="15" font-weight="700"><text x="247" y="554">The outside issue</text><text x="486" y="554">Notes from the coast</text><text x="724" y="554">A slower winter</text></g>
+  <path d="M247 568h133m-133 8h85m154-8h150m-150 8h86m152-8h111m-111 8h91" fill="none" stroke="#859a8c" stroke-width="1.5"/>
+  <g fill="none" stroke="#97c8ae" stroke-width="2" stroke-linecap="round" opacity=".8"><path d="M1018 286c30 2 50 16 48 39-2 17-14 34-44 42m9-11-9 11 15 0"/><path d="M233 663c49 8 97 7 125-4"/><path d="M108 494c10-20 23-26 56-23m-14-10 14 10-13 5"/></g>
+</svg>

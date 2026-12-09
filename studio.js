@@ -1,11 +1,9 @@
 import { mountBrandFilm } from './brand-film.js?v=next-up';
-import { mountScrollGuide } from './scroll-guide.js?v=storyboard';
+import { mountScrollGuide } from './scroll-guide.js?v=design-studies';
 import { mountPointerPresence } from './pointer-presence.js';
 import { mountSoftScroll } from './soft-scroll.js';
-import { mountIntroMotion } from './intro-motion.js?v=storyboard';
-import { mountNextUp } from './next-up.js?v=storyboard';
-import { mountStoryDeck } from './story-deck.js';
-import { mountStoryLab } from './story-lab.js';
+import { mountIntroMotion } from './intro-motion.js?v=design-studies';
+import { mountNextUp } from './next-up.js?v=design-studies';
 import { mountStudioOrbit } from './studio-orbit.js';
 import { mountStudioScenes } from './studio-scenes.js';
 import { mountStudioInsights } from './studio-insights.js';
@@ -31,7 +29,7 @@ function setMotion() {
   motionToggle.hidden = motionPreference.matches;
   motionToggle.setAttribute('aria-pressed', String(motionPaused));
   motionLabel.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
-  cleanups = [mountStoryDeck, mountIntroMotion, mountStudioOrbit, mountStudioScenes, mountStudioInsights, mountGlyphPit, mountScrollGuide,
+  cleanups = [mountIntroMotion, mountStudioOrbit, mountStudioScenes, mountStudioInsights, mountGlyphPit, mountScrollGuide,
     mountPointerPresence, mountSoftScroll]
     .map((mount) => mount({ reducedMotion }));
 }
@@ -45,20 +43,20 @@ motionPreference.addEventListener('change', setMotion);
 
 const projects = {
   pastizzi: {
-    title: 'A Pastizzi Experience', category: 'Web design · Development', image: 'pastizzi-drawn.webp',
-    alt: 'Pastel illustration of golden pastizzi on a dark oven tray',
-    summary: 'A website for a hands-on Maltese pastry workshop. The experience takes visitors from the story behind pastizzi to class booking and the shop.',
+    title: 'A Pastizzi Experience', category: 'Web design · Development', image: 'site-study-pastizzi.svg',
+    alt: 'Illustrated concept for a Maltese pastry workshop website',
+    summary: 'A website for a hands-on Maltese pastry workshop. The illustration explores how the workshop story, class booking, and shop could share one page.',
     url: 'https://apastizziexperience.mt/',
   },
   negative: {
-    title: 'Negative Space', category: 'Art direction · Studio study', image: 'motion-stone.webp',
-    alt: 'Chalk drawing of an impossible staircase edged in silver',
-    summary: 'A drawing study in composition and scale. The staircase gave us a way to test how cropping and motion can lead the eye through a page.',
+    title: 'Negative Space', category: 'Editorial web design · Studio study', image: 'site-study-editorial.svg',
+    alt: 'Illustrated editorial website with a modular page grid',
+    summary: 'An editorial website concept that uses a modular grid, generous margins, and an oversized headline to give each story a clear place on the page.',
   },
   afterlight: {
-    title: 'Afterlight', category: 'Motion · Studio study', image: 'motion-night.webp',
-    alt: 'Hand-drawn city at night with violet light trails',
-    summary: 'A motion study built around the view from a moving tram. Drawn light trails and shifting crops explore how a sequence can feel fast while giving the eye somewhere to rest.',
+    title: 'Afterlight', category: 'Motion · Studio study', image: 'site-study-motion.svg',
+    alt: 'Illustrated website motion study with scroll states and timing curves',
+    summary: 'A study in scroll-driven reveals. Three page states and a timing curve map when text appears and how it settles into place.',
   },
 };
 
@@ -113,6 +111,5 @@ briefForm.addEventListener('submit', (event) => {
 });
 
 setMotion();
-mountStoryLab();
 mountNextUp();
 stopBrandFilm = mountBrandFilm({ reducedMotion: motionPaused || motionPreference.matches });

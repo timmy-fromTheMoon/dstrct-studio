@@ -109,7 +109,7 @@
   margin: 0;
   overflow: clip;
   clip-path: polygon(0 0, 76% 0, 100% 24%, 100% 100%, 24% 100%, 0 76%);
-  background: #141d29;
+  background: #10131d;
   opacity: var(--route-art);
   pointer-events: none;
 }
@@ -118,9 +118,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 64% 58%;
+  object-position: center;
   clip-path: inset(0 calc((1 - var(--route-art)) * 100%) 0 0);
-  filter: saturate(calc(.57 + var(--route-art) * .53)) brightness(calc(.63 + var(--route-art) * .29));
+  filter: saturate(calc(.65 + var(--route-art) * .45)) brightness(calc(.7 + var(--route-art) * .3));
   transform: scale(calc(1.16 - var(--route-art) * .12));
 }
 
@@ -249,8 +249,10 @@
   }
 
   .drawn-frame {
-    inset: 17% 15% 19% 23%;
+    inset: 22% 12% 24% 20%;
   }
+
+  .drawn-frame img { object-fit: contain; }
 
   .drawn-node--approach { --node-x: 31%; }
   .drawn-node--work { --node-x: 84%; }

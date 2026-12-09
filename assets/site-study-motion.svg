@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 .5H.5V32" fill="none" stroke="#333955" stroke-opacity=".6"/></pattern>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0v8" stroke="#c3aaf7" stroke-opacity=".3"/></pattern>
+    <linearGradient id="signal"><stop stop-color="#baa5ff"/><stop offset="1" stop-color="#a7efd3"/></linearGradient>
+  </defs>
+  <path d="M0 0h800v1000H0z" fill="#121522"/>
+  <path d="M0 0h800v1000H0z" fill="url(#grid)"/>
+  <path d="M99 143h602m-602 699h602M119 124v740m562-740v740" stroke="#7980a4" stroke-opacity=".58" stroke-dasharray="3 8" fill="none"/>
+  <g fill="#aeb7d0" font-family="monospace" font-size="14" letter-spacing="3"><text x="120" y="112">MOTION STUDY</text><text x="531" y="877">SCROLL POSITION</text></g>
+  <rect x="143" y="164" width="514" height="639" rx="16" fill="#080a11" stroke="#494466" stroke-width="2"/>
+  <rect x="132" y="153" width="514" height="639" rx="16" fill="#1a1d30" stroke="#7779a6" stroke-width="2"/>
+  <path d="M132 190h514" stroke="#565b88"/>
+  <g fill="#b6a5e8"><circle cx="154" cy="172" r="4"/><circle cx="169" cy="172" r="4" opacity=".65"/><circle cx="184" cy="172" r="4" opacity=".34"/></g>
+  <path d="M157 220h464v292H157z" fill="#111423" stroke="#515b85"/>
+  <path d="M157 220h464v292H157z" fill="url(#grid)"/>
+  <g fill="none" stroke="#c1b2f6" stroke-width="2">
+    <path d="M199 436c38-3 100 8 121-15 18-21-76-88-46-126 31-41 111 33 131 26 26-9 12-51 49-54 31-2 50 44 117 45" stroke-dasharray="3 6" opacity=".62"/>
+    <rect x="182" y="389" width="105" height="63" rx="5" transform="rotate(-13 234 421)" opacity=".65"/>
+    <rect x="266" y="276" width="105" height="63" rx="5" transform="rotate(8 318 307)" opacity=".75"/>
+    <rect x="417" y="330" width="112" height="71" rx="5" transform="rotate(-9 473 365)" opacity=".85"/>
+    <rect x="478" y="243" width="103" height="66" rx="5" transform="rotate(8 529 276)" fill="url(#hatch)"/>
+  </g>
+  <g fill="#d0c4f6" font-family="monospace" font-size="11" letter-spacing="1"><text x="174" y="484">ENTER</text><text x="530" y="480">SETTLE</text></g>
+  <g transform="translate(172 550)">
+    <path d="M0 0h429v174H0z" fill="#101421" stroke="#495673"/>
+    <path d="M0 43H429M0 87H429M0 130H429m54 44V0m53 174V0m54 174V0m54 174V0m53 174V0m54 174V0m53 174V0" fill="none" stroke="#3b466b" opacity=".78"/>
+    <path d="M26 148c115 0 122-15 188-61C274 44 303 26 400 26v148H26z" fill="#a8e7d2" fill-opacity=".08"/>
+    <path d="M26 148c115 0 122-15 188-61C274 44 303 26 400 26" fill="none" stroke="url(#signal)" stroke-width="4" stroke-linecap="round"/>
+    <path d="M26 148h115m156-122h103" stroke="#b6a8e9" stroke-dasharray="4 5"/>
+    <g fill="#ccebdc"><circle cx="26" cy="148" r="5"/><circle cx="214" cy="87" r="5"/><circle cx="400" cy="26" r="5"/></g>
+  </g>
+  <path d="M174 751h427m-427-5v10m142-8v6m142-6v6m143-8v10m-341-244v12m130-12v12m129-12v12" fill="none" stroke="#9ba6ca" stroke-opacity=".7"/>
+  <path d="M104 506c-5 19 5 50 24 60m-9-13 9 13-13 1m560 89c48-6 69-27 56-46-10-15-44-13-69-7m14-9-14 9 16 3" fill="none" stroke="#b6a5e8" stroke-width="2.4" stroke-linecap="round" opacity=".68"/>
+</svg>

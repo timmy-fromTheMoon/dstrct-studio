@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 .5H.5V32" fill="none" stroke="#35435a" stroke-opacity=".6"/></pattern>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#a1dbc7" opacity=".45"/></pattern>
+    <linearGradient id="ink"><stop stop-color="#a0e9ce"/><stop offset="1" stop-color="#b9a2ff"/></linearGradient>
+  </defs>
+  <path d="M0 0h800v1000H0z" fill="#121722"/>
+  <path d="M0 0h800v1000H0z" fill="url(#grid)"/>
+  <path d="M102 143h600m-600 704h600M116 130v733m566-733v733" fill="none" stroke="#7b89a5" stroke-opacity=".57" stroke-dasharray="3 8"/>
+  <path d="M104 154v-18h19m545 0h21v18m-585 678v16h19m544 0h22v-16" fill="none" stroke="#8892b1" stroke-opacity=".72"/>
+  <rect x="139" y="170" width="522" height="658" rx="15" fill="#090d15" stroke="#465b6b" stroke-width="2"/>
+  <rect x="129" y="159" width="522" height="658" rx="15" fill="#1a2331" stroke="#6b8398" stroke-width="2"/>
+  <path d="M129 195h522" stroke="#586b84"/>
+  <g fill="#b8dacf"><circle cx="151" cy="177" r="4"/><circle cx="166" cy="177" r="4" opacity=".66"/><circle cx="181" cy="177" r="4" opacity=".34"/></g>
+  <g fill="#a4bdc8" font-family="monospace" font-size="12" letter-spacing="2.5">
+    <text x="157" y="243">TYPE SCALE</text><text x="159" y="427">COLOUR TOKENS</text><text x="159" y="568">COMPONENT STATES</text>
+  </g>
+  <path d="M156 266h468v132H156z" fill="#101b25" stroke="#52617b"/>
+  <path d="M157 302h466m-466 64h466M404 267v130" fill="none" stroke="#88acb8" stroke-opacity=".44" stroke-dasharray="5 6"/>
+  <text x="186" y="368" font-family="Georgia, serif" font-size="100" letter-spacing="-5" fill="#e1f4ec">Aa</text>
+  <g font-family="sans-serif" font-weight="600" fill="#c1dbd6"><text x="430" y="331" font-size="30">Display</text><text x="431" y="358" font-size="17">Body type</text><text x="431" y="380" font-size="11" letter-spacing="3">CAPTION</text></g>
+  <g stroke="#879ace"><rect x="157" y="447" width="86" height="76" rx="8" fill="#0f1825"/><rect x="252" y="447" width="86" height="76" rx="8" fill="#354660"/><rect x="347" y="447" width="86" height="76" rx="8" fill="#b8a5fb"/><rect x="442" y="447" width="86" height="76" rx="8" fill="#a8ebd1"/><rect x="537" y="447" width="86" height="76" rx="8" fill="#edf3ee"/></g>
+  <path d="M155 599h468v184H155z" fill="#111c29" stroke="#52617b"/>
+  <g transform="translate(179 626)">
+    <rect width="126" height="35" rx="17" fill="#afe9d0"/><path d="M24 18h54m15 0h11m-5-5 5 5-5 5" fill="none" stroke="#172c2a" stroke-width="2.5"/>
+    <rect x="142" width="126" height="35" rx="17" fill="#2a3c4b" stroke="#b7f2db" stroke-width="2"/><path d="M166 18h54m15 0h11m-5-5 5 5-5 5" fill="none" stroke="#b7f2db" stroke-width="2.5"/>
+    <rect x="284" width="126" height="35" rx="17" fill="none" stroke="#c1aff2" stroke-dasharray="4 4"/><path d="M308 18h54m15 0h11m-5-5 5 5-5 5" fill="none" stroke="#b5abdf" stroke-width="2.5"/>
+  </g>
+  <path d="M178 683h177v68H178zm194 0h227v68H372z" fill="url(#dots)" stroke="#52617b"/>
+  <path d="M193 726h49m-49 10h70m131-21h96m-96 14h128m-128 13h63" stroke="#b5c5d5" stroke-width="2" stroke-linecap="round"/>
+  <path d="m294 735 26-36 23 17m193 29v-40h41v40" fill="none" stroke="url(#ink)" stroke-width="2"/>
+  <path d="M95 445c-25 11-27 37-1 48 10 5 27 0 46-5m-11-6 11 6-7 11m518 164c44 0 67-19 70-40" fill="none" stroke="#a4e7d2" stroke-width="2.2" stroke-linecap="round" opacity=".64"/>
+</svg>
