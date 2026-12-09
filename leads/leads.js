@@ -1,3 +1,5 @@
+import { createLeadMap } from './lead-map.js?v=live-map';
+
 const form = document.getElementById('lead-scan-form');
 const radius = form.elements.namedItem('radiusKm');
 const startButton = document.getElementById('lead-start');
@@ -15,6 +17,10 @@ const googleSource = document.getElementById('lead-source-google');
 const osmSource = document.getElementById('lead-source-osm');
 const notes = document.getElementById('lead-notes');
 const limits = document.getElementById('lead-limits');
+const mapElement = document.getElementById('lead-map');
+const mapState = document.getElementById('lead-map-state');
+const mapLegend = document.getElementById('lead-map-legend');
+const mapSelection = document.getElementById('lead-map-selection');
 
 const statuses = new Map([
   ['no_website', 'No website listed'],
@@ -32,6 +38,10 @@ let configured = false;
 let needsSignIn = false;
 let running = false;
 let results;
+let mappedLeads = new Map();
+const leadCards = new Map();
+let selectedLeadId;
+const leadMap = createLeadMap(mapElement, { onSelect: showSelection });
 
 function node(tag, className, content) {
   const element = document.createElement(tag);
@@ -91,8 +101,58 @@ function listEmpty(message) {
   groups.replaceChildren(empty);
 }
 
+function scrollBehavior() {
+  return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+}
+
+function statusLabel(lead) {
+  const label = node('p', 'lead-signal-label', statuses.get(lead.status) ?? 'Needs a manual check');
+  label.dataset.status = lead.status;
+  return label;
+}
+
+function showSelection(id) {
+  const lead = mappedLeads.get(id);
+  leadCards.get(selectedLeadId)?.removeAttribute('data-selected');
+  selectedLeadId = lead?.id;
+  mapSelection.replaceChildren();
+  mapSelection.hidden = !lead;
+  if (!lead) return;
+
+  const card = leadCards.get(id);
+  card?.setAttribute('data-selected', '');
+  const title = node('h3', '', lead.name);
+  const distance = Number.isFinite(lead.distanceKm) ? `${kilometres.format(lead.distanceKm)} km from center` : '';
+  const metadata = node('p', 'lead-meta', [lead.type, distance].filter(Boolean).join(' · '));
+  const information = node('div', 'lead-map-selection-copy');
+  information.append(title, metadata, statusLabel(lead), node('p', 'lead-description', lead.description));
+  mapSelection.append(information);
+  if (card) {
+    const details = node('button', 'lead-map-action', 'View details ↓');
+    details.type = 'button';
+    details.addEventListener('click', () => {
+      card.scrollIntoView({ behavior: scrollBehavior(), block: 'center' });
+      card.focus({ preventScroll: true });
+    });
+    mapSelection.append(details);
+  }
+}
+
+function showMap(scan, leads, options) {
+  const mapped = leads.filter(({ position }) => Number.isFinite(position?.latitude) && Number.isFinite(position?.longitude));
+  mappedLeads = new Map(mapped.map((lead) => [lead.id, lead]));
+  mapLegend.hidden = mapped.length === 0;
+  leadMap.show(scan, mapped, options);
+  showSelection(selectedLeadId);
+  const count = `${mapped.length} ${mapped.length === 1 ? 'marker' : 'markers'}`;
+  mapState.textContent = options.scanning ? `${count} · checking listings` :
+    scan.mode === 'sample' ? `${count} · sample` : mapped.length ? count : 'No markers';
+}
+
 function renderLead(lead, groupId, sample) {
   const card = node('li', 'lead-card');
+  card.tabIndex = -1;
+  leadCards.set(lead.id, card);
   const place = node('div', 'lead-place');
   const heading = node('div', 'lead-card-heading');
   heading.append(node('h4', '', lead.name));
@@ -102,11 +162,20 @@ function renderLead(lead, groupId, sample) {
   const distance = Number.isFinite(lead.distanceKm) ? `${kilometres.format(lead.distanceKm)} km away` : '';
   const metadata = [lead.type, lead.address, distance].filter(Boolean).join(' · ');
   if (metadata) place.append(node('p', 'lead-meta', metadata));
+  if (lead.position) {
+    const locate = node('button', 'lead-map-action', 'Locate on map ↑');
+    locate.type = 'button';
+    locate.addEventListener('click', () => {
+      leadMap.select(lead.id);
+      showSelection(lead.id);
+      mapSelection.scrollIntoView({ behavior: scrollBehavior(), block: 'nearest' });
+    });
+    place.append(locate);
+  }
 
   const evidence = node('div', 'lead-evidence');
-  const status = node('p', 'lead-signal-label', statuses.get(lead.status) ?? 'Needs a manual check');
-  status.dataset.status = lead.status;
-  evidence.append(status);
+  evidence.append(statusLabel(lead));
+  if (lead.description) evidence.append(node('p', 'lead-description', lead.description));
   if (lead.signals?.length) {
     const signals = node('ul', 'lead-signal-list');
     for (const signal of lead.signals) signals.append(node('li', '', signal));
@@ -149,14 +218,15 @@ function matchesStatus(lead) {
   return lead.status === filter.value;
 }
 
-function renderResults() {
-  let visible = 0;
+function renderResults(animate = false) {
+  leadCards.clear();
+  const visibleLeads = [];
   const fragment = document.createDocumentFragment();
   for (const group of results.groups) {
     const leads = group.leads.filter(matchesStatus);
     if (leads.length === 0) continue;
 
-    visible += leads.length;
+    visibleLeads.push(...leads);
     const section = node('section', 'lead-group');
     const heading = node('div', 'lead-group-title');
     heading.append(node('h3', '', group.label), node('p', '', `${leads.length} ${leads.length === 1 ? 'result' : 'results'}`));
@@ -166,6 +236,7 @@ function renderResults() {
     fragment.append(section);
   }
 
+  const visible = visibleLeads.length;
   const sample = results.mode === 'sample';
   const scope = sample ? 'Fictional example · No providers queried' : `${results.location} · ${results.radiusKm} km radius`;
   runSummary.textContent = `${scope} · ${results.totalChecked} checked · ${visible} shown`;
@@ -174,6 +245,7 @@ function renderResults() {
   osmSource.hidden = results.discovery !== 'openstreetmap';
   if (visible) groups.replaceChildren(fragment);
   else listEmpty(results.totalChecked ? 'No businesses match this website status.' : 'No businesses came back in this area. Try another location, radius or business type.');
+  showMap(results, visibleLeads, { animate });
   setFeedback(`${visible} ${visible === 1 ? 'result' : 'results'} shown.`);
 }
 
@@ -226,6 +298,7 @@ async function reviewLocalHomepages(scan) {
         if (review.signals.length) {
           lead.signals.push(...review.signals);
           lead.status = 'outdated';
+          lead.description = 'The homepage check found issues worth reviewing. See the checks below.';
           lead.score = Math.min(100, lead.score + 25);
         } else {
           lead.signals.push('Basic homepage check found no mobile markup flags.');
@@ -239,11 +312,23 @@ async function reviewLocalHomepages(scan) {
   }
 }
 
+function scanProgress(update) {
+  if (update.phase === 'located') {
+    leadMap.locate(update);
+    mapState.textContent = `${update.radiusKm} km · searching`;
+    setFeedback(`Searching near ${update.location}…`);
+  } else if (update.phase === 'found') {
+    const { scan } = update;
+    showMap(scan, scan.groups.flatMap(({ leads }) => leads), { animate: true, scanning: true });
+    setFeedback(`Found ${scan.totalChecked} businesses. Checking available website and directory links…`);
+  }
+}
+
 async function startScan(mode) {
   if (running || needsSignIn || (mode === 'live' && !configured)) return;
   const input = scanInput(mode);
   if (mode === 'live' && !input.location) {
-    setFeedback('Enter a city, postcode or address.', true);
+    setFeedback('Enter a city, postcode or coordinates.', true);
     document.getElementById('lead-location').focus();
     return;
   }
@@ -255,6 +340,12 @@ async function startScan(mode) {
 
   running = true;
   results = undefined;
+  mappedLeads.clear();
+  leadCards.clear();
+  showSelection();
+  leadMap.reset();
+  mapLegend.hidden = true;
+  mapState.textContent = mode === 'sample' ? 'Loading sample' : 'Locating search area';
   filterField.hidden = true;
   sources.hidden = true;
   notes.hidden = true;
@@ -263,26 +354,31 @@ async function startScan(mode) {
   setFeedback(mode === 'sample' ? 'Loading the sample…' : 'Looking up businesses and checking available sources…');
   groups.replaceChildren();
   runSummary.textContent = '';
+  if (matchMedia('(max-width: 720px)').matches) {
+    mapElement.closest('.lead-map-panel').scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+  }
 
   try {
-    const scan = publicMode ? await searchPublicLeads(input) : await request({
+    const scan = publicMode ? await searchPublicLeads(input, scanProgress) : await request({
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
     });
     if (!Array.isArray(scan.groups)) throw new Error('The scan returned an unreadable response.');
     if (localReview && mode === 'live') {
+      scanProgress({ phase: 'found', scan });
       setFeedback('Checking shortlisted websites…');
       await reviewLocalHomepages(scan);
     }
     results = scan;
-    filter.value = 'opportunities';
+    filter.value = 'all';
     filterField.hidden = scan.totalChecked === 0;
     notes.hidden = false;
     limits.replaceChildren(...(scan.limits ?? []).map((limit) => node('li', '', limit)));
-    renderResults();
+    renderResults(mappedLeads.size === 0);
   } catch (error) {
     setFeedback(error.message, true);
+    mapState.textContent = 'Search interrupted';
     listEmpty('Search again or try the sample.');
   } finally {
     running = false;
@@ -304,9 +400,9 @@ async function loadProviders() {
   try {
     if (publicMode) {
       updateControls();
-      ({ searchPublicLeads } = await import('./public-search.js'));
+      ({ searchPublicLeads } = await import('./public-search.js?v=live-map'));
       configured = typeof searchPublicLeads === 'function';
-      providerStatus.textContent = configured ? 'Search OpenStreetMap across Europe within 10 km. No sign-in required.' :
+      providerStatus.textContent = configured ? 'Search OpenStreetMap within 10 km. Include the country for a more precise city match.' :
         'The finder could not load. Refresh to try again.';
       return;
     }

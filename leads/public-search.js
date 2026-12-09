@@ -1,9 +1,12 @@
 // server/lead-openstreetmap.mjs
+var GEONAMES_SEARCH = "https://public.opendatasoft.com/api/explore/v2.1/catalog/datasets/geonames-all-cities-with-a-population-1000/records";
 var PHOTON_SEARCH = "https://photon.komoot.io/api/";
 var OVERPASS_SEARCH = "https://ovp.dresel.systems/api/interpreter";
-var CLIENT = "DistrictStudioLeadFinder/1.0 (https://dstrct-studio.elegantchip2.chatgpt.site)";
+var CLIENT = "DistrictStudioLeadFinder/1.0 (https://timmy-fromthemoon.github.io/dstrct-studio/)";
 var CLIENT_HEADERS = typeof window === "undefined" ? { "User-Agent": CLIENT } : {};
 var MAX_RESULTS = 60;
+var CITY_CACHE_MS = 5 * 60 * 1e3;
+var cityCache = /* @__PURE__ */ new Map();
 var categoryTags = {
   food: {
     amenity: ["restaurant", "cafe", "bar", "pub", "fast_food", "ice_cream"],
@@ -48,78 +51,204 @@ function validCoordinates(latitude, longitude) {
 async function requestJson(url, options, provider, signal, milliseconds) {
   const timeout = AbortSignal.timeout(milliseconds);
   const requestSignal = signal ? AbortSignal.any([signal, timeout]) : timeout;
-  try {
-    const request = {
-      ...options,
-      headers: { Accept: "application/json", ...CLIENT_HEADERS, ...options.headers },
-      redirect: "manual",
-      signal: requestSignal
-    };
-    const response2 = await fetch(url, request).catch((error) => {
-      if (requestSignal.aborted) throw error;
-      return fetch(url, request);
-    });
-    if (response2.status === 429) throw new OpenStreetMapError(429, `${provider} is busy. Wait a moment and try again.`);
-    if (!response2.ok) throw new OpenStreetMapError(502, `${provider} could not complete the search. Try again shortly.`);
+  const request = {
+    ...options,
+    headers: { Accept: "application/json", ...CLIENT_HEADERS, ...options.headers },
+    redirect: "manual",
+    signal: requestSignal
+  };
+  for (let attempt = 0; ; attempt += 1) {
+    let response2;
     try {
+      response2 = await fetch(url, request);
+      if (response2.status === 429) throw new OpenStreetMapError(429, `${provider} is busy. Wait a moment and try again.`);
+      if (!response2.ok) throw new OpenStreetMapError(502, `${provider} could not complete the search. Try again shortly.`);
       return await response2.json();
     } catch (error) {
-      if (requestSignal.aborted) throw error;
-      throw new OpenStreetMapError(502, `${provider} returned an unreadable response. Try again shortly.`);
+      if (error instanceof OpenStreetMapError) throw error;
+      if (attempt === 0 && !requestSignal.aborted && (!response2 || options.method === "POST")) {
+        await new Promise((resolve) => setTimeout(resolve, 350));
+        continue;
+      }
+      if (requestSignal.aborted) {
+        throw new OpenStreetMapError(504, `${provider} did not return results in time. Try again shortly.`);
+      }
+      const problem = response2 ? "returned an unreadable response" : "could not be reached";
+      throw new OpenStreetMapError(502, `${provider} ${problem}. Try again shortly.`);
     }
-  } catch (error) {
-    if (error instanceof OpenStreetMapError) throw error;
-    if (requestSignal.aborted) {
-      throw new OpenStreetMapError(504, `${provider} did not return results in time. Try again shortly.`);
-    }
-    throw new OpenStreetMapError(502, `${provider} could not be reached. Try again shortly.`);
   }
+}
+async function locateCity(location, signal) {
+  const cacheKey = location.toLowerCase();
+  const cached = cityCache.get(cacheKey);
+  if (cached?.expiresAt > Date.now()) return cached.center;
+  cityCache.delete(cacheKey);
+  const [name, ...qualifiers] = location.split(",").map((part) => part.trim());
+  if (!name || [name, ...qualifiers].some((part) => !/^[\p{L}\p{M}\p{N}\s.'’()-]+$/u.test(part))) return null;
+  const nameLiteral = JSON.stringify(name.toLowerCase());
+  const names = [
+    "lower(name) = " + nameLiteral,
+    "lower(ascii_name) = " + nameLiteral,
+    "alternate_names = " + JSON.stringify(name)
+  ];
+  if (!qualifiers.length) names.push("(lower(cou_name_en) = " + nameLiteral + ' AND feature_code = "PPLC")');
+  const areas = qualifiers.map((part) => {
+    const value = JSON.stringify(part.toLowerCase().replace(/^usa$|^u\.s\.a\.$/u, "us").replace(/^uk$|^u\.k\.$/u, "gb"));
+    return "(lower(cou_name_en) = " + value + " OR lower(country_code) = " + value + " OR lower(admin1_code) = " + value + ")";
+  });
+  const url = new URL(GEONAMES_SEARCH);
+  url.search = new URLSearchParams({
+    where: ["(" + names.join(" OR ") + ")", ...areas].join(" AND "),
+    select: "name,coordinates,cou_name_en,country_code,population,feature_code,timezone",
+    order_by: "population desc",
+    limit: "8"
+  });
+  const data = await requestJson(url, {}, "The city search", signal, 4500);
+  if (!Array.isArray(data?.results)) {
+    throw new OpenStreetMapError(502, "The city search returned incomplete results.");
+  }
+  const capital = !qualifiers.length && data.results.find((item) => item.feature_code === "PPLC" && item.cou_name_en?.toLowerCase() === name.toLowerCase());
+  const match = capital || data.results[0];
+  const { lat: latitude, lon: longitude } = match?.coordinates ?? {};
+  if (!validCoordinates(latitude, longitude)) return null;
+  const center = {
+    latitude,
+    longitude,
+    label: [match.name, match.cou_name_en].filter(Boolean).join(", ").slice(0, 180) || location,
+    guidePlace: match.name,
+    locality: [match.name].filter(Boolean),
+    countryCode: match.country_code,
+    timezone: match.timezone
+  };
+  if (cityCache.size >= 32) cityCache.delete(cityCache.keys().next().value);
+  cityCache.set(cacheKey, { center, expiresAt: Date.now() + CITY_CACHE_MS });
+  return center;
 }
 async function locate(location, config, signal) {
   const pair = location.match(/^([+-]?\d+(?:\.\d+)?),\s*([+-]?\d+(?:\.\d+)?)$/u);
   if (pair) {
-    const latitude2 = Number(pair[1]);
-    const longitude2 = Number(pair[2]);
-    if (!validCoordinates(latitude2, longitude2)) {
+    const latitude = Number(pair[1]);
+    const longitude = Number(pair[2]);
+    if (!validCoordinates(latitude, longitude)) {
       throw new OpenStreetMapError(400, "Enter valid latitude and longitude coordinates.");
     }
-    return { latitude: latitude2, longitude: longitude2, label: location, locality: [] };
+    return { latitude, longitude, label: location, locality: [] };
   }
-  const url = providerUrl(config.photonUrl, PHOTON_SEARCH);
+  if (!config.photonUrl) {
+    const city = await locateCity(location, signal).catch((error) => {
+      if (signal?.aborted) throw error;
+      return null;
+    });
+    if (city) return city;
+  }
+  return locatePhoton(location, config.photonUrl, signal).catch((error) => {
+    if (signal?.aborted || config.photonUrl || !(error instanceof OpenStreetMapError) || error.status === 404) throw error;
+    throw new OpenStreetMapError(
+      error.status,
+      "The location lookup is unavailable. Try a nearby city with its country, or enter latitude, longitude."
+    );
+  });
+}
+async function locatePhoton(location, configuredUrl, signal) {
+  const url = providerUrl(configuredUrl, PHOTON_SEARCH);
   url.search = new URLSearchParams({ q: location, limit: "1" });
-  const data = await requestJson(url, {}, "The location search", signal, 7500);
+  const data = await requestJson(url, {}, "The location search", signal, 6500);
   if (!Array.isArray(data?.features)) {
     throw new OpenStreetMapError(502, "The location search returned incomplete results. Try again shortly.");
   }
   const match = data.features[0];
-  if (!match) throw new OpenStreetMapError(404, "Could not locate that area. Try adding a postcode or country.");
+  if (!match) throw new OpenStreetMapError(404, "Could not locate that area. Try a nearby city with its country, or enter latitude, longitude.");
   const [longitude, latitude] = Array.isArray(match.geometry?.coordinates) ? match.geometry.coordinates : [];
   if (!validCoordinates(latitude, longitude)) throw new OpenStreetMapError(502, "The location search returned incomplete coordinates.");
-  const { name, city, town, village, district, country, county } = match.properties ?? {};
+  const { name, city, town, village, district, country, county, countrycode } = match.properties ?? {};
   const label = [...new Set([name, city, town, village, country].filter(Boolean))].join(", ").slice(0, 180);
   return {
     latitude,
     longitude,
     label: label || location,
     guidePlace: city || town || village || name,
-    locality: [city, town, village, district, county, name].filter(Boolean)
+    locality: [city, town, village, district, county, name].filter(Boolean),
+    countryCode: countrycode
   };
+}
+var northAmerica = /* @__PURE__ */ new Set(["CA", "GL", "MX", "PM", "US"]);
+var centralAmerica = /* @__PURE__ */ new Set([
+  "AG",
+  "AI",
+  "AW",
+  "BB",
+  "BL",
+  "BQ",
+  "BS",
+  "BZ",
+  "CR",
+  "CU",
+  "CW",
+  "DM",
+  "DO",
+  "GD",
+  "GP",
+  "GT",
+  "HN",
+  "HT",
+  "JM",
+  "KN",
+  "KY",
+  "LC",
+  "MF",
+  "MQ",
+  "MS",
+  "NI",
+  "PA",
+  "PR",
+  "SV",
+  "SX",
+  "TC",
+  "TT",
+  "VC",
+  "VG",
+  "VI"
+]);
+var southAmerica = /* @__PURE__ */ new Set(["AR", "BO", "BR", "CL", "CO", "EC", "FK", "GF", "GY", "PE", "PY", "SR", "UY", "VE"]);
+var overpassRegion = { Africa: "-af", Asia: "-as", Australia: "-oc", Pacific: "-oc" };
+function regionalOverpassUrl({ latitude, longitude, countryCode = "", timezone = "" }) {
+  const code = countryCode?.toUpperCase();
+  const continent = timezone?.split("/")[0];
+  let region = "";
+  if (northAmerica.has(code)) region = "-na";
+  else if (centralAmerica.has(code)) region = "-ca";
+  else if (southAmerica.has(code)) region = "-sa";
+  else if (Object.hasOwn(overpassRegion, continent)) region = overpassRegion[continent];
+  else if (!continent && longitude < -55 && longitude >= -170 && latitude >= 25) region = "-na";
+  else if (!continent && longitude < -35 && longitude > -82 && latitude < 0) region = "-sa";
+  else if (!continent && longitude >= 110 && latitude <= -12) region = "-oc";
+  else if (!continent && longitude >= 60 && latitude >= 0) region = "-as";
+  else if (!continent && longitude > -18 && longitude <= 52 && latitude < 25) region = "-af";
+  const url = new URL(OVERPASS_SEARCH);
+  url.pathname = "/api" + region + "/interpreter";
+  return url.href;
 }
 function address(tags) {
   const line = [tags["addr:street"], tags["addr:housenumber"]].filter(Boolean).join(" ");
   const city = tags["addr:city"] || tags["addr:town"] || tags["addr:village"];
   return [line, city, tags["addr:postcode"]].filter(Boolean).join(", ");
 }
-async function discoverOpenStreetMap(options, config, signal) {
+async function discoverOpenStreetMap(options, config, signal, onProgress) {
   if (options.radiusKm > 10) throw new OpenStreetMapError(400, "OpenStreetMap scans support a radius of 1\u201310 km.");
   const center = await locate(options.location, config, signal);
+  onProgress?.({
+    phase: "located",
+    center: { latitude: center.latitude, longitude: center.longitude },
+    radiusKm: options.radiusKm,
+    location: center.label
+  });
   const circle = [Math.round(options.radiusKm * 1e3), center.latitude, center.longitude].join(",");
   const parts = options.types.map((group) => {
     const selectors = Object.entries(categoryTags[group]).map(([tag, values]) => `nwr(around:${circle})["name"]["${tag}"~"^(${values.join("|")})$"];`);
     return `(${selectors.join("")})->.${group};.${group} out center qt ${MAX_RESULTS};`;
   });
   const body = new URLSearchParams({ data: `[out:json][timeout:10][maxsize:33554432];${parts.join("")}` });
-  const data = await requestJson(providerUrl(config.overpassUrl, OVERPASS_SEARCH), {
+  const data = await requestJson(providerUrl(config.overpassUrl, regionalOverpassUrl(center)), {
     method: "POST",
     body
   }, "OpenStreetMap", signal, 18e3);
@@ -468,6 +597,7 @@ function osmLead(place, center, radius) {
     address: address2,
     type: safeText(place.category, 100).replaceAll("_", " ").replace(/^./u, (char) => char.toUpperCase()) || TYPES[place.group].label,
     distanceKm: Math.round(distance / 100) / 10,
+    position: place.location,
     websiteUrl: url?.href ?? null,
     mapsUrl: maps.href,
     sourceUrl: place.sourceUrl,
@@ -530,14 +660,20 @@ function ranking(lead) {
   const directoryBoost = lead.mentions.length ? (hasTripadvisor ? 30 : 18) + Math.min(7, (lead.mentions.length - 1) * 4) : 0;
   return Math.min(100, opportunity + directoryBoost);
 }
-function response(mode, input, leads, limits, discovery) {
-  if (mode === "live") {
-    for (const lead of leads) {
-      if (lead.status !== "social_only" && lead.websiteUrl?.startsWith("http://")) {
-        lead.signals.push("The listed website address uses HTTP. It may redirect to HTTPS.");
-      }
-    }
-  }
+function describeLead(lead, mode) {
+  const reason = {
+    no_website: "The available listings show no website. Check before reaching out.",
+    social_only: "The link leads to a social profile or directory. An independent site may exist.",
+    outdated: "The listed site has issues worth reviewing. See the checks below.",
+    needs_check: "Review the listed website to confirm it belongs to this business and still works.",
+    no_flags: "The checks completed so far found no website issues."
+  }[lead.status];
+  if (mode === "sample") return lead.signals[0];
+  const mention = lead.mentions.find(({ source }) => source === "Tripadvisor") ?? lead.mentions[0];
+  return mention ? `${reason} Also listed on ${mention.source}.` : reason;
+}
+function response(mode, input, leads, limits, discovery, center) {
+  const { latitude, longitude } = center;
   return {
     mode,
     discovery,
@@ -545,10 +681,17 @@ function response(mode, input, leads, limits, discovery) {
     radiusKm: input.radiusKm,
     totalChecked: leads.length,
     limits,
+    center: { latitude, longitude },
     groups: input.types.map((id) => ({
       id,
       label: TYPES[id].label,
-      leads: leads.filter((lead) => lead.group === id).map(({ group, areas, ...lead }) => ({ ...lead, score: ranking(lead) })).sort((a, b) => b.score - a.score || a.distanceKm - b.distanceKm || a.name.localeCompare(b.name))
+      leads: leads.filter((lead) => lead.group === id).map(({ group, areas, ...lead }) => {
+        const signals = [...lead.signals];
+        if (mode === "live" && lead.status !== "social_only" && lead.websiteUrl?.startsWith("http://")) {
+          signals.push("The listed website address uses HTTP. It may redirect to HTTPS.");
+        }
+        return { ...lead, signals, description: describeLead(lead, mode), score: ranking(lead) };
+      }).sort((a, b) => b.score - a.score || a.distanceKm - b.distanceKm || a.name.localeCompare(b.name))
     }))
   };
 }
@@ -560,20 +703,29 @@ function sampleLeads(input) {
     ["Illustrative example of a slow mobile homepage and a failing viewport check."],
     ["Illustrative example of a business that uses a social profile."]
   ];
-  const leads = options.types.flatMap((group) => TYPES[group].examples.map((name, index) => ({
-    group,
-    id: `sample-${group}-${index + 1}`,
-    name,
-    type: TYPES[group].label,
-    address: "Fictional example",
-    distanceKm: Math.round(options.radiusKm * (0.15 + index * 0.24) * 10) / 10,
-    websiteUrl: null,
-    mapsUrl: null,
-    status: statuses[index],
-    signals: signals[index],
-    mentions: []
-  })));
-  return response("sample", options, leads, ["Sample mode uses fictional businesses and makes no live requests."]);
+  const center = { latitude: 47.4979, longitude: 19.0402 };
+  const leads = options.types.flatMap((group, groupIndex) => TYPES[group].examples.map((name, index) => {
+    const distance = options.radiusKm * (0.15 + index * 0.24);
+    const angle = groupIndex * 1.07 + index * 2.4;
+    return {
+      group,
+      id: `sample-${group}-${index + 1}`,
+      name,
+      type: TYPES[group].label,
+      address: "Fictional example",
+      distanceKm: Math.round(distance * 10) / 10,
+      position: {
+        latitude: center.latitude + distance * Math.cos(angle) / 111.195,
+        longitude: center.longitude + distance * Math.sin(angle) / (111.195 * Math.cos(center.latitude * Math.PI / 180))
+      },
+      websiteUrl: null,
+      mapsUrl: null,
+      status: statuses[index],
+      signals: signals[index],
+      mentions: []
+    };
+  }));
+  return response("sample", options, leads, ["Sample mode uses fictional businesses and makes no live requests."], void 0, center);
 }
 function claimValues(entity, property) {
   const claims = entity?.claims?.[property];
@@ -628,17 +780,15 @@ async function enrichWikidata(leads, idsByLead, limits, signal) {
   }
   limits.push(`Wikidata looked up ${ids.length} linked place ${ids.length === 1 ? "record" : "records"}. Website and Tripadvisor coverage varies.`);
 }
-async function discoverOsm(options, config, signal, radius) {
+async function discoverOsm(options, config, signal, radius, onProgress) {
   try {
-    const { center, places, partial } = await discoverOpenStreetMap(options, config, signal);
+    const { center, places, partial } = await discoverOpenStreetMap(options, config, signal, onProgress);
     const byId = /* @__PURE__ */ new Map();
     const idsByLead = /* @__PURE__ */ new Map();
-    const positions = /* @__PURE__ */ new Map();
     for (const place of places) {
       const lead = osmLead(place, center, radius);
       if (!lead || byId.has(lead.id)) continue;
       byId.set(lead.id, lead);
-      positions.set(lead.id, place.location);
       if (typeof place.wikidataId === "string" && /^Q[1-9]\d{0,11}$/u.test(place.wikidataId)) {
         idsByLead.set(lead.id, place.wikidataId);
       }
@@ -649,7 +799,8 @@ async function discoverOsm(options, config, signal, radius) {
       "OpenStreetMap returns a limited sample of mapped businesses. A missing website tag is a reason to check further."
     ];
     if (partial) limits.push("OpenStreetMap returned partial results. A smaller radius may give better coverage.");
-    const guidePlaces = leads.filter((lead) => VENUE_GROUPS.has(lead.group)).map(({ id, name }) => ({ id, name, ...positions.get(id) }));
+    onProgress?.({ phase: "found", scan: response("live", { ...options, location: center.label }, leads, [...limits], "openstreetmap", center) });
+    const guidePlaces = leads.filter((lead) => VENUE_GROUPS.has(lead.group)).map(({ id, name, position }) => ({ id, name, ...position }));
     const [guideMatches] = await Promise.all([
       findWikivoyageMentions(center, guidePlaces, signal),
       enrichWikidata(leads, idsByLead, limits, signal)
@@ -682,27 +833,34 @@ function addPublicReviewLimits(limits, shortlist, reviews) {
   limits.push("Open a website\u2019s mobile speed link for a full performance report.");
 }
 var openDirectoryLimit = "Directory ranking uses linked OpenStreetMap and Wikidata records and matched Wikivoyage listings. Coverage varies by place.";
-async function scanPublicLeads(input) {
+async function scanPublicLeads(input, requestSignal, onProgress) {
   const options = criteria(input);
-  const signal = signalWithTimeout(void 0, 34e3);
+  const signal = signalWithTimeout(requestSignal, 34e3);
   const radius = Math.round(options.radiusKm * 1e3);
-  const { center, leads, limits } = await discoverOsm(options, {}, signal, radius);
+  const { center, leads, limits } = await discoverOsm(options, {}, signal, radius, onProgress);
   const shortlist = auditCandidates(leads, options.types);
   const reviews = await reviewHostnames(shortlist, signal);
   limits.push(openDirectoryLimit);
   addPublicReviewLimits(limits, shortlist, reviews);
-  return response("live", { ...options, location: center.label }, leads, limits, "openstreetmap");
+  return response("live", { ...options, location: center.label }, leads, limits, "openstreetmap", center);
 }
 
 // scripts/public-leads-entry.mjs
 var nextScanAt = 0;
-async function searchPublicLeads(input) {
+var scanInProgress = false;
+async function searchPublicLeads(input, onProgress) {
   if (input?.mode === "sample") return sampleLeads(input);
   if (input?.mode !== "live") throw new LeadScanError(400, "Choose a live or sample scan.");
   const now = Date.now();
+  if (scanInProgress) throw new LeadScanError(429, "A nearby search is already running.");
   if (now < nextScanAt) throw new LeadScanError(429, "Wait a few seconds before running another nearby search.");
   nextScanAt = now + 8e3;
-  return scanPublicLeads(input);
+  scanInProgress = true;
+  try {
+    return await scanPublicLeads(input, void 0, onProgress);
+  } finally {
+    scanInProgress = false;
+  }
 }
 export {
   searchPublicLeads
