@@ -1,4 +1,4 @@
-import { appendThreadCurve, appendThreadLine } from './thread-path.js';
+import { appendThreadCurve, appendThreadLine } from './thread-path.js?v=fluid-thread';
 
 const clamp = (value) => Math.min(1, Math.max(0, value));
 const lerp = (from, to, amount) => from + (to - from) * amount;
@@ -110,8 +110,8 @@ export function createDrawnOpening(opener, context) {
     if (launch[1] > -28) {
       const drop = Math.max(15, launch[1] - origin[1]);
       points.push(origin);
-      appendThreadCurve(points, [origin[0] + drop * .025, origin[1] + drop * .53],
-        [launch[0] + 5, launch[1] - drop * .54], launch, originProgress);
+      appendThreadCurve(points, [origin[0] + drop * .025, origin[1] + drop * .42],
+        [launch[0], launch[1] - drop * .39], launch, originProgress);
     } else {
       points.push([trackX, -28]);
     }
@@ -140,12 +140,14 @@ export function createDrawnOpening(opener, context) {
 
     const departure = cue(progress, .52, .94);
     if (originProgress >= .999) {
+      const handleX = Math.min(field.width * .15, point[0] * .38);
+      const handleY = Math.min(frame.height * .17, (frame.bottom - point[1]) * .36);
       appendThreadLine(points, [trackX, frame.top]);
-      appendThreadCurve(points, [trackX, frame.top + frame.height * .30],
-        [Math.min(trackX, point[0] + field.width * .58), point[1]], point, arrival);
+      appendThreadCurve(points, [trackX, lerp(frame.top, point[1], .45)],
+        [point[0] + handleX, point[1] - handleY], point, arrival);
       if (arrival >= .999 && departure > 0) {
-        appendThreadCurve(points, [point[0] + field.width * .08, lerp(point[1], frame.bottom, .78)],
-          [trackX, lerp(point[1], frame.bottom, .67)], [trackX, frame.bottom], departure);
+        appendThreadCurve(points, [point[0] - handleX, point[1] + handleY],
+          [trackX, lerp(point[1], frame.bottom, .58)], [trackX, frame.bottom], departure);
       }
     }
 

@@ -1,9 +1,10 @@
 import { mountBrandFilm } from './brand-film.js?v=next-up';
-import { mountScrollGuide } from './scroll-guide.js?v=design-studies';
+import { mountScrollGuide } from './scroll-guide.js?v=footer-menu';
 import { mountPointerPresence } from './pointer-presence.js';
 import { mountSoftScroll } from './soft-scroll.js';
 import { mountIntroMotion } from './intro-motion.js?v=design-studies';
 import { mountNextUp } from './next-up.js?v=design-studies';
+import { mountStudioMenu } from './studio-menu.js?v=footer-menu';
 import { mountStudioOrbit } from './studio-orbit.js';
 import { mountStudioScenes } from './studio-scenes.js';
 import { mountStudioInsights } from './studio-insights.js';
@@ -84,7 +85,9 @@ for (const trigger of document.querySelectorAll('[data-project]')) {
 const briefDialog = document.querySelector('#brief-dialog');
 const briefForm = briefDialog.querySelector('form');
 const briefStatus = briefDialog.querySelector('.brief-status');
-document.querySelector('[data-open-brief]').addEventListener('click', () => briefDialog.showModal());
+for (const trigger of document.querySelectorAll('[data-open-brief]')) {
+  trigger.addEventListener('click', () => briefDialog.showModal());
+}
 
 for (const dialog of [projectDialog, briefDialog]) {
   dialog.querySelector('.close-dialog').addEventListener('click', () => dialog.close());
@@ -112,4 +115,5 @@ briefForm.addEventListener('submit', (event) => {
 
 setMotion();
 mountNextUp();
+mountStudioMenu();
 stopBrandFilm = mountBrandFilm({ reducedMotion: motionPaused || motionPreference.matches });

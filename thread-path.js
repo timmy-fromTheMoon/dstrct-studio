@@ -5,7 +5,7 @@ export function appendThreadCurve(points, a, b, end, amount = 1) {
   const start = points.at(-1);
   const pixels = Math.hypot(a[0] - start[0], a[1] - start[1]) +
     Math.hypot(b[0] - a[0], b[1] - a[1]) + Math.hypot(end[0] - b[0], end[1] - b[1]);
-  const steps = Math.max(2, Math.ceil(pixels * amount / 10));
+  const steps = Math.max(2, Math.ceil(pixels * amount / 6));
   for (let index = 1; index <= steps; index++) {
     const t = amount * index / steps;
     const s = 1 - t;
@@ -24,19 +24,58 @@ export function appendThreadLine(points, end) {
   }
 }
 
-export function visibleThread(points, top, bottom, scroll) {
-  const visible = [];
-  for (let index = 1; index < points.length; index++) {
-    const [x, y] = points[index];
-    const [previousX, previousY] = points[index - 1];
-    if (y < top) continue;
-    if (!visible.length && previousY <= bottom) visible.push([previousX, previousY - scroll]);
-    if (y > bottom) {
-      if (previousY < bottom) visible.push([mix(previousX, x, (bottom - previousY) / (y - previousY)), bottom - scroll]);
-      break;
-    }
-    visible.push([x, y - scroll]);
+// Match the tangents at each waypoint while keeping both coordinates between adjacent waypoints.
+export function sampleThreadRoute(waypoints) {
+  const segments = waypoints.slice(1).map(([x, y], index) => {
+    const [previousX, previousY] = waypoints[index];
+    return (x - previousX) / (y - previousY);
+  });
+  const tangents = waypoints.map((_, index) => {
+    const before = segments[index - 1];
+    const after = segments[index];
+    return before * after > 0 ? 2 * before * after / (before + after) : 0;
+  });
+  const points = [waypoints[0]];
+  for (let index = 1; index < waypoints.length; index++) {
+    const [x, y] = waypoints[index - 1];
+    const [nextX, nextY] = waypoints[index];
+    const height = (nextY - y) / 3;
+    appendThreadCurve(points, [x + tangents[index - 1] * height, y + height],
+      [nextX - tangents[index] * height, nextY - height], waypoints[index]);
   }
+  return points;
+}
+
+function indexAtY(points, y) {
+  let low = 0;
+  let high = points.length - 1;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (points[middle][1] < y) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
+export function threadXAt(points, y, index = indexAtY(points, y)) {
+  if (index === 0 || y >= points.at(-1)[1]) return points[index][0];
+  const [x, top] = points[index - 1];
+  const [nextX, bottom] = points[index];
+  return mix(x, nextX, (y - top) / (bottom - top));
+}
+
+export function visibleThread(points, top, bottom, scroll) {
+  if (points.length < 2) return [];
+  const start = Math.max(top, points[0][1]);
+  const end = Math.min(bottom, points.at(-1)[1]);
+  if (start >= end) return [];
+
+  const index = indexAtY(points, start);
+  const visible = [[threadXAt(points, start, index), start - scroll]];
+  for (let next = index; next < points.length && points[next][1] < end; next++) {
+    if (points[next][1] > start) visible.push([points[next][0], points[next][1] - scroll]);
+  }
+  visible.push([threadXAt(points, end), end - scroll]);
   return visible;
 }
 
@@ -95,11 +134,13 @@ export function paintThread(context, points, { width, height, scroll, pulse, age
   context.lineWidth = weight;
   context.stroke();
   context.globalAlpha = 1;
-  if (tip) {
+  if (tip > 0) {
+    context.globalAlpha = tip;
     context.fillStyle = '#b7fae3';
     context.beginPath();
     context.arc(...points.at(-1), weight * 1.15, 0, Math.PI * 2);
     context.fill();
+    context.globalAlpha = 1;
   }
   if (pulse) {
     const y = pulse.y - scroll;

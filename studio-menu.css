@@ -1,0 +1,141 @@
+:root {
+  --studio-menu-top: max(14px, calc(env(safe-area-inset-top, 0px) + 10px));
+  --studio-menu-clearance: calc(var(--studio-menu-top) + 54px);
+}
+
+.studio-menu {
+  position: fixed;
+  z-index: 23;
+  inset-block-start: var(--studio-menu-top);
+  inset-inline: max(10px, env(safe-area-inset-left, 0px)) max(10px, env(safe-area-inset-right, 0px));
+  width: max-content;
+  margin-inline: auto;
+  color: #d3d5df;
+}
+
+.studio-menu-links,
+.studio-menu-toggle {
+  border: 1px solid #444753;
+  background: #101118f2;
+  box-shadow: 0 0 0 4px #06070a94, 0 10px 24px #06070a70;
+}
+
+@supports (backdrop-filter: blur(12px)) {
+  .studio-menu-links,
+  .studio-menu-toggle {
+    background: #101118df;
+    backdrop-filter: blur(12px);
+  }
+}
+
+.studio-menu-links {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  border-radius: 999px;
+  padding: 3px;
+}
+
+.studio-menu a,
+.studio-menu-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  border-radius: 999px;
+  padding-inline: clamp(10px, 2vw, 22px);
+  font-size: .88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color .18s ease, color .18s ease;
+}
+
+.studio-menu a {
+  position: relative;
+}
+
+.studio-menu a:hover,
+.studio-menu a[aria-current="location"] {
+  background: #a1efd413;
+  color: var(--white);
+}
+
+.studio-menu a[aria-current="location"]::after {
+  position: absolute;
+  inset: auto calc(50% - 9px) 5px;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--spectrum);
+  content: '';
+}
+
+.studio-menu :focus-visible {
+  outline-offset: -2px;
+}
+
+.studio-menu-toggle {
+  gap: 9px;
+  padding-inline: 16px;
+  cursor: pointer;
+}
+
+.studio-menu-toggle:hover,
+.studio-menu-toggle[aria-expanded="true"] {
+  color: var(--mint);
+  border-color: #9debd476;
+}
+
+.studio-menu-icon {
+  position: relative;
+  width: 13px;
+  height: 9px;
+  color: var(--mint);
+}
+
+.studio-menu-icon::before,
+.studio-menu-icon::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  border-radius: 1px;
+  background: currentColor;
+  transition: transform .18s ease;
+  content: '';
+}
+
+.studio-menu-icon::after { top: auto; bottom: 0; }
+.studio-menu-toggle[aria-expanded="true"] .studio-menu-icon::before { transform: translateY(4px) rotate(45deg); }
+.studio-menu-toggle[aria-expanded="true"] .studio-menu-icon::after { transform: translateY(-4px) rotate(-45deg); }
+
+.studio-menu[data-menu-compact] .studio-menu-links {
+  position: absolute;
+  inset-block-start: calc(100% + 8px);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  width: 10.5rem;
+  max-height: calc(100dvh - var(--studio-menu-clearance) - var(--next-up-clearance));
+  overflow: auto;
+  display: grid;
+  border-radius: 20px;
+  padding: 5px;
+}
+
+.studio-menu[data-menu-compact] a {
+  justify-content: flex-start;
+  border-radius: 14px;
+  padding-inline: 14px 28px;
+}
+
+.studio-menu[data-menu-compact] a[aria-current="location"]::after {
+  inset: auto 13px auto auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+/* Leave the work heading visible when the reel pins beneath the navigation. */
+.sequence--selected[data-scene-ready="reel"] .selected-stage {
+  padding-block-start: max(var(--studio-menu-clearance), clamp(24px, 4svh, 58px));
+}
+
+.skip-link:focus { z-index: 24; }

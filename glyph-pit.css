@@ -112,16 +112,6 @@
   color: var(--pit-mint);
 }
 
-.glyph-pit-terminal {
-  display: block;
-  width: clamp(16px, 1.5vw, 23px);
-  aspect-ratio: 1;
-  margin: clamp(22px, 4vw, 62px) auto 0;
-  border-radius: 50%;
-  background: linear-gradient(#83bcb4, #7c98be 50%, #7173cb);
-  box-shadow: 0 0 0 4px #839cc41a;
-}
-
 @media (max-width: 650px) {
   .glyph-pit-field {
     height: clamp(290px, 78vw, 350px);

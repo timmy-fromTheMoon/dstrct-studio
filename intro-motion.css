@@ -35,7 +35,6 @@ main{position:relative;z-index:1;background:var(--base)}
 .statement-crop:first-child{--statement-angle:-12deg;left:-9%;top:48%}
 .statement-crop:last-child{--statement-angle:10deg;right:-11%;top:13%;aspect-ratio:1.15}
 
-.motion-enabled .footer{position:sticky;bottom:0;z-index:0}
 .motion-enabled .contact-inner{transform:translateY(var(--contact-rise,0px))}
 
 @media(max-width:850px){

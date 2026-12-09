@@ -1,14 +1,21 @@
-import { cue } from './drawn-opening.js?v=continuous-thread';
-import { appendThreadCurve, appendThreadLine, visibleThread } from './thread-path.js';
+import { cue } from './drawn-opening.js?v=fluid-thread';
+import { appendThreadCurve, appendThreadLine, sampleThreadRoute, threadXAt, visibleThread } from './thread-path.js?v=fluid-thread';
 
 const chapterHeadings = [
-  ['#approach', '.orbit-copy .eyebrow'],
-  ['#method', '.method-content .eyebrow'],
-  ['#services-in-motion', '.insights-header .eyebrow'],
-  ['#work', '.selected-heading .eyebrow'],
-  ['#studio', '.studio-intro .eyebrow'],
-  ['#contact', '.contact-inner .eyebrow'],
+  ['#approach', '.orbit-copy .eyebrow', [.76, .86, .21, .29]],
+  ['#method', '.method-content .eyebrow', [.71, .86, .69, .81]],
+  ['#services-in-motion', '.insights-header .eyebrow', [.83, .67, .22, .29]],
+  ['#work', '.selected-heading .eyebrow', [.19, .29, .83, .73]],
+  ['#studio', '.studio-intro .eyebrow', [.72, .84, .64, .77]],
+  ['#contact', '.contact-inner .eyebrow', [.83, .75, .52, .31]],
 ];
+const chapterStops = [.09, .31, .68, .91];
+const protectedCopy = [
+  '.intro-statement h2', '.intro-statement-inner > p', '.orbit-copy h2',
+  '[data-method-panel] h2', '.method-description', '.insights-header h2', '.insight-copy > *',
+  '.selected-heading h2', '.studio-intro h2', '.studio-intro > p:last-child', '.services :is(dt,dd)',
+  '.contact-inner h2', '.contact-action p',
+].join(',');
 
 export function createPageThread(opener, context) {
   const statement = document.querySelector('#introduce');
@@ -18,69 +25,66 @@ export function createPageThread(opener, context) {
   const terminal = document.querySelector('[data-thread-terminal]');
   if (!statement || !art || !rule || !field || !terminal) return null;
 
-  const chapters = chapterHeadings.map(([selector, heading]) => {
+  const chapters = chapterHeadings.map(([selector, heading, sweep]) => {
     const section = document.querySelector(selector);
-    return { section, heading: section?.querySelector(heading) };
+    return { section, heading: section?.querySelector(heading), sweep };
   }).filter(({ heading }) => heading);
+  const copy = [...document.querySelectorAll(protectedCopy)].map((element) => ({
+    element, panel: element.closest('[data-method-panel], [data-insight-panel]'),
+  }));
+  const copyRange = document.createRange();
   let route = [];
-  let finalY = 0;
-  let rail = 0;
+  let destination;
   let routeStart = 0;
 
-  function measure({ width, height, trackX, scroll }) {
-    rail = Math.max(10, Math.min(24, width * .021));
+  function measure({ width, trackX, scroll }) {
     routeStart = opener.getBoundingClientRect().bottom + scroll;
     const picture = art.getBoundingClientRect();
-    const firstRule = rule.getBoundingClientRect();
-    const approachY = Math.max(routeStart + 36, Math.min(picture.top, firstRule.top) + scroll - 28);
-    const turnX = Math.max(rail, picture.left - 10);
-    route = [[trackX, routeStart]];
-    const drop = Math.max(30, approachY - routeStart);
-    appendThreadCurve(route, [trackX, routeStart + drop * .68],
-      [turnX + (trackX - turnX) * .38, approachY], [turnX, approachY]);
-    const waist = Math.max(approachY + 36, picture.top + scroll + picture.height * .38);
-    appendThreadCurve(route, [turnX - 18, approachY + 34], [rail, waist - 25], [rail, waist]);
+    const marker = rule.getBoundingClientRect();
+    const statementBox = statement.getBoundingClientRect();
+    const betweenColumns = picture.right + 8 < marker.left;
+    const anchors = [[trackX, routeStart]];
+    const gap = (picture.right + marker.left) * .5;
+    const drift = Math.min((marker.left - picture.right) * .19, width * .022);
+    const bend = (x, y) => {
+      if (y > anchors.at(-1)[1] + 8) anchors.push([x, y]);
+    };
 
-    for (const [index, { section }] of chapters.entries()) {
+    bend(width * .86, statementBox.top + scroll + statementBox.height * .10);
+    bend(betweenColumns ? gap + drift : width * .88, picture.top + scroll - 22);
+    bend(betweenColumns ? gap - drift : width * .66, picture.top + scroll + picture.height * .54);
+    bend(betweenColumns ? width * .43 : width * .41, statementBox.bottom + scroll - statementBox.height * .11);
+
+    for (const { section, sweep } of chapters) {
       const bounds = section.getBoundingClientRect();
-      const start = Math.max(route.at(-1)[1] + 30, bounds.top + scroll + Math.min(bounds.height * .14, height * .32));
-      const span = Math.min(bounds.height * .40, height * .60);
-      const depth = Math.max(6, Math.min(36, width * .025));
-      appendThreadLine(route, [rail, start]);
-      appendThreadCurve(route, [rail, start + span * .11], [rail + depth, start + span * .14],
-        [rail + depth, start + span * .38]);
-      appendThreadCurve(route, [rail + depth, start + span * .66], [rail, start + span * .74],
-        [rail, start + span]);
-      if (index < chapters.length - 1) {
-        const hold = Math.max(route.at(-1)[1], bounds.bottom + scroll - height * .22);
-        appendThreadLine(route, [rail, hold]);
+      for (const [index, fraction] of chapterStops.entries()) {
+        bend(width * sweep[index], bounds.top + scroll + bounds.height * fraction);
       }
     }
 
     const pit = field.getBoundingClientRect();
-    const circle = terminal.getBoundingClientRect();
-    const x = circle.left + circle.width / 2;
-    const y = circle.top + circle.height / 2 + scroll;
-    const cutY = pit.top + scroll + pit.height * .26;
-    const crest = [pit.left + pit.width * .74, pit.top + scroll + pit.height * .54];
-    appendThreadLine(route, [rail, Math.max(route.at(-1)[1], cutY - Math.min(105, pit.height * .3))]);
-    appendThreadCurve(route, [rail, cutY - 38], [pit.left + pit.width * .23, cutY], crest);
-    appendThreadCurve(route, [pit.right - pit.width * .12, pit.bottom + scroll - pit.height * .12],
-      [x, y - 45], [x, y]);
-    finalY = y;
+    const dot = terminal.getBoundingClientRect();
+    const x = dot.left + dot.width * .5;
+    const y = dot.top + dot.height * .5 + scroll;
+    const pitTop = pit.top + scroll;
+    const pitBottom = pit.bottom + scroll;
+    bend(pit.left + pit.width * .13, pitTop + pit.height * .16);
+    bend(pit.left + pit.width * .77, pitTop + pit.height * .57);
+    bend(pit.left + pit.width * .63, pitBottom + (y - pitBottom) * .09);
+    bend(Math.min(width * .93, x + Math.min(width * .17, (y - pitBottom) * .22)),
+      pitBottom + (y - pitBottom) * .59);
+    // The final control point approaches the real period from above, even when the card reflows.
+    anchors.push([x, y]);
+    route = sampleThreadRoute(anchors);
+    destination = { x, y, radius: Math.min(dot.width, dot.height) * .5 };
   }
 
-  function trace(scroll, height) {
-    return visibleThread(route, scroll - 58, Math.min(finalY, scroll + height * 1.03), scroll);
+  function trace(scroll, frontier) {
+    return visibleThread(route, scroll - 48, frontier, scroll);
   }
 
   function routeAt(y, scroll) {
-    const absolute = y + scroll;
-    const index = route.findIndex((point) => point[1] >= absolute);
-    if (index < 1) return route[0]?.[0] ?? rail;
-    const [x, top] = route[index - 1];
-    const [nextX, bottom] = route[index];
-    return x + (nextX - x) * ((absolute - top) / Math.max(1, bottom - top));
+    return threadXAt(route, y + scroll);
   }
 
   function measureStroke(points, progress, alpha = .78) {
@@ -141,9 +145,35 @@ export function createPageThread(opener, context) {
       const startY = y + Math.min(52, box.left * .29);
       const x = routeAt(startY, scroll);
       const branch = [[x, startY]];
-      appendThreadCurve(branch, [x, y + 15], [box.left - 8, y],
-        [Math.min(box.left + 72, width * .48), y]);
+      const endX = Math.min(box.left + 72, width * .48);
+      const travel = Math.abs(x - endX);
+      if (travel > width * .34) continue;
+      appendThreadCurve(branch, [x, y + 15], [box.left - 8, y], [endX, y]);
       measureStroke(branch, progress, .64);
+    }
+  }
+
+  function softenUnderCopy(points, height) {
+    if (points.length < 2) return;
+    for (const { element, panel } of copy) {
+      if (panel?.getAttribute('aria-hidden') === 'true') continue;
+      copyRange.selectNodeContents(element);
+      const { left, top, right, bottom, width, height: lineHeight } = copyRange.getBoundingClientRect();
+      if (!width || !lineHeight || top > height || bottom < 0 ||
+        !points.some(([x, y]) => x >= left - 12 && x <= right + 12 && y >= top - 12 && y <= bottom + 12)) continue;
+
+      // Lower the highlight where it passes lettering, with a soft transition on each side.
+      context.save();
+      context.globalCompositeOperation = 'destination-out';
+      context.translate(left + width / 2, top + lineHeight / 2);
+      context.scale(width / 2 + 12, lineHeight / 2 + 11);
+      const shade = context.createRadialGradient(0, 0, .35, 0, 0, 1.25);
+      shade.addColorStop(0, '#000b');
+      shade.addColorStop(.63, '#0009');
+      shade.addColorStop(1, '#0000');
+      context.fillStyle = shade;
+      context.fillRect(-1.25, -1.25, 2.5, 2.5);
+      context.restore();
     }
   }
 
@@ -151,7 +181,13 @@ export function createPageThread(opener, context) {
     measure,
     trace,
     decorate,
+    softenUnderCopy,
     start: () => routeStart,
-    cleanup: () => statement.style.removeProperty('--thread-feature-progress'),
+    destination: () => destination,
+    setLanded: (landed) => terminal.toggleAttribute('data-thread-landed', landed),
+    cleanup() {
+      statement.style.removeProperty('--thread-feature-progress');
+      terminal.removeAttribute('data-thread-landed');
+    },
   };
 }

@@ -1,6 +1,6 @@
-import { createDrawnOpening } from './drawn-opening.js?v=continuous-thread';
-import { createPageThread } from './page-thread.js?v=design-studies';
-import { appendThreadLine, paintThread, threadIntersection } from './thread-path.js';
+import { createDrawnOpening, cue } from './drawn-opening.js?v=fluid-thread';
+import { createPageThread } from './page-thread.js?v=fluid-thread';
+import { appendThreadLine, paintThread, threadIntersection } from './thread-path.js?v=fluid-thread';
 
 export function mountScrollGuide({ reducedMotion } = {}) {
   const root = document.documentElement;
@@ -23,6 +23,9 @@ export function mountScrollGuide({ reducedMotion } = {}) {
   let drawnPoints = [];
   let lastPointer;
   let pulse;
+  let frontier;
+  let previousTime;
+  let landed = false;
   root.classList.add('has-drawn-opening');
   canvas.hidden = false;
 
@@ -43,7 +46,7 @@ export function mountScrollGuide({ reducedMotion } = {}) {
       height,
       filmHeight: film.offsetHeight,
       filmEnd: film.getBoundingClientRect().bottom + scroll,
-      trackX: width - Math.max(8, Math.min(11, width * .01)),
+      trackX: width * (width <= 720 ? .73 : .77),
     };
     page.measure({ ...geometry, scroll });
     needsMeasure = false;
@@ -54,33 +57,59 @@ export function mountScrollGuide({ reducedMotion } = {}) {
     if (needsMeasure) measure();
     const { width, height, filmEnd } = geometry;
     const scroll = window.scrollY;
+    const mark = page.destination();
+    const scroller = document.scrollingElement;
+    const end = Math.max(1, scroller.scrollHeight - scroller.clientHeight);
+    const landing = cue(scroll, Math.max(0, end - height * .60), end);
+    const target = Math.min(mark.y, scroll + height * (.87 + landing * .17));
+    const elapsed = Math.min(50, time - (previousTime ?? time - 16));
+    previousTime = time;
+    if (frontier === undefined || Math.abs(target - frontier) > height * .60) frontier = target;
+    const drawing = Math.abs(target - frontier) > .6;
+    frontier = drawing ? frontier + (target - frontier) * (1 - Math.exp(-elapsed / 82)) : target;
     context.clearRect(0, 0, width, height);
     drawnPoints = [];
     if (!width || !height) return;
 
     const scene = opening.read(0);
-    let tip = true;
+    let tip = 1;
     if (scene.frame.bottom > 0) {
       const { points, complete } = opening.paint({ ...geometry, scene, scroll, dot: dot.getBoundingClientRect() });
       drawnPoints = points;
       if (complete) {
         const start = page.start() - scroll;
         if (start > scene.frame.bottom) appendThreadLine(drawnPoints, [geometry.trackX, Math.min(start, height + 42)]);
-        drawnPoints.push(...page.trace(scroll, height));
-        tip = false;
+        drawnPoints.push(...page.trace(scroll, frontier));
+        tip = 0;
       }
     } else {
       opening.hideControls();
-      drawnPoints = page.trace(scroll, height);
-      tip = false;
+      drawnPoints = page.trace(scroll, frontier);
+      const distance = mark.y - frontier;
+      tip = .83 * cue(distance, mark.radius, mark.radius + 40);
     }
 
     if (scene.frame.bottom <= height) page.decorate({ ...geometry, scroll });
     const age = pulse ? Math.max(0, (time - pulse.time) / 1000) : 0;
     if (age >= .6) pulse = null;
     paintThread(context, drawnPoints, { width, height, scroll, tip, pulse, age });
+    if (scene.frame.bottom <= 0) page.softenUnderCopy(drawnPoints, height);
 
-    if (pulse || (scroll > 8 && scroll < filmEnd && film.classList.contains('is-playing'))) schedule();
+    const atMark = frontier >= mark.y - .6 && drawnPoints.length > 1;
+    if (atMark && mark.radius > 0) {
+      context.save();
+      context.globalCompositeOperation = 'destination-out';
+      context.beginPath();
+      context.arc(mark.x, mark.y - scroll, mark.radius * .92, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
+    if (atMark !== landed) {
+      landed = atMark;
+      page.setLanded(landed);
+    }
+
+    if (drawing || pulse || (scroll > 8 && scroll < filmEnd && film.classList.contains('is-playing'))) schedule();
   }
 
   function schedule() {
