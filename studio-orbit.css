@@ -85,7 +85,7 @@
 }
 
 html:not(.motion-off) .orbit-scene.orbit-active {
-  height: 350svh;
+  height: 230svh;
 }
 
 html:not(.motion-off) .orbit-active .orbit-stage {
@@ -129,10 +129,21 @@ html:not(.motion-off) .orbit-active .orbit-tile {
   }
 
   html:not(.motion-off) .orbit-scene.orbit-active {
-    height: 310svh;
+    height: 205svh;
   }
 
   html:not(.motion-off) .orbit-active .orbit-tile {
     width: clamp(45px, calc(var(--tile-width) * 1.48), 110px);
   }
+}
+
+/* The orbit is a short bridge between the opener and the process chapter.
+   Its artwork can breathe without becoming a second homepage. */
+.orbit-stage {
+  padding-block: clamp(3.5rem, 8vw, 7rem);
+}
+
+.orbit-stage::before,
+.orbit-stage::after {
+  opacity: .48;
 }

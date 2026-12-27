@@ -1,6 +1,6 @@
-import { createDrawnOpening, cue } from './drawn-opening.js?v=fluid-thread';
-import { createPageThread } from './page-thread.js?v=fluid-thread';
-import { appendThreadLine, paintThread, threadIntersection } from './thread-path.js?v=fluid-thread';
+import { createDrawnOpening, cue } from './drawn-opening.js?v=quiet-thread';
+import { createPageThread } from './page-thread.js?v=quiet-thread';
+import { appendThreadLine, paintThread, threadIntersection } from './thread-path.js?v=quiet-thread';
 
 export function mountScrollGuide({ reducedMotion } = {}) {
   const root = document.documentElement;
@@ -23,6 +23,7 @@ export function mountScrollGuide({ reducedMotion } = {}) {
   let drawnPoints = [];
   let lastPointer;
   let pulse;
+  let lastPulseTime = 0;
   let frontier;
   let previousTime;
   let landed = false;
@@ -91,7 +92,7 @@ export function mountScrollGuide({ reducedMotion } = {}) {
 
     if (scene.frame.bottom <= height) page.decorate({ ...geometry, scroll });
     const age = pulse ? Math.max(0, (time - pulse.time) / 1000) : 0;
-    if (age >= .6) pulse = null;
+    if (age >= .42) pulse = null;
     paintThread(context, drawnPoints, { width, height, scroll, tip, pulse, age });
     if (scene.frame.bottom <= 0) page.softenUnderCopy(drawnPoints, height);
 
@@ -125,10 +126,12 @@ export function mountScrollGuide({ reducedMotion } = {}) {
     if (event.pointerType === 'touch') return;
     const pointer = [event.clientX, event.clientY];
     const now = performance.now();
-    if (lastPointer && (!pulse || now - pulse.time > 90)) {
+    const pointerTravel = lastPointer ? Math.hypot(pointer[0] - lastPointer[0], pointer[1] - lastPointer[1]) : 0;
+    if (lastPointer && pointerTravel > 14 && now - lastPulseTime > 240) {
       const crossing = threadIntersection(drawnPoints, lastPointer, pointer);
       if (crossing) {
         pulse = { x: crossing[0], y: crossing[1] + window.scrollY, time: now };
+        lastPulseTime = now;
         schedule();
       }
     }

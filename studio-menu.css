@@ -15,8 +15,9 @@
 
 .studio-menu-links,
 .studio-menu-toggle {
-  border: 1px solid #444753;
-  background: #101118f2;
+  border: 1px solid var(--rule, #252b34);
+  border-radius: var(--radius-pill, 999px);
+  background: #10131af2;
   box-shadow: 0 0 0 4px #06070a94, 0 10px 24px #06070a70;
 }
 
@@ -56,7 +57,7 @@
 
 .studio-menu a:hover,
 .studio-menu a[aria-current="location"] {
-  background: #a1efd413;
+  background: #a1efd40f;
   color: var(--white);
 }
 
@@ -82,7 +83,7 @@
 .studio-menu-toggle:hover,
 .studio-menu-toggle[aria-expanded="true"] {
   color: var(--mint);
-  border-color: #9debd476;
+  border-color: #a1efd45c;
 }
 
 .studio-menu-icon {
@@ -116,13 +117,13 @@
   max-height: calc(100dvh - var(--studio-menu-clearance) - var(--next-up-clearance));
   overflow: auto;
   display: grid;
-  border-radius: 20px;
+  border-radius: var(--radius, 12px);
   padding: 5px;
 }
 
 .studio-menu[data-menu-compact] a {
   justify-content: flex-start;
-  border-radius: 14px;
+  border-radius: var(--radius-sm, 6px);
   padding-inline: 14px 28px;
 }
 

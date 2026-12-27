@@ -1,4 +1,4 @@
-import { appendThreadCurve, appendThreadLine } from './thread-path.js?v=fluid-thread';
+import { appendThreadCurve, appendThreadLine } from './thread-path.js?v=quiet-thread';
 
 const clamp = (value) => Math.min(1, Math.max(0, value));
 const lerp = (from, to, amount) => from + (to - from) * amount;

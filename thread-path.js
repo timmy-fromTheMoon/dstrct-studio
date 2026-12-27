@@ -109,7 +109,10 @@ function wavePoint(points, index, pulse, age, scroll) {
   const dx = after[0] - before[0];
   const dy = after[1] - before[1];
   const tangent = Math.max(1, Math.hypot(dx, dy));
-  const displacement = Math.sin(distance * .12 - age * 26) * 5.2 * Math.exp(-distance / 45 - age * 5.2);
+  // Keep pointer feedback as a soft acknowledgement instead of a second
+  // animation system. The route should stay readable while the cursor is
+  // moving through the page.
+  const displacement = Math.sin(distance * .1 - age * 18) * 1.8 * Math.exp(-distance / 54 - age * 4.6);
   return [x - dy / tangent * displacement, y + dx / tangent * displacement];
 }
 
@@ -144,11 +147,11 @@ export function paintThread(context, points, { width, height, scroll, pulse, age
   }
   if (pulse) {
     const y = pulse.y - scroll;
-    context.globalAlpha = Math.max(0, (.5 - age) * 1.1);
+    context.globalAlpha = Math.max(0, (.38 - age) * .8);
     context.lineWidth = 1;
     context.strokeStyle = '#c9ffe8';
     context.beginPath();
-    context.arc(pulse.x, y, 4 + age * 66, 0, Math.PI * 2);
+    context.arc(pulse.x, y, 4 + age * 38, 0, Math.PI * 2);
     context.stroke();
     context.globalAlpha = 1;
   }

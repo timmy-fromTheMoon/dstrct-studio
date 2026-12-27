@@ -362,3 +362,73 @@
 @media (prefers-reduced-motion: reduce) {
   [data-enter][data-enter-state="pending"] { opacity: 1; transform: none; }
 }
+
+/* Shared scene treatment. The stage still carries the scroll choreography,
+   while its chrome follows the same quiet surface and radius as the rest of
+   the page. */
+.sequence--method {
+  --method-paper: var(--surface-quiet, #090b10);
+  border-block-color: var(--rule, #252b34);
+}
+
+.sequence--method .method-stage {
+  padding-block: var(--section-pad, clamp(76px, 10vw, 144px));
+}
+
+.sequence--method [data-method-image] {
+  border: 1px solid var(--rule, #252b34);
+  border-radius: var(--radius, 12px);
+  background: var(--surface-lift, #10131a);
+}
+
+.sequence--method [data-method-panel] > .eyebrow {
+  color: var(--muted, #a9abb5);
+}
+
+.sequence--method .method-description {
+  color: var(--muted, #a9abb5);
+}
+
+.sequence--selected {
+  background: var(--base, #06070a);
+  border-block: 1px solid var(--rule, #252b34);
+}
+
+.sequence--selected .selected-heading {
+  margin-bottom: clamp(26px, 4vw, 62px);
+}
+
+.sequence--selected .selected-intro {
+  max-width: 46ch;
+  margin-top: clamp(12px, 1.8vw, 22px);
+  color: var(--muted, #a9abb5);
+  font-size: clamp(.95rem, 1.25vw, 1.12rem);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.sequence--selected [data-reel-card] .project-media {
+  border-radius: var(--radius, 12px);
+}
+
+.sequence--method [data-method-step],
+.sequence--selected [data-reel-step] {
+  color: var(--muted, #a9abb5);
+}
+
+.sequence--method [data-method-step]:is(:hover, [aria-current]),
+.sequence--selected [data-reel-step]:is(:hover, [aria-current]) {
+  color: var(--mint, #a1efd4);
+}
+
+/* Keep the process chapter focused. The three states still reveal on scroll,
+   but the chapter no longer dominates the entire page. */
+html:not(.motion-off) .sequence--method[data-scene-ready="method"] {
+  min-height: calc(var(--scene-viewport) + clamp(720px, 185svh, 1760px));
+}
+
+@media (max-width: 760px) {
+  html:not(.motion-off) .sequence--method[data-scene-ready="method"] {
+    min-height: calc(var(--scene-viewport) + clamp(680px, 160svh, 1380px));
+  }
+}

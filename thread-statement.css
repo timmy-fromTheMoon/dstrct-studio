@@ -15,6 +15,7 @@
   row-gap: clamp(20px, 2.8vw, 42px);
   column-gap: clamp(38px, 7.4vw, 122px);
   padding-block: clamp(90px, 12vw, 178px);
+  min-height: clamp(480px, 72svh, 760px);
 }
 
 .has-drawn-opening .intro-statement h2 {
@@ -74,7 +75,8 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     gap: clamp(20px, 5vw, 34px);
-    padding-block: clamp(74px, 15vw, 110px) clamp(56px, 11vw, 82px);
+    padding-block: clamp(64px, 12vw, 94px) clamp(48px, 9vw, 72px);
+    min-height: max(420px, 68svh);
   }
 
   .has-drawn-opening .intro-statement h2 {

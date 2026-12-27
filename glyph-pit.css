@@ -1,10 +1,11 @@
 .glyph-pit {
   --pit-paper: #eeeae0;
-  --pit-mint: #a9e7c9;
-  --pit-violet: #b2a1e8;
+  --pit-mint: var(--mint, #a1efd4);
+  --pit-violet: var(--indigo, #9194ff);
   --pit-blue: #a9c8e8;
   border-top: 1px solid var(--line, #272930);
-  padding-block: clamp(44px, 8vw, 112px) clamp(64px, 8vw, 115px);
+  padding-block: var(--section-pad, clamp(76px, 10vw, 144px));
+  background: var(--base, #06070a);
 }
 
 .glyph-pit-field {
@@ -15,10 +16,16 @@
   border: 1px solid #3b3d46;
   background-color: #121319;
   background-image:
-    radial-gradient(ellipse at 87% 14%, #8298bc14, transparent 56%),
-    radial-gradient(circle, #8789943d .56px, transparent .84px);
+    radial-gradient(ellipse at 87% 14%, #8298bc0f, transparent 56%),
+    radial-gradient(circle, #87899420 .56px, transparent .84px);
   background-size: 100% 100%, 15px 15px;
   touch-action: pan-y;
+  border-color: var(--rule, #252b34);
+  border-radius: var(--radius, 12px);
+}
+
+.glyph-pit-canvas {
+  filter: saturate(.86) contrast(.97);
 }
 
 .glyph-pit-canvas {
@@ -101,14 +108,15 @@
   width: max-content;
   min-height: 46px;
   margin-top: 14px;
-  border-color: #525364;
-  background: #171820;
+  border-color: var(--rule, #252b34);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--surface-lift, #10131a);
   color: var(--pit-paper);
 }
 
 .glyph-pit-stir:hover {
   border-color: var(--pit-mint);
-  background: #202b2a;
+  background: #14211e;
   color: var(--pit-mint);
 }
 

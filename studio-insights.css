@@ -412,3 +412,57 @@
   .studio-insights[data-insights-ready] .insights-header h2 { font-size: clamp(2.25rem, 6.7svh, 4.15rem); }
   .studio-insights[data-insights-ready] .insight-visual { min-height: calc(var(--insights-viewport) * .49); }
 }
+
+/* Insights are a supporting chapter. Keep the diagrams expressive while
+   pulling their surfaces, type and framing into the District system. */
+.studio-insights {
+  --insights-paper: var(--surface-quiet, #090b10);
+  --insights-ink: var(--base, #06070a);
+  --insights-violet: var(--indigo, #9194ff);
+  --insights-mint: var(--mint, #a1efd4);
+  --insights-muted: var(--muted, #a9abb5);
+  --insights-frame: var(--rule, #252b34);
+  background: var(--insights-paper);
+  border-block-color: var(--insights-frame);
+}
+
+.studio-insights .insights-inner {
+  padding-block: var(--section-pad, clamp(76px, 10vw, 144px));
+}
+
+.studio-insights .insights-header p {
+  color: var(--mint, #a1efd4);
+}
+
+.studio-insights .insight-copy h3 {
+  color: var(--white, #f4f5f2);
+}
+
+.studio-insights .insight-visual {
+  border-color: var(--rule, #252b34);
+  border-radius: var(--radius, 12px);
+  background: var(--surface-lift, #10131a);
+}
+
+.studio-insights .insight-visual--identity,
+.studio-insights .insight-visual--motion {
+  background: var(--surface-lift, #10131a);
+}
+
+.studio-insights .insight-identity > :where(div),
+.studio-insights .insight-states > :where(div) {
+  border-color: var(--rule, #252b34);
+  border-radius: var(--radius-sm, 6px);
+}
+
+.studio-insights[data-insights-ready] .insight-visual {
+  clip-path: inset(var(--insight-crop, 0%) round var(--radius, 12px));
+}
+
+.studio-insights [data-insight-step] {
+  color: var(--muted, #a9abb5);
+}
+
+.studio-insights [data-insight-step]:is(:hover, [aria-current]) {
+  color: var(--mint, #a1efd4);
+}

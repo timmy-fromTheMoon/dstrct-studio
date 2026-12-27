@@ -10,16 +10,16 @@
   bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) + 10px));
   max-width: 408px;
   margin-inline: auto;
-  border: 1px solid #363847;
-  border-radius: 2px;
-  background: #0c0d13f7;
+  border: 1px solid var(--rule, #252b34);
+  border-radius: var(--radius, 12px);
+  background: #10131af2;
   box-shadow: 0 6px 24px #06070a70;
   transition: border-color .2s ease;
 }
 
 .next-up:hover,
 .next-up:focus-within {
-  border-color: #9debd476;
+  border-color: #a1efd45c;
 }
 
 .next-up-link {
@@ -62,7 +62,7 @@
   height: 2px;
   overflow: hidden;
   border-radius: 2px;
-  background: #bec8ee29;
+  background: #a9b7d329;
   pointer-events: none;
 }
 

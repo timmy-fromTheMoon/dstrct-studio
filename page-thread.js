@@ -1,5 +1,5 @@
 import { cue } from './drawn-opening.js?v=fluid-thread';
-import { appendThreadCurve, appendThreadLine, sampleThreadRoute, threadXAt, visibleThread } from './thread-path.js?v=fluid-thread';
+import { appendThreadCurve, appendThreadLine, sampleThreadRoute, threadXAt, visibleThread } from './thread-path.js?v=quiet-thread';
 
 const chapterHeadings = [
   ['#approach', '.orbit-copy .eyebrow', [.76, .86, .21, .29]],

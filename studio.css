@@ -97,6 +97,99 @@ em{color:var(--mint);background:var(--spectrum);background-clip:text;-webkit-tex
 .motion-off{scroll-behavior:auto}
 .motion-off *, .motion-off *::before,.motion-off *::after{transition-duration:0s!important;animation-duration:0s!important}
 
+/* District cohesion pass
+   A small set of shared surfaces, spacing and accents keeps the motion-led
+   sections feeling like one studio system instead of separate experiments. */
+:root {
+  --surface-quiet: #090b10;
+  --surface-lift: #10131a;
+  --rule: #252b34;
+  --radius: 12px;
+  --radius-sm: 6px;
+  --radius-pill: 999px;
+  --section-pad: clamp(76px, 10vw, 144px);
+  --content-gap: clamp(22px, 3.6vw, 56px);
+}
+
+body {
+  overflow-x: clip;
+  background: var(--base);
+}
+
+.section {
+  padding-block: var(--section-pad);
+  border-block: 1px solid transparent;
+}
+
+.button,
+.developer-link {
+  border-radius: var(--radius-sm);
+}
+
+.button.primary {
+  background: var(--mint);
+  color: var(--base);
+}
+
+.button.primary:hover {
+  background: #b9f5e0;
+  box-shadow: 0 0 26px #a1efd41c;
+}
+
+.developer-link {
+  border-color: var(--rule);
+  background: var(--surface-lift);
+}
+
+.developer-link:hover {
+  border-color: #a1efd45c;
+  background: #14211e;
+}
+
+.project-media,
+.site-dialog,
+.brief-dialog,
+.footer-card {
+  border-radius: var(--radius);
+}
+
+.project-media {
+  border-color: var(--rule);
+  background: radial-gradient(circle at 72% 20%, #18203a, transparent 54%), var(--surface-lift);
+}
+
+.studio {
+  background: var(--surface-quiet);
+  border-block-color: var(--rule);
+}
+
+.contact {
+  background:
+    radial-gradient(ellipse at 92% 100%, #1a2e2f45, transparent 58%),
+    var(--base);
+}
+
+.footer-card {
+  border-color: var(--rule);
+  background:
+    radial-gradient(ellipse at 87% 35%, #9eeed20c, transparent 58%),
+    var(--surface-lift);
+}
+
+.site-dialog {
+  border-color: var(--rule);
+}
+
+.brief-form input,
+.brief-form textarea {
+  border-color: var(--rule);
+  border-radius: var(--radius-sm);
+}
+
+.dialog-media {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
 @media(max-width:850px){
   .studio-inner{grid-template-columns:1fr 0.85fr;gap:35px}
 }
