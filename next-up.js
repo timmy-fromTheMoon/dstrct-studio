@@ -1,10 +1,8 @@
 const chapters = [
-  ['main', 'Design with a pulse'],
-  ['introduce', 'Design philosophy'],
-  ['approach', 'How we work'],
-  ['method', 'Our process'],
-  ['services-in-motion', 'Design in practice'],
-  ['work', 'Selected work'],
+  ['approach', 'Restaurant websites'],
+  ['method', 'Online shops'],
+  ['process', 'How we work'],
+  ['work', 'Website concepts'],
   ['studio', 'The studio'],
   ['contact', 'Start a project'],
 ];
@@ -36,6 +34,7 @@ export function mountNextUp() {
     frame = 0;
     const scroll = Math.max(0, window.scrollY);
     if (measure) {
+      for (const stop of stops) stop.section=document.getElementById(stop.id);
       for (const stop of stops) stop.position = stop.section.getBoundingClientRect().top + scroll;
       measure = false;
     }

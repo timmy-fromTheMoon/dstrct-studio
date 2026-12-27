@@ -1,120 +1,68 @@
 .brand-film {
-  --brand-film-duration: 2s;
-  position: relative;
-  z-index: 1;
-  display: grid;
-  min-height: 100vh;
-  min-height: 100svh;
-  place-items: center;
-  isolation: isolate;
-  overflow: hidden;
-  background: #06070a;
-  color: #f4f5f2;
+  position:relative; display:grid; place-items:center; isolation:isolate;
+  min-height:100vh; min-height:100svh; overflow:clip; color:var(--white); background:#050609;
 }
-
+.silk, .brand-field { position:absolute; inset:0; pointer-events:none; z-index:-1 }
+.silk { background:url('./assets/silk.webp') center / 100% 100% no-repeat }
 .brand-field {
-  position: absolute;
-  /* The square covers every viewport corner throughout the turn. */
-  top: 50%;
-  left: 50%;
-  width: 196vmax;
-  height: 196vmax;
-  z-index: -1;
-  opacity: 0;
-  background: linear-gradient(106deg, #181a31 8%, #39308c 23%, #5956cf 38%, #41689f 51%, #3c928c 65%, #82c9a6 79%, #324e4c 94%);
-  transform: translate(-50%, -50%);
+  inset:calc(-22% - 10vw) calc(-30% - 10svh); opacity:0;
+  background:
+    radial-gradient(ellipse 52% 70% at 74% 24%, #8af1ce 0%, #5eccc7aa 37%, transparent 80%),
+    radial-gradient(ellipse 58% 75% at 27% 79%, #8574fa, #6554e8a8 39%, transparent 78%),
+    linear-gradient(115deg,#252062,#385690 48%,#1a5959);
 }
-
 .brand-field::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(114deg, transparent 22%, #aaa2f300 31%, #a9a2ff55 43%, #a8edc982 54%, #a8edc925 65%, transparent 76%);
-  background-size: 160% 100%;
+  content:""; position:absolute; inset:0;
+  mask-image:linear-gradient(to right, transparent, #000 18% 82%, transparent);
+  background:linear-gradient(115deg,transparent 22%,#9ba5ff33 38%,#d2faff70 48%,#9efad52b 55%,transparent 74%);
 }
-
-.brand-film-content {
-  display: grid;
-  justify-items: center;
-  gap: clamp(14px, 3.4vw, 37px);
-  padding-block: 4.5rem;
-}
-
-.brand-film-mark {
-  position: relative;
-  width: min(86vw, 976px);
-  aspect-ratio: 1852 / 248;
-}
-
-.brand-film-mark .district-mark {
-  position: absolute;
-  inset: 0;
-}
-
-.brand-film-ink {
-  z-index: 1;
-}
-
-.brand-film-spectrum {
-  --period-fill: #757fc7;
-  opacity: 0;
-}
-
+.brand-film-content { display:grid; justify-items:center; gap:clamp(19px,3vw,40px); padding-block:4rem }
+.brand-film-mark { position:relative; width:min(78vw,1060px,137svh); aspect-ratio:1852/248 }
+.brand-film-mark .district-mark { position:absolute; inset:0 }
+.brand-film-spectrum { opacity:0; filter:brightness(1.75) saturate(.94) }
+.brand-film-ink { z-index:1 }
 .brand-film-tagline {
-  display: flex;
-  gap: .55em;
-  color: #e6e9f1;
-  font-family: var(--mono);
-  font-size: clamp(.72rem, 1.65vw, 1.14rem);
-  font-weight: 400;
-  letter-spacing: .19em;
-  line-height: 1.35;
-  text-transform: uppercase;
+  display:flex; gap:.55em; color:#dddfe8; font:400 clamp(.68rem,1.12vw,.99rem)/1.4 var(--mono);
+  text-transform:uppercase; letter-spacing:.32em; padding-left:.32em;
 }
-
-.brand-film.is-playing .brand-field { animation: brand-field-sweep var(--brand-film-duration) both; }
-.brand-film.is-playing .brand-field::after { animation: brand-color-pass var(--brand-film-duration) both; }
-.brand-film.is-playing .brand-film-mark { animation: brand-mark-pop var(--brand-film-duration) both; }
-.brand-film.is-playing .brand-film-ink { animation: brand-mark-settle var(--brand-film-duration) both; }
-.brand-film.is-playing .brand-film-spectrum { animation: brand-spectrum-settle var(--brand-film-duration) both; }
-.brand-film.is-playing .brand-film-tagline span { animation: brand-tagline-in .52s cubic-bezier(.16,.71,.24,1) .91s both; }
-.brand-film.is-playing .brand-film-tagline span:nth-child(2) { animation-delay: 1.01s; }
-.brand-film.is-playing .brand-film-tagline span:nth-child(3) { animation-delay: 1.11s; }
-
-#hero-title:focus { outline: none; }
-
+@media(max-aspect-ratio: 4/5){
+  .brand-film-mark { width:88vw }
+  .silk { background-size:136% 100% }
+  .brand-film-tagline { font-size:clamp(.62rem,2.6vw,.86rem); letter-spacing:.24em }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* A pending page has exactly the same ink and field as frame zero. */
+  [data-intro] .brand-film-ink, [data-intro] .brand-film-tagline span, [data-intro] .silk,
+  [data-intro] :is(.studio-menu,.top-tools,.film-actions,.next-up) { opacity:0 }
+  [data-intro] .brand-film-spectrum { opacity:1 }
+  [data-intro] .brand-field { opacity:.26; transform:translate3d(-25.6vw,17.28svh,0) rotate(-9deg) }
+  [data-intro] .brand-field::after { transform:translate3d(-50%,0,0) }
+  .silk,.brand-film-ink,.brand-film-tagline span,.top-tools,.film-actions {backface-visibility:hidden; transform:translateZ(0)}
+  .is-playing .brand-field { animation:brand-field-sweep 2s linear both }
+  .is-playing .brand-field::after { animation:color-pass 1.62s cubic-bezier(.35,0,.18,1) both }
+  .is-playing .silk { animation:unfold 2s cubic-bezier(.24,.72,.18,1) both }
+  .is-playing .brand-film-ink { animation:ink 1.13s .22s cubic-bezier(.52,0,.28,1) both }
+  .is-playing .brand-film-spectrum { animation:spectrum 1.48s ease both }
+  .is-playing .brand-film-tagline span { animation:tag .68s .98s cubic-bezier(.19,.77,.2,1) both }
+  .is-playing .brand-film-tagline span:nth-child(2) {animation-delay:1.08s}
+  .is-playing .brand-film-tagline span:nth-child(3) {animation-delay:1.18s}
+  [data-intro="playing"] :is(.studio-menu,.top-tools,.film-actions,.next-up) { animation:chrome-in .52s 1.46s ease both }
+}
 @keyframes brand-field-sweep {
-  0% { opacity: 0; transform: translate3d(-41%, -56%, 0) rotate(-32deg); }
-  14% { opacity: .82; }
-  29% { opacity: 1; transform: translate3d(-48%, -50%, 0) rotate(-11deg); }
-  47% { opacity: .89; transform: translate3d(-55%, -46%, 0) rotate(12deg); }
-  78%, 100% { opacity: 0; transform: translate3d(-59%, -43%, 0) rotate(28deg); }
+  0% { opacity:.26; transform:translate3d(-25.6vw,17.28svh,0) rotate(-9deg) }
+  16% { opacity:.79 }
+  30% { opacity:.82; transform:translate3d(-4.8vw,4.32svh,0) rotate(-3deg) }
+  45% { opacity:.63 }
+  60% { opacity:.32; transform:translate3d(16vw,-10.08svh,0) rotate(4deg) }
+  76% { opacity:.07 }
+  92%,100% { opacity:0; transform:translate3d(24vw,-15.84svh,0) rotate(8deg) }
 }
-
-@keyframes brand-color-pass {
-  0% { background-position: 100% 50%; }
-  60%, 100% { background-position: 0% 50%; }
+@keyframes color-pass { from {transform:translate3d(-50%,0,0)} to {transform:translate3d(57%,0,0)} }
+@keyframes unfold {
+  0%,26% {opacity:0;transform:scale(1.35) rotate(-9deg)}
+  82%,100% {opacity:1;transform:translateZ(0)}
 }
-
-@keyframes brand-mark-pop {
-  0% { opacity: .7; transform: translateY(5px) scale(.96); }
-  15% { opacity: 1; }
-  28% { transform: translateY(0) scale(1.012); }
-  48%, 100% { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-@keyframes brand-mark-settle {
-  0%, 23% { opacity: 0; }
-  46% { opacity: .76; }
-  61%, 100% { opacity: 1; }
-}
-
-@keyframes brand-spectrum-settle {
-  0%, 57% { opacity: 1; }
-  67%, 100% { opacity: 0; }
-}
-
-@keyframes brand-tagline-in {
-  0% { opacity: 0; transform: translateY(13px); }
-  100% { opacity: 1; transform: translateY(0); }
-}
+@keyframes ink { from {opacity:0} to {opacity:1} }
+@keyframes spectrum { 0%,55%{opacity:1} 100%{opacity:0} }
+@keyframes tag { from {opacity:0;transform:translateY(11px)} to {opacity:1;transform:translateZ(0)} }
+@keyframes chrome-in { from {opacity:0} to {opacity:1} }

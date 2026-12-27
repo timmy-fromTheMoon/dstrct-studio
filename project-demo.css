@@ -1,0 +1,119 @@
+.project-demo {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin-top: clamp(16px, 3svh, 32px);
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--white);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.project-demo .demo-note {
+  margin: 0;
+  color: var(--muted);
+  font: 400 .75rem/1.5 var(--mono);
+}
+
+.project-demo .demo-fields {
+  display: grid;
+  gap: 10px;
+}
+
+.project-demo .demo-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-height: 44px;
+}
+
+.project-demo .demo-row[role="status"] {
+  color: var(--muted);
+  font-size: .91rem;
+}
+
+.project-demo .demo-row strong,
+.project-demo .demo-review {
+  color: var(--white);
+  font-size: 1.28rem;
+  font-weight: 500;
+  letter-spacing: -.04em;
+}
+
+.project-demo .demo-review {
+  display: grid;
+  align-content: center;
+  min-height: 98px;
+}
+
+.project-demo :is(.demo-options, .demo-count) {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.project-demo button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px;
+  border: 1px solid #444954;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--white);
+  font-size: .9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .18s, color .18s, border-color .18s;
+}
+
+.project-demo .demo-options button {
+  flex: 1;
+}
+
+.project-demo .demo-count button {
+  border-radius: 50%;
+  font-size: 1.2rem;
+  font-weight: 400;
+}
+
+.project-demo .demo-count output {
+  display: grid;
+  place-items: center;
+  min-width: 2em;
+}
+
+.project-demo button[aria-disabled="true"] {
+  opacity: .42;
+  cursor: default;
+}
+
+.project-demo button[aria-pressed="true"],
+.project-demo .demo-action.is-added {
+  border-color: var(--mint);
+  color: var(--mint);
+  background-color: #a1efd414;
+}
+
+.project-demo .demo-action {
+  background-color: var(--mint);
+  color: var(--base);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+@media (hover: hover) {
+  .project-demo button:hover:not([aria-disabled="true"]) {
+    border-color: var(--mint);
+    background-color: #a1efd420;
+    color: var(--mint);
+  }
+
+  .project-demo .demo-action:hover:not(.is-added) {
+    background-color: #c5f9e8;
+    color: var(--base);
+  }
+}

@@ -2,32 +2,40 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <style>html,body{background:#050609;margin:0}</style>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#06070a">
   <meta name="description" content="d/str/ct is an independent digital design and development studio. Distinctive websites, digital identities and interactive experiences.">
-  <title>d/str/ct. Studio | Design with a pulse</title>
+  <title>d/str/ct. Studio | Digital web design</title>
   <link rel="icon" href="./assets/icon.png" type="image/png">
   <link rel="preload" href="./assets/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="./assets/district-wordmark.svg?v=story-mark" as="image">
   <link rel="preload" href="./assets/district-wordmark-spectrum.svg?v=story-mark" as="image" media="(prefers-reduced-motion: no-preference)">
-  <link rel="stylesheet" href="./studio.css?v=footer-menu">
-  <link rel="stylesheet" href="./brand-mark.css?v=story-mark">
-  <link rel="stylesheet" href="./brand-film.css?v=story-mark">
-  <link rel="stylesheet" href="./intro-motion.css?v=footer-menu">
-  <link rel="stylesheet" href="./drawn-opening.css?v=design-studies">
-  <link rel="stylesheet" href="./thread-statement.css">
-  <link rel="stylesheet" href="./studio-orbit.css">
-  <link rel="stylesheet" href="./studio-scenes.css?v=next-up">
-  <link rel="stylesheet" href="./studio-insights.css?v=next-up">
-  <link rel="stylesheet" href="./glyph-pit.css?v=footer-menu">
-  <link rel="stylesheet" href="./scroll-guide.css?v=footer-menu">
-  <link rel="stylesheet" href="./pointer-presence.css?v=soft-glow">
-  <link rel="stylesheet" href="./next-up.css">
-  <link rel="stylesheet" href="./studio-menu.css?v=footer-menu">
-  <script type="module" src="./studio.js?v=footer-menu"></script>
+  <link rel="preload" href="./assets/ibm-plex-mono.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/silk.webp" as="image">
+  <script>
+    // Set the first frame before the browser can paint the finished wordmark.
+    try {
+      const root = document.documentElement;
+      if ((!location.hash || location.hash === '#top') && localStorage.getItem('district-motion') !== 'off' &&
+          !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        root.dataset.intro = 'pending';
+        setTimeout(() => { if (root.dataset.intro === 'pending') delete root.dataset.intro }, 3500);
+      }
+    } catch {}
+  </script>
+  <link rel="stylesheet" href="./studio.css?v=journey-02">
+  <link rel="stylesheet" href="./brand-mark.css?v=journey-02">
+  <link rel="stylesheet" href="./brand-film.css?v=journey-02">
+  <link rel="stylesheet" href="./glyph-pit.css?v=journey-02">
+  <link rel="stylesheet" href="./pointer-presence.css?v=journey-02">
+  <link rel="stylesheet" href="./next-up.css?v=journey-02">
+  <link rel="stylesheet" href="./studio-menu.css?v=journey-02">
+  <link rel="stylesheet" href="./studio-scenes.css?v=journey-02">
+  <link rel="stylesheet" href="./project-demo.css?v=journey-02">
+  <script type="module" src="./studio.js?v=journey-02"></script>
 </head>
 <body>
-  <canvas class="scroll-guide-canvas" data-guide-canvas aria-hidden="true" hidden></canvas>
   <a class="skip-link" href="#main">Skip to content</a>
   <nav class="studio-menu" aria-label="Studio navigation">
     <button class="studio-menu-toggle" type="button" aria-expanded="false" aria-controls="studio-menu-links" hidden>
@@ -35,13 +43,18 @@
     </button>
     <ul class="studio-menu-links" id="studio-menu-links">
       <li><a href="#approach">Approach</a></li>
-      <li><a href="#work">Work</a></li>
+      <li><a href="#work">Websites</a></li>
       <li><a href="#studio">Studio</a></li>
       <li><a href="#contact">Contact</a></li>
     </ul>
   </nav>
   <section class="brand-film" id="top" aria-label="d/str/ct. Studio">
+    <div class="silk" aria-hidden="true"></div>
     <div class="brand-field" aria-hidden="true"></div>
+    <div class="top-tools">
+      <a href="#top" aria-label="District home" class="monogram"><i></i><i></i><b></b></a>
+      <button type="button" data-open-brief>Start a project <span>↗</span></button>
+    </div>
     <div class="brand-film-content">
       <div class="brand-film-mark" aria-hidden="true">
         <span class="district-mark brand-film-ink"><img src="./assets/district-wordmark.svg?v=story-mark" width="1852" height="248" alt=""><span class="district-period"></span></span>
@@ -49,219 +62,100 @@
       </div>
       <p class="brand-film-tagline"><span>Digital</span> <span>web</span> <span>design</span></p>
     </div>
+    <div class="film-actions">
+      <button class="motion-toggle" type="button" aria-pressed="false"><span class="pause-glyph" aria-hidden="true"></span><span data-motion-label>Pause motion</span></button>
+      <button type="button" data-replay><span aria-hidden="true">↺</span> Replay intro</button>
+    </div>
   </section>
   <nav class="next-up" aria-label="Page chapters">
     <a class="next-up-link" href="#main">
       <span class="next-up-kicker">Next up</span>
-      <span class="next-up-destination" data-next-up-destination>Design with a pulse</span>
+      <span class="next-up-destination" data-next-up-destination>Restaurant websites</span>
       <span class="next-up-arrow" data-next-up-arrow aria-hidden="true">↓</span>
     </a>
     <span class="next-up-progress" role="progressbar" aria-label="Page scroll" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></span>
   </nav>
 
   <main id="main">
-    <section class="opener" aria-labelledby="hero-title">
-      <div class="opener-stage">
-        <div class="opener-collage" aria-hidden="true">
-          <figure class="opener-tile" data-crop="editorial"><img src="./assets/site-study-editorial.svg" width="1200" height="800" alt=""></figure>
-          <figure class="opener-tile" data-crop="system"><img src="./assets/site-study-system.svg" width="800" height="1000" alt=""></figure>
-          <figure class="opener-tile" data-crop="commerce"><img src="./assets/site-study-commerce.svg" width="800" height="1000" alt=""></figure>
-          <figure class="opener-tile" data-crop="motion"><img src="./assets/site-study-motion.svg" width="800" height="1000" alt=""></figure>
-          <figure class="opener-tile" data-crop="responsive"><img src="./assets/site-study-responsive.svg" width="1200" height="800" alt=""></figure>
+    <div class="journey">
+      <div class="story-stage">
+        <div class="backdrop" aria-hidden="true">
+          <img src="./assets/trattoria.jpg" alt="" fetchpriority="low">
+          <img src="./assets/shop.jpg" alt="" fetchpriority="low">
         </div>
-        <div class="opener-copy">
-          <span data-drawn-rule aria-hidden="true"></span>
-          <p class="eyebrow opener-kicker">Independent digital studio</p>
-          <h1 id="hero-title" tabindex="-1"><span class="opener-mask"><span>Design with</span></span> <span class="opener-mask"><span>a <em>pulse.</em></span></span></h1>
-          <p class="opener-summary">Web design, digital identity, and experiences built to move.</p>
-        </div>
-        <div class="drawn-opening" data-drawn-diagram>
-          <figure class="drawn-frame" data-drawn-frame aria-hidden="true">
-            <img src="./assets/site-study-responsive.svg" width="1200" height="800" alt="" decoding="async">
-          </figure>
-          <span class="drawn-hub" data-drawn-hub aria-hidden="true"></span>
-          <span class="drawn-node drawn-node--approach" data-drawn-node aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Direction</span>
-          <span class="drawn-node drawn-node--work" data-drawn-node aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Design</span>
-          <span class="drawn-node drawn-node--studio" data-drawn-node aria-hidden="true"><span data-node-pin aria-hidden="true"></span>Code</span>
-        </div>
-        <div class="shell opener-controls">
-          <button class="motion-toggle eyebrow" type="button" hidden aria-pressed="false"><span class="pause-glyph" aria-hidden="true"></span><span data-motion-label>Pause motion</span></button>
-        </div>
-      </div>
-    </section>
-
-    <section class="intro-statement" id="introduce" aria-labelledby="intro-title">
-      <div class="shell intro-statement-inner">
-        <figure class="statement-crop" data-thread-feature aria-hidden="true"><img src="./assets/site-study-motion.svg" width="800" height="1000" alt="" decoding="async"></figure>
-        <h2 id="intro-title"><i data-thread-rule aria-hidden="true"></i><span>We design for</span> <span>the moment you</span> <span><em>stop scrolling.</em></span></h2>
-        <p>We bring art direction, interaction, and code together so the details survive the build.</p>
-        <figure class="statement-crop" aria-hidden="true"><img src="./assets/site-study-editorial.svg" width="1200" height="800" alt="" decoding="async"></figure>
-      </div>
-    </section>
-
-    <section class="orbit-scene" id="approach" aria-labelledby="orbit-title">
-      <div class="orbit-stage">
-        <div class="orbit-copy"><p class="eyebrow">Approach</p><h2 id="orbit-title">How we make a site <em>move.</em></h2></div>
-        <div class="orbit-tiles" aria-hidden="true">
-          <figure class="orbit-tile"><img src="./assets/site-study-commerce.svg" width="800" height="1000" alt="" loading="lazy"></figure>
-          <figure class="orbit-tile"><img src="./assets/site-study-responsive.svg" width="1200" height="800" alt="" loading="lazy"></figure>
-          <figure class="orbit-tile"><img src="./assets/site-study-system.svg" width="800" height="1000" alt="" loading="lazy"></figure>
-          <figure class="orbit-tile"><img src="./assets/site-study-editorial.svg" width="1200" height="800" alt="" loading="lazy"></figure>
-          <figure class="orbit-tile"><img src="./assets/site-study-motion.svg" width="800" height="1000" alt="" loading="lazy"></figure>
-          <figure class="orbit-tile"><img src="./assets/site-study-pastizzi.svg" width="1200" height="800" alt="" loading="lazy"></figure>
-          <figure class="orbit-tile"><img src="./assets/site-study-system.svg" width="800" height="1000" alt="" loading="lazy"></figure>
-        </div>
-      </div>
-    </section>
-
-    <section class="sequence--method" id="method" aria-label="Process">
-      <div class="method-stage">
-        <div class="method-images" aria-hidden="true">
-          <figure data-method-image><img src="./assets/site-study-editorial.svg" width="1200" height="800" alt="" loading="lazy"></figure>
-          <figure data-method-image><img src="./assets/site-study-system.svg" width="800" height="1000" alt="" loading="lazy"></figure>
-          <figure data-method-image><img src="./assets/site-study-responsive.svg" width="1200" height="800" alt="" loading="lazy"></figure>
-        </div>
-        <div class="method-content shell">
-          <div class="method-copy">
-            <article id="step-listen" data-method-panel>
-              <p class="eyebrow">Discovery</p><h2>Find the<br><em>focus.</em></h2>
-              <p class="method-description">We start with what the site needs to do, who it’s for, and what they should be able to do next.</p>
-            </article>
-            <article id="step-design" data-method-panel>
-              <p class="eyebrow">Design</p><h2>Make it<br><em>recognizable.</em></h2>
-              <p class="method-description">We shape the typography, layout, and interaction together so the experience feels like your brand at every step.</p>
-            </article>
-            <article id="step-build" data-method-panel>
-              <p class="eyebrow">Development</p><h2>Build it<br><em>to move.</em></h2>
-              <p class="method-description">We turn that direction into a responsive site, then test the details across screens before it goes live.</p>
-            </article>
+        <canvas class="story-ink" aria-hidden="true"></canvas>
+        <section class="feature dining" id="approach" aria-labelledby="hero-title">
+          <div class="feature-copy">
+            <p class="eyebrow">01 &nbsp; / &nbsp; Restaurant websites</p>
+            <h1 id="hero-title">From menu <br>to <em>table.</em></h1>
+            <p>See what’s cooking, pick a time and book dinner without leaving the page.</p>
+            <button data-project="restaurant" aria-haspopup="dialog" type="button">Try a reservation <span>↗</span></button>
           </div>
-          <nav class="method-steps" aria-label="Process steps" hidden>
-            <button data-method-step type="button" aria-controls="step-listen">Discovery</button>
-            <button data-method-step type="button" aria-controls="step-design">Design</button>
-            <button data-method-step type="button" aria-controls="step-build">Development</button>
-          </nav>
-        </div>
-        <div class="method-scene-progress" aria-hidden="true"></div>
-      </div>
-    </section>
-
-    <section class="studio-insights" id="services-in-motion" aria-labelledby="insights-title">
-      <div class="insights-stage">
-        <div class="insights-inner shell">
-          <header class="insights-header">
-            <p class="eyebrow">Capabilities</p>
-            <h2 id="insights-title">Three ways we bring it <em>to life.</em></h2>
-          </header>
-          <div class="insights-panels">
-            <article id="insight-layout" data-insight-panel>
-              <div class="insight-copy">
-                <h3><span data-insight-word><span>Built for</span></span> <span data-insight-word><span>every screen.</span></span></h3>
-                <p>We recompose layouts for desktop, tablet, and phone so the reading order and main action stay clear.</p>
-              </div>
-              <figure class="insight-visual insight-visual--screens">
-                <div class="insight-devices" aria-hidden="true">
-                  <div class="insight-device insight-device--desktop" data-insight-piece>
-                    <div class="insight-device-screen"><div class="insight-device-type">Aa</div><div class="insight-device-art"></div><div class="insight-device-action"></div></div>
-                    <span class="insight-diagram-label">Desktop</span>
-                  </div>
-                  <div class="insight-device insight-device--tablet" data-insight-piece>
-                    <div class="insight-device-screen"><div class="insight-device-type">Aa</div><div class="insight-device-art"></div><div class="insight-device-action"></div></div>
-                    <span class="insight-diagram-label">Tablet</span>
-                  </div>
-                  <div class="insight-device insight-device--phone" data-insight-piece>
-                    <div class="insight-device-screen"><div class="insight-device-type">Aa</div><div class="insight-device-art"></div><div class="insight-device-action"></div></div>
-                    <span class="insight-diagram-label">Phone</span>
-                  </div>
-                </div>
-                <figcaption class="insights-visually-hidden">The same type, artwork, and action reorder into desktop, tablet, and phone layouts.</figcaption>
-              </figure>
-            </article>
-            <article id="insight-identity" data-insight-panel>
-              <div class="insight-copy">
-                <h3><span data-insight-word><span>A visual</span></span> <span data-insight-word><span>language</span></span> <span data-insight-word><span>of your own.</span></span></h3>
-                <p>We use type, color, and composition together so the same identity carries from page to page.</p>
-              </div>
-              <figure class="insight-visual insight-visual--identity">
-                <div class="insight-identity" aria-hidden="true">
-                  <div class="insight-type-tile" data-insight-piece><span class="insight-diagram-label">Type</span><strong>Aa</strong><span>Space Grotesk</span></div>
-                  <div class="insight-palette-tile" data-insight-piece>
-                    <span class="insight-diagram-label">Palette</span>
-                    <div class="insight-swatches"><span>Ink</span><span>Indigo</span><span>Mint</span></div>
-                  </div>
-                  <div class="insight-compose-tile" data-insight-piece><span class="insight-diagram-label">Composition</span><div class="insight-compose-mark"><i></i><i></i><i></i></div></div>
-                </div>
-                <figcaption class="insights-visually-hidden">An example using the studio’s Space Grotesk type and ink, indigo, and mint palette in a simple composition.</figcaption>
-              </figure>
-            </article>
-            <article id="insight-motion" data-insight-panel>
-              <div class="insight-copy">
-                <h3><span data-insight-word><span>Motion with</span></span> <span data-insight-word><span>a purpose.</span></span></h3>
-                <p>We use motion to signal a change or guide attention, with a reduced-motion option for the experience.</p>
-              </div>
-              <figure class="insight-visual insight-visual--motion">
-                <div class="insight-states" aria-hidden="true">
-                  <div class="insight-state-tile" data-insight-piece><span class="insight-diagram-label">Rest</span><div class="insight-state-demo"><span>View work</span></div></div>
-                  <div class="insight-state-tile insight-state-tile--focus" data-insight-piece><span class="insight-diagram-label">Keyboard focus</span><div class="insight-state-demo"><span>View work</span></div></div>
-                </div>
-                <figcaption class="insights-visually-hidden">The same control keeps its size and position as a mint outline highlights keyboard focus.</figcaption>
-              </figure>
-            </article>
+        </section>
+        <section class="feature retail" id="method" aria-labelledby="shop-title">
+          <div class="feature-copy">
+            <p class="eyebrow">02 &nbsp; / &nbsp; Online shops</p>
+            <h2 id="shop-title">A closer <br><em>look.</em></h2>
+            <p>Put one product in focus. Let shoppers choose a quantity and see their bag update instantly.</p>
+            <button data-project="shop" aria-haspopup="dialog" type="button">Try the shop <span>↗</span></button>
           </div>
-          <nav class="insights-controls" aria-label="Capability chapters" hidden>
-            <button type="button" data-insight-step aria-controls="insight-layout">Responsive layouts</button>
-            <button type="button" data-insight-step aria-controls="insight-identity">Visual identity</button>
-            <button type="button" data-insight-step aria-controls="insight-motion">Motion design</button>
-          </nav>
-        </div>
+        </section>
+        <section class="process" id="process" aria-labelledby="process-title">
+          <h2 id="process-title">How we<br><em>work.</em></h2>
+          <ol>
+            <li><b>01　Discover</b><span>Who’s visiting and what do they need?</span></li>
+            <li><b>02　Design</b><span>We sketch the journey and set the visual direction.</span></li>
+            <li><b>03　Build</b><span>We turn the prototype into a working site.</span></li>
+            <li><b>04　Launch</b><span>We test on real screens and publish.</span></li>
+          </ol>
+        </section>
+        <section class="showcase" id="work" aria-labelledby="work-title">
+          <h2 id="work-title">Explore the <em>concepts.</em></h2>
+          <button class="sample" type="button" data-project="restaurant" aria-label="Explore restaurant website" aria-haspopup="dialog">
+            <span class="site-preview lido">
+              <span class="mock-header"><b>∗ &nbsp; TRATTORIA LIDO</b><span>Our menu　　 Our story　　 Book a table ↗</span></span>
+              <span class="lido-art"><img data-photo src="./assets/restaurant.jpg" alt="Penne in a rich tomato sauce"></span>
+              <span class="lido-copy"><small>CUCINA ITALIANA</small><strong>Lido</strong><i>Fresh pasta, made by hand.</i><span class="reserve">Reserve a table &nbsp; ↗</span></span>
+              <span class="lido-foot">VALLETTA, MALTA　 ·　 DINNER FROM 18:30</span>
+            </span>
+            <span class="sample-title">Restaurant <span aria-hidden="true">↗</span></span>
+          </button>
+          <button class="sample" type="button" data-project="shop" aria-label="Explore online shop" aria-haspopup="dialog">
+            <span class="site-preview form">
+              <img data-photo src="./assets/shop.jpg" alt="Black headphones against bright yellow">
+              <span class="mock-header"><b>form<sup>®</sup></b><span>Audio　　 Journal　　 Bag (<span data-bag>0</span>)</span></span>
+              <span class="form-copy"><small>WIRELESS AUDIO</small><strong>H–01</strong><span>Studio sound.<br>All day.</span></span>
+              <span class="form-buy">Shop now　 ↗</span><span class="form-price">€249</span>
+            </span>
+            <span class="sample-title">Online shop <span aria-hidden="true">↗</span></span>
+          </button>
+          <button class="sample" type="button" data-project="hotel" aria-label="Explore hotel website" aria-haspopup="dialog">
+            <span class="site-preview casa">
+              <img data-photo src="./assets/hotel.jpg" alt="Palms reflecting in a pool at twilight">
+              <span class="mock-header">☰　EXPLORE<span>BOOK A STAY　↗</span></span>
+              <span class="sol-copy"><b>☼</b><strong>Casa Sol</strong><small>BOUTIQUE HOTEL &amp; SPA</small></span>
+              <span class="sol-stay"><span data-variant>Pool terrace</span><span>Check availability　 →</span></span>
+            </span>
+            <span class="sample-title">Hotel <span aria-hidden="true">↗</span></span>
+          </button>
+          <button class="sample" type="button" data-project="portfolio" aria-label="Explore creative portfolio" aria-haspopup="dialog">
+            <span class="site-preview mira">
+              <img data-photo src="./assets/portfolio.jpg" alt="Desert road between red mountains">
+              <span class="mock-header"><b>MV∗</b><span>Photographer</span><span>Archive　　 Contact ↗</span></span>
+              <strong>Mira Vale</strong>
+              <span class="mira-caption"><span data-variant>Red earth</span><span>←　　 →</span></span>
+            </span>
+            <span class="sample-title">Creative portfolio <span aria-hidden="true">↗</span></span>
+          </button>
+        </section>
       </div>
-    </section>
-
-    <section class="sequence--selected" id="work" aria-labelledby="work-title">
-      <div class="selected-stage">
-        <header class="selected-heading shell">
-          <div>
-            <p class="eyebrow">Selected work</p>
-            <h2 id="work-title">Selected work.</h2>
-            <p class="selected-intro">A few studies in how we turn a point of view into a site that moves.</p>
-          </div>
-        </header>
-        <div class="selected-window">
-          <div class="selected-track">
-            <article class="reel-card" id="reel-pastizzi" data-reel-card>
-              <button class="project-trigger" type="button" data-project="pastizzi" aria-haspopup="dialog">
-                <div class="project-media pastizzi-media"><img src="./assets/site-study-responsive-v2.png" alt="Hand-drawn responsive website system with desktop, tablet, and phone panels" width="1536" height="1024" loading="lazy"></div>
-                <div class="project-label"><div><div class="eyebrow">Web design · Development</div><h3>A Pastizzi Experience</h3></div><span class="case-open" aria-hidden="true">+</span></div>
-              </button>
-            </article>
-            <article class="reel-card" id="reel-negative" data-reel-card>
-              <button class="project-trigger" type="button" data-project="negative" aria-haspopup="dialog">
-                <div class="project-media"><img src="./assets/site-study-flow-v2.png" alt="Hand-drawn website system flowing into modular interface components" width="1536" height="1024" loading="lazy"></div>
-                <div class="project-label"><div><div class="eyebrow">Editorial · Web design</div><h3>Negative Space</h3></div><span class="case-open" aria-hidden="true">+</span></div>
-              </button>
-            </article>
-            <article class="reel-card" id="reel-afterlight" data-reel-card>
-              <button class="project-trigger" type="button" data-project="afterlight" aria-haspopup="dialog">
-                <div class="project-media"><img src="./assets/site-study-type-v2.png" alt="Hand-drawn motion storyboard with expressive type and timing frames" width="1536" height="1024" loading="lazy"></div>
-                <div class="project-label"><div><div class="eyebrow">Motion · Development</div><h3>Afterlight</h3></div><span class="case-open" aria-hidden="true">+</span></div>
-              </button>
-            </article>
-          </div>
-        </div>
-        <nav class="selected-controls shell" aria-label="Selected work projects" hidden>
-          <button data-reel-step aria-controls="reel-pastizzi" type="button">Pastizzi</button>
-          <button data-reel-step aria-controls="reel-negative" type="button">Negative Space</button>
-          <button data-reel-step aria-controls="reel-afterlight" type="button">Afterlight</button>
-        </nav>
-      </div>
-    </section>
-
+    </div>
     <section class="studio section" id="studio" aria-labelledby="studio-title">
       <div class="shell studio-inner">
         <div class="studio-intro" data-enter>
           <p class="eyebrow">Studio</p>
-          <h2 id="studio-title">From first sketch <br>to <em>live site.</em></h2>
-          <p>One studio for the way a site looks, feels, and works. We bring visual direction, interaction, and code together from first sketch to live site.</p>
+          <h2 id="studio-title">Design and code <br>in <em>one studio.</em></h2>
+          <p>We’re an independent web design studio. The people shaping your brand also design the pages, write the code and test each interaction.</p>
         </div>
         <dl class="services">
           <div data-enter><dt>Web design</dt><dd>Art direction, responsive layouts, and systems that make every page feel like yours.</dd></div>
@@ -277,7 +171,7 @@
           <p class="eyebrow">Contact</p>
           <h2 id="contact-title">Have something<br><em>in mind?</em></h2>
         </div>
-        <div class="contact-action" data-enter><p>Put the essentials in a brief you can save and share.</p><button class="button primary" type="button" data-open-brief>Start a project brief</button></div>
+        <div class="contact-action" data-enter><p>Tell us what you’re building. Save your ideas in a project brief you can share.</p><button class="button primary" type="button" data-open-brief>Start a project brief</button></div>
       </div>
     </section>
 
@@ -312,15 +206,21 @@
     </div>
   </footer>
 
+
   <dialog class="site-dialog project-dialog" aria-labelledby="project-dialog-title" id="project-dialog">
-    <button class="close-dialog" type="button" aria-label="Close project">×</button>
-    <img class="dialog-media" src="./assets/site-study-responsive-v2.png" alt="" width="1536" height="1024" loading="lazy">
-    <div class="dialog-body">
-      <p class="eyebrow" id="project-dialog-category"></p>
-      <h2 id="project-dialog-title"></h2>
-      <p id="project-dialog-summary"></p>
-      <a class="button primary" id="project-dialog-link" href="https://apastizziexperience.mt/" target="_blank" rel="noopener" hidden>Visit live site</a>
+    <button class="close-dialog" type="button" aria-label="Close preview" autofocus>×</button>
+    <div class="example-layout">
+      <div class="example-screen"></div>
+      <div class="dialog-body">
+        <p class="eyebrow" id="project-dialog-category"></p>
+        <h2 id="project-dialog-title"></h2>
+        <p id="project-dialog-summary"></p>
+        <div class="project-demo"></div>
+      </div>
     </div>
+    <nav class="demo-nav" aria-label="Website concepts">
+      <button type="button" data-switch="restaurant">Restaurant</button><button type="button" data-switch="shop">Shop</button><button type="button" data-switch="hotel">Hotel</button><button type="button" data-switch="portfolio">Portfolio</button>
+    </nav>
   </dialog>
 
   <dialog class="site-dialog brief-dialog" aria-labelledby="brief-title" id="brief-dialog">

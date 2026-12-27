@@ -8,7 +8,7 @@ export function mountStudioMenu() {
     link,
     section: document.getElementById(link.hash.slice(1)),
   })).filter(({ section }) => section);
-  const compact = matchMedia('(max-width: 560px)');
+  const compact = matchMedia('(max-width: 780px)');
   const controller = new AbortController();
   const { signal } = controller;
   let active;
@@ -35,6 +35,7 @@ export function mountStudioMenu() {
   function updateActive() {
     frame = 0;
     const readingLine = Math.min(window.innerHeight * .35, 185);
+    for (const chapter of chapters) chapter.section=document.getElementById(chapter.link.hash.slice(1));
     const next = chapters.findLast(({ section }) => section.getBoundingClientRect().top <= readingLine);
     if (next === active) return;
     active?.link.removeAttribute('aria-current');
@@ -51,8 +52,7 @@ export function mountStudioMenu() {
     link.addEventListener('click', (event) => {
       if (!compact.matches || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       setOpen(false);
-      section.setAttribute('tabindex', '-1');
-      section.focus({ preventScroll: true });
+      toggle.focus({ preventScroll: true });
     }, { signal });
   }
 

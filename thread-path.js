@@ -116,24 +116,24 @@ function wavePoint(points, index, pulse, age, scroll) {
   return [x - dy / tangent * displacement, y + dx / tangent * displacement];
 }
 
-export function paintThread(context, points, { width, height, scroll, pulse, age, tip }) {
+export function paintThread(context, points, { width, height, scroll, pulse, age, tip, alpha = 1 }) {
   if (points.length < 2) return;
   const ink = context.createLinearGradient(0, -height * .08, width, height * .93);
   ink.addColorStop(0, '#9debd4');
   ink.addColorStop(.42, '#a0b7f1');
   ink.addColorStop(.72, '#8784d5');
   ink.addColorStop(1, '#acfae5');
-  const weight = width <= 650 ? 2 : 2.45;
+  const weight = width <= 650 ? 1.25 : 1.5;
   context.beginPath();
   context.moveTo(...points[0]);
   for (let index = 1; index < points.length; index++) {
     context.lineTo(...wavePoint(points, index, pulse, age, scroll));
   }
   context.strokeStyle = ink;
-  context.globalAlpha = .15;
+  context.globalAlpha = .045*alpha;
   context.lineWidth = weight + 4.5;
   context.stroke();
-  context.globalAlpha = .89;
+  context.globalAlpha = .8*alpha;
   context.lineWidth = weight;
   context.stroke();
   context.globalAlpha = 1;

@@ -18,13 +18,14 @@
   border: 1px solid var(--rule, #252b34);
   border-radius: var(--radius-pill, 999px);
   background: #10131af2;
-  box-shadow: 0 0 0 4px #06070a94, 0 10px 24px #06070a70;
+  border-color:#ffffff29;
+  box-shadow:0 8px 32px #0002;
 }
 
 @supports (backdrop-filter: blur(12px)) {
   .studio-menu-links,
   .studio-menu-toggle {
-    background: #101118df;
+    background: #101118bb;
     backdrop-filter: blur(12px);
   }
 }
@@ -134,9 +135,8 @@
   border-radius: 50%;
 }
 
-/* Leave the work heading visible when the reel pins beneath the navigation. */
-.sequence--selected[data-scene-ready="reel"] .selected-stage {
-  padding-block-start: max(var(--studio-menu-clearance), clamp(24px, 4svh, 58px));
-}
 
 .skip-link:focus { z-index: 24; }
+@media (max-width:780px) {
+  .studio-menu:not([data-menu-compact]) {visibility:hidden}
+}

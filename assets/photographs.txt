@@ -1,0 +1,10 @@
+District website concepts
+Photographs from Unsplash | https://unsplash.com/license
+restaurant.jpg   https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9
+trattoria.jpg   https://images.unsplash.com/photo-1552566626-52f8b828add9
+shop.jpg   https://images.unsplash.com/photo-1505740420928-5e560c06d30e
+hotel.jpg   https://images.unsplash.com/photo-1551882547-ff40c63fe5fa
+hotel-room.jpg   https://images.unsplash.com/photo-1611892440504-42a792e24d32
+portfolio.jpg   https://images.unsplash.com/photo-1500530855697-b586d89ba3ee
+portfolio-2.jpg   https://images.unsplash.com/photo-1500534314209-a25ddb2bd429
+portfolio-3.jpg   https://images.unsplash.com/photo-1470770841072-f978cf4d019e
