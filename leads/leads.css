@@ -200,6 +200,26 @@
   font-variant-numeric: tabular-nums;
 }
 
+.lead-map-heading-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.lead-map-heading-actions .lead-map-action:not(:disabled) {
+  border-color: #94dec7;
+  background: #192923;
+}
+
+.lead-map-hint {
+  padding: 9px 16px;
+  border-block-start: 1px solid var(--line);
+  color: var(--muted);
+  font-size: .79rem;
+  line-height: 1.4;
+}
+
 .lead-map-legend {
   display: flex;
   flex-wrap: wrap;

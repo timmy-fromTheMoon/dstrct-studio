@@ -10,9 +10,9 @@
   <link rel="icon" href="../assets/icon.png" type="image/png">
   <link rel="stylesheet" href="./finder-base.css">
   <link rel="stylesheet" href="../brand-mark.css?v=story-mark">
-  <link rel="stylesheet" href="./leads.css?v=live-map">
-  <link rel="stylesheet" href="./lead-map.css?v=live-map">
-  <script type="module" src="./leads.js?v=live-map"></script>
+  <link rel="stylesheet" href="./leads.css?v=movable-pin">
+  <link rel="stylesheet" href="./lead-map.css?v=movable-pin">
+  <script type="module" src="./leads.js?v=movable-pin"></script>
 </head>
 <body data-finder-mode="public">
   <a class="leads-skip" href="#lead-content">Skip to lead finder</a>
@@ -68,9 +68,13 @@
         <section class="lead-map-panel" aria-labelledby="lead-map-title">
           <div class="lead-map-heading">
             <h2 id="lead-map-title">Search map</h2>
-            <p id="lead-map-state" class="lead-map-state">Waiting for a search</p>
+            <div class="lead-map-heading-actions">
+              <p id="lead-map-state" class="lead-map-state">Waiting for a search</p>
+              <button type="button" class="lead-map-action" id="lead-map-search" hidden>Search here</button>
+            </div>
           </div>
-          <div id="lead-map" class="lead-map"></div>
+          <div id="lead-map" class="lead-map" aria-describedby="lead-map-hint"></div>
+          <p id="lead-map-hint" class="lead-map-hint">Place or drag the search pin to choose where to look for businesses.</p>
           <ul class="lead-map-legend" id="lead-map-legend" aria-label="Map marker key" hidden>
             <li data-status="no_website">No website listed</li>
             <li data-status="social_only">Profile only</li>

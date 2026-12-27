@@ -41,9 +41,11 @@ em{color:var(--mint);background:var(--spectrum);background-clip:text;-webkit-tex
 .section .eyebrow{margin-bottom:20px}
 .studio-intro>p:last-child,.contact-action p{color:var(--muted);max-width:35ch;font-size:clamp(1rem,1.34vw,1.23rem);line-height:1.55}
 .project-trigger{display:block;width:100%;border:0;padding:0;text-align:left;background:transparent;cursor:pointer}
-.project-media{overflow:hidden;aspect-ratio:1.45;background:#0b1017;border:1px solid #ffffff18}
-.project-media img{width:100%;height:100%;object-fit:contain;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.project-media{position:relative;overflow:hidden;aspect-ratio:1.45;background:radial-gradient(circle at 70% 20%,#18203a,transparent 55%),#0b1017;border:1px solid #ffffff18}
+.project-media::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,transparent 20%,#b6ffe21c 48%,transparent 74%);mix-blend-mode:screen;opacity:0;transform:translateX(-28%);transition:opacity .45s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.project-media img{width:100%;height:100%;object-fit:cover;transition:transform .75s cubic-bezier(.2,.8,.2,1),filter .45s ease}
 .project-trigger:hover img{transform:scale(1.045)}
+.project-trigger:hover .project-media::after{opacity:1;transform:translateX(28%)}
 .pastizzi-media img{object-position:center 55%}
 .project-label{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:19px;border-bottom:1px solid var(--line)}
 .project-label .eyebrow{margin-bottom:0;font-size:.72rem}

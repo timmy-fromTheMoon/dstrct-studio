@@ -1,7 +1,8 @@
-import { createLeadMap } from './lead-map.js?v=live-map';
+import { createLeadMap } from './lead-map.js?v=movable-pin';
 
 const form = document.getElementById('lead-scan-form');
 const radius = form.elements.namedItem('radiusKm');
+const locationField = document.getElementById('lead-location');
 const startButton = document.getElementById('lead-start');
 const sampleButton = document.getElementById('lead-sample');
 const providerStatus = document.getElementById('lead-provider-status');
@@ -19,6 +20,7 @@ const notes = document.getElementById('lead-notes');
 const limits = document.getElementById('lead-limits');
 const mapElement = document.getElementById('lead-map');
 const mapState = document.getElementById('lead-map-state');
+const mapSearch = document.getElementById('lead-map-search');
 const mapLegend = document.getElementById('lead-map-legend');
 const mapSelection = document.getElementById('lead-map-selection');
 
@@ -38,10 +40,11 @@ let configured = false;
 let needsSignIn = false;
 let running = false;
 let results;
+let draftCenter;
 let mappedLeads = new Map();
 const leadCards = new Map();
 let selectedLeadId;
-const leadMap = createLeadMap(mapElement, { onSelect: showSelection });
+const leadMap = createLeadMap(mapElement, { onSelect: showSelection, onCenterChange: setSearchCenter });
 
 function node(tag, className, content) {
   const element = document.createElement(tag);
@@ -78,6 +81,11 @@ function setFeedback(message, error = false) {
 function updateControls() {
   startButton.disabled = running || !configured || needsSignIn;
   sampleButton.disabled = running || needsSignIn || (publicMode && !searchPublicLeads);
+  locationField.disabled = running;
+  radius.disabled = running;
+  mapSearch.disabled = startButton.disabled;
+  mapSearch.hidden = !draftCenter;
+  leadMap.setCenterLocked(running);
   if (signIn) signIn.hidden = !needsSignIn;
 }
 
@@ -103,6 +111,22 @@ function listEmpty(message) {
 
 function scrollBehavior() {
   return matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+}
+
+function previewSearchRadius() {
+  if (!draftCenter || !radius.validity.valid) return;
+  leadMap.place({ center: draftCenter, radiusKm: radius.valueAsNumber });
+}
+
+function setSearchCenter({ latitude, longitude }) {
+  if (running) return;
+  const lat = latitude.toFixed(5);
+  const lng = longitude.toFixed(5);
+  draftCenter = { latitude: Number(lat), longitude: Number(lng) };
+  locationField.value = `${lat}, ${lng}`;
+  previewSearchRadius();
+  mapState.textContent = 'New search center';
+  updateControls();
 }
 
 function statusLabel(lead) {
@@ -142,10 +166,10 @@ function showMap(scan, leads, options) {
   const mapped = leads.filter(({ position }) => Number.isFinite(position?.latitude) && Number.isFinite(position?.longitude));
   mappedLeads = new Map(mapped.map((lead) => [lead.id, lead]));
   mapLegend.hidden = mapped.length === 0;
-  leadMap.show(scan, mapped, options);
+  leadMap.show(scan, mapped, { ...options, preserveCenter: Boolean(draftCenter) });
   showSelection(selectedLeadId);
   const count = `${mapped.length} ${mapped.length === 1 ? 'marker' : 'markers'}`;
-  mapState.textContent = options.scanning ? `${count} · checking listings` :
+  mapState.textContent = draftCenter && !running ? 'New search center' : options.scanning ? `${count} · checking listings` :
     scan.mode === 'sample' ? `${count} · sample` : mapped.length ? count : 'No markers';
 }
 
@@ -329,7 +353,7 @@ async function startScan(mode) {
   const input = scanInput(mode);
   if (mode === 'live' && !input.location) {
     setFeedback('Enter a city, postcode or coordinates.', true);
-    document.getElementById('lead-location').focus();
+    locationField.focus();
     return;
   }
   if (input.types.length === 0) {
@@ -343,7 +367,13 @@ async function startScan(mode) {
   mappedLeads.clear();
   leadCards.clear();
   showSelection();
-  leadMap.reset();
+  if (mode === 'live' && draftCenter) {
+    leadMap.show({ center: draftCenter, radiusKm: input.radiusKm }, [], { animate: false, scanning: true });
+    leadMap.fit();
+  } else {
+    draftCenter = undefined;
+    leadMap.reset();
+  }
   mapLegend.hidden = true;
   mapState.textContent = mode === 'sample' ? 'Loading sample' : 'Locating search area';
   filterField.hidden = true;
@@ -370,6 +400,7 @@ async function startScan(mode) {
       setFeedback('Checking shortlisted websites…');
       await reviewLocalHomepages(scan);
     }
+    draftCenter = undefined;
     results = scan;
     filter.value = 'all';
     filterField.hidden = scan.totalChecked === 0;
@@ -378,6 +409,7 @@ async function startScan(mode) {
     renderResults(mappedLeads.size === 0);
   } catch (error) {
     setFeedback(error.message, true);
+    leadMap.show(null, [...mappedLeads.values()], { animate: false });
     mapState.textContent = 'Search interrupted';
     listEmpty('Search again or try the sample.');
   } finally {
@@ -392,6 +424,14 @@ form.addEventListener('submit', (event) => {
   void startScan('live');
 });
 sampleButton.addEventListener('click', () => void startScan('sample'));
+mapSearch.addEventListener('click', () => form.requestSubmit(startButton));
+radius.addEventListener('input', previewSearchRadius);
+locationField.addEventListener('input', () => {
+  if (!draftCenter) return;
+  draftCenter = undefined;
+  mapState.textContent = 'Location entered';
+  updateControls();
+});
 filter.addEventListener('change', () => {
   if (results) renderResults();
 });

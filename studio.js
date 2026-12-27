@@ -44,19 +44,19 @@ motionPreference.addEventListener('change', setMotion);
 
 const projects = {
   pastizzi: {
-    title: 'A Pastizzi Experience', category: 'Web design · Development', image: 'site-study-pastizzi.svg',
-    alt: 'Illustrated concept for a Maltese pastry workshop website',
+    title: 'A Pastizzi Experience', category: 'Web design · Development', image: 'site-study-responsive-v2.png',
+    alt: 'Hand-drawn responsive website system with desktop, tablet, and phone panels',
     summary: 'A website for a hands-on Maltese pastry workshop. The illustration explores how the workshop story, class booking, and shop could share one page.',
     url: 'https://apastizziexperience.mt/',
   },
   negative: {
-    title: 'Negative Space', category: 'Editorial web design · Studio study', image: 'site-study-editorial.svg',
-    alt: 'Illustrated editorial website with a modular page grid',
+    title: 'Negative Space', category: 'Editorial web design · Studio study', image: 'site-study-flow-v2.png',
+    alt: 'Hand-drawn website system flowing into modular interface components',
     summary: 'An editorial website concept that uses a modular grid, generous margins, and an oversized headline to give each story a clear place on the page.',
   },
   afterlight: {
-    title: 'Afterlight', category: 'Motion · Studio study', image: 'site-study-motion.svg',
-    alt: 'Illustrated website motion study with scroll states and timing curves',
+    title: 'Afterlight', category: 'Motion · Studio study', image: 'site-study-type-v2.png',
+    alt: 'Hand-drawn motion storyboard with expressive type and timing frames',
     summary: 'A study in scroll-driven reveals. Three page states and a timing curve map when text appears and how it settles into place.',
   },
 };
