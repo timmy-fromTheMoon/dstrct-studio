@@ -1,23 +1,26 @@
 .brand-film {
   position:relative; display:grid; place-items:center; isolation:isolate;
-  min-height:100vh; min-height:100svh; overflow:clip; color:var(--white); background:#050609;
-}
-.silk, .brand-field { position:absolute; inset:0; pointer-events:none; z-index:-1 }
-.silk { background:url('./assets/silk.webp') center / 100% 100% no-repeat }
-.brand-field {
-  inset:calc(-22% - 10vw) calc(-30% - 10svh); opacity:0;
+  min-height:100vh; min-height:100svh; overflow:clip; color:var(--white);
   background:
-    radial-gradient(ellipse 52% 70% at 74% 24%, #8af1ce 0%, #5eccc7aa 37%, transparent 80%),
-    radial-gradient(ellipse 58% 75% at 27% 79%, #8574fa, #6554e8a8 39%, transparent 78%),
-    linear-gradient(115deg,#252062,#385690 48%,#1a5959);
-}
-.brand-field::after {
-  content:""; position:absolute; inset:0;
-  mask-image:linear-gradient(to right, transparent, #000 18% 82%, transparent);
-  background:linear-gradient(115deg,transparent 22%,#9ba5ff33 38%,#d2faff70 48%,#9efad52b 55%,transparent 74%);
+    radial-gradient(ellipse 52% 34% at 50% 56%, #111328 0%, #090a11 48%, transparent 78%),
+    #050609;
 }
 .brand-film-content { display:grid; justify-items:center; gap:clamp(19px,3vw,40px); padding-block:4rem }
-.brand-film-mark { position:relative; width:min(78vw,1060px,137svh); aspect-ratio:1852/248 }
+.brand-film-mark {
+  position:relative; isolation:isolate; width:min(78vw,1060px,137svh); aspect-ratio:1852/248;
+}
+.brand-film-mark::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:12%; right:12%; bottom:-22%; height:42%;
+  border-radius:50%;
+  background:
+    radial-gradient(ellipse at 48% 44%, #98f5d844 0%, #7cd6d12a 27%, #7884e918 53%, transparent 74%);
+  filter:blur(20px);
+  opacity:.56;
+  pointer-events:none;
+}
 .brand-film-mark .district-mark { position:absolute; inset:0 }
 .brand-film-spectrum { opacity:0; filter:brightness(1.75) saturate(.94) }
 .brand-film-ink { z-index:1 }
@@ -27,40 +30,20 @@
 }
 @media(max-aspect-ratio: 4/5){
   .brand-film-mark { width:88vw }
-  .silk { background-size:136% 100% }
   .brand-film-tagline { font-size:clamp(.62rem,2.6vw,.86rem); letter-spacing:.24em }
 }
 @media (prefers-reduced-motion: no-preference) {
   /* A pending page has exactly the same ink and field as frame zero. */
-  [data-intro] .brand-film-ink, [data-intro] .brand-film-tagline span, [data-intro] .silk,
+  [data-intro] .brand-film-ink, [data-intro] .brand-film-tagline span,
   [data-intro] :is(.studio-menu,.top-tools,.film-actions,.next-up) { opacity:0 }
   [data-intro] .brand-film-spectrum { opacity:1 }
-  [data-intro] .brand-field { opacity:.26; transform:translate3d(-25.6vw,17.28svh,0) rotate(-9deg) }
-  [data-intro] .brand-field::after { transform:translate3d(-50%,0,0) }
-  .silk,.brand-film-ink,.brand-film-tagline span,.top-tools,.film-actions {backface-visibility:hidden; transform:translateZ(0)}
-  .is-playing .brand-field { animation:brand-field-sweep 2s linear both }
-  .is-playing .brand-field::after { animation:color-pass 1.62s cubic-bezier(.35,0,.18,1) both }
-  .is-playing .silk { animation:unfold 2s cubic-bezier(.24,.72,.18,1) both }
+  .brand-film-ink,.brand-film-tagline span,.top-tools,.film-actions {backface-visibility:hidden; transform:translateZ(0)}
   .is-playing .brand-film-ink { animation:ink 1.13s .22s cubic-bezier(.52,0,.28,1) both }
   .is-playing .brand-film-spectrum { animation:spectrum 1.48s ease both }
   .is-playing .brand-film-tagline span { animation:tag .68s .98s cubic-bezier(.19,.77,.2,1) both }
   .is-playing .brand-film-tagline span:nth-child(2) {animation-delay:1.08s}
   .is-playing .brand-film-tagline span:nth-child(3) {animation-delay:1.18s}
   [data-intro="playing"] :is(.studio-menu,.top-tools,.film-actions,.next-up) { animation:chrome-in .52s 1.46s ease both }
-}
-@keyframes brand-field-sweep {
-  0% { opacity:.26; transform:translate3d(-25.6vw,17.28svh,0) rotate(-9deg) }
-  16% { opacity:.79 }
-  30% { opacity:.82; transform:translate3d(-4.8vw,4.32svh,0) rotate(-3deg) }
-  45% { opacity:.63 }
-  60% { opacity:.32; transform:translate3d(16vw,-10.08svh,0) rotate(4deg) }
-  76% { opacity:.07 }
-  92%,100% { opacity:0; transform:translate3d(24vw,-15.84svh,0) rotate(8deg) }
-}
-@keyframes color-pass { from {transform:translate3d(-50%,0,0)} to {transform:translate3d(57%,0,0)} }
-@keyframes unfold {
-  0%,26% {opacity:0;transform:scale(1.35) rotate(-9deg)}
-  82%,100% {opacity:1;transform:translateZ(0)}
 }
 @keyframes ink { from {opacity:0} to {opacity:1} }
 @keyframes spectrum { 0%,55%{opacity:1} 100%{opacity:0} }

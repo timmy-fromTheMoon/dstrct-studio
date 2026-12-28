@@ -1,7 +1,6 @@
 export function mountBrandFilm({ reducedMotion } = {}) {
   const root = document.documentElement;
   const film = document.querySelector('.brand-film');
-  const replay = document.querySelector('[data-replay]');
   const field = film.querySelector('.brand-field');
   const controller = new AbortController();
   const signal = controller.signal;
@@ -17,13 +16,7 @@ export function mountBrandFilm({ reducedMotion } = {}) {
     film.classList.add('is-playing');
     timer = setTimeout(finish, 2300);
   }
-  replay.hidden = reducedMotion;
-  replay.addEventListener('click', () => {
-    if (root.dataset.intro) return;
-    window.scrollTo({top:0, behavior:'instant'});
-    start();
-  }, {signal});
-  field.addEventListener('animationend', e => {
+  field?.addEventListener('animationend', e => {
     if (e.animationName === 'brand-field-sweep') finish();
   }, {signal});
   window.addEventListener('keydown', e => {

@@ -5,6 +5,10 @@ export function mountPointerPresence({ reducedMotion } = {}) {
   const light = document.createElement('div');
   light.className = 'pointer-presence';
   light.setAttribute('aria-hidden', 'true');
+  const dot = document.createElement('span');
+  dot.className = 'pointer-dot';
+  dot.setAttribute('aria-hidden', 'true');
+  light.append(dot);
   document.body.append(light);
 
   const controller = new AbortController();
@@ -15,14 +19,21 @@ export function mountPointerPresence({ reducedMotion } = {}) {
   let aimY = 0;
   let frame = 0;
   let previousTime = 0;
+  let speed = 0;
+  let angle = 0;
 
   function paint(time) {
     frame = 0;
     const elapsed = previousTime ? Math.min(time - previousTime, 40) : 16;
     const ease = 1 - Math.exp(-elapsed / 20);
     previousTime = time;
-    x += (aimX - x) * ease;
-    y += (aimY - y) * ease;
+    const dx = aimX - x;
+    const dy = aimY - y;
+    x += dx * ease;
+    y += dy * ease;
+    const motion = Math.min(1, Math.hypot(dx, dy) / 28);
+    speed += (motion - speed) * Math.min(1, ease * 1.4);
+    if (motion > .04) angle = Math.atan2(dy, dx) * 180 / Math.PI;
 
     if (Math.hypot(aimX - x, aimY - y) < .35) {
       x = aimX;
@@ -33,6 +44,9 @@ export function mountPointerPresence({ reducedMotion } = {}) {
 
     light.style.setProperty('--pointer-x', `${x.toFixed(2)}px`);
     light.style.setProperty('--pointer-y', `${y.toFixed(2)}px`);
+    light.style.setProperty('--dot-stretch', (1 + speed * .42).toFixed(3));
+    light.style.setProperty('--dot-squash', (1 - speed * .17).toFixed(3));
+    light.style.setProperty('--dot-rotate', `${angle.toFixed(2)}deg`);
   }
 
   function hide() {

@@ -1,42 +1,28 @@
-import { mountBrandFilm } from './brand-film.js?v=signal-1';
-import { mountStudioScenes } from './studio-scenes.js?v=signal-1';
-import { mountPreviews } from './preview-player.js?v=signal-1';
-import { renderDemo } from './project-demo.js?v=signal-1';
+import { mountBrandFilm } from './brand-film.js?v=signal-2';
+import { mountStudioScenes } from './studio-scenes.js?v=signal-2';
+import { mountPreviews } from './preview-player.js?v=signal-2';
+import { renderDemo } from './project-demo.js?v=signal-2';
 import { mountPointerPresence } from './pointer-presence.js';
 import { mountSoftScroll } from './soft-scroll.js';
-import { mountNextUp } from './next-up.js?v=signal-1';
-import { mountStudioMenu } from './studio-menu.js?v=signal-1';
+import { mountNextUp } from './next-up.js?v=signal-2';
+import { mountStudioMenu } from './studio-menu.js?v=signal-2';
 import { mountGlyphPit } from './glyph-pit.js';
 
 const root = document.documentElement;
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-const motionToggle = document.querySelector('.motion-toggle');
-const motionLabel = motionToggle.querySelector('[data-motion-label]');
-let motionPaused = false;
 let cleanups = [];
-
-
-try { motionPaused = localStorage.getItem('district-motion') === 'off'; } catch { /* Optional preference. */ }
 
 function setMotion() {
   for (const cleanup of cleanups) cleanup();
-  const reducedMotion = motionPaused || motionPreference.matches;
+  const reducedMotion = motionPreference.matches;
 
   root.classList.toggle('motion-off', reducedMotion);
   root.classList.toggle('motion-enabled', !reducedMotion);
-  motionToggle.hidden = motionPreference.matches;
-  motionToggle.setAttribute('aria-pressed', String(motionPaused));
-  motionLabel.textContent = motionPaused ? 'Resume motion' : 'Pause motion';
   cleanups = [mountBrandFilm, mountStudioScenes, mountGlyphPit, mountPointerPresence, mountSoftScroll]
     .map((mount) => mount({ reducedMotion }));
 }
 
-motionToggle.addEventListener('click', () => {
-  motionPaused = !motionPaused;
-  try { localStorage.setItem('district-motion', motionPaused ? 'off' : 'on'); } catch { /* Optional preference. */ }
-  setMotion();
-});
 motionPreference.addEventListener('change', setMotion);
 
 
