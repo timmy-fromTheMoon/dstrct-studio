@@ -18,9 +18,12 @@ export function mountSoftScroll({ reducedMotion } = {}) {
   const controller = new AbortController();
   const { signal } = controller;
   const bound = (value) => Math.min(Math.max(0, root.scrollHeight - root.clientHeight), Math.max(0, value));
+  const impulseGain = .0025;
+  const decayTime = 480;
+  const maxVelocity = 3.2;
   let frame = 0;
-  let target = root.scrollTop;
   let position = root.scrollTop;
+  let velocity = 0;
   let previousTime = 0;
   let animating = false;
 
@@ -29,24 +32,33 @@ export function mountSoftScroll({ reducedMotion } = {}) {
     frame = 0;
     previousTime = 0;
     animating = false;
-    position = target = root.scrollTop;
+    velocity = 0;
+    position = root.scrollTop;
   }
 
   function move(time) {
     frame = 0;
     const elapsed = previousTime ? Math.min(time - previousTime, 40) : 16;
     previousTime = time;
-    target = bound(target);
-    const distance = target - position;
-    position += distance * (1 - Math.exp(-elapsed / 84));
-    const reached = Math.abs(distance) < .55;
+    const external = root.scrollTop - position;
+    if (Math.abs(external) > 2) {
+      // A scrollbar drag or native navigation has taken over.
+      position = root.scrollTop;
+      velocity = 0;
+      stop();
+      return;
+    }
+
+    const next = bound(position + velocity * elapsed);
+    const atLimit = next === 0 || next === root.scrollHeight - root.clientHeight;
+    position = next;
 
     // CSS smooth scrolling is useful for links, but it must not animate every
     // frame of this wheel integrator. Write each eased position immediately.
-    window.scrollTo({ top: reached ? target : position, behavior: 'instant' });
-    if (reached) {
-      animating = false;
-      previousTime = 0;
+    window.scrollTo({ top: position, behavior: 'instant' });
+    velocity *= Math.exp(-elapsed / decayTime);
+    if (atLimit || Math.abs(velocity) < .02) {
+      stop();
     } else {
       frame = requestAnimationFrame(move);
     }
@@ -75,20 +87,16 @@ export function mountSoftScroll({ reducedMotion } = {}) {
     const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? root.clientHeight : 1;
     const current = root.scrollTop;
     if (!animating || Math.abs(current - position) > 2) {
-      position = target = current;
+      position = current;
+      velocity = 0;
     }
-    const inputDirection = Math.sign(deltaY);
-    const glideDirection = Math.sign(target - position);
-    if (animating && glideDirection && inputDirection !== glideDirection) {
-      // A deliberate reversal should take over from the current frame instead
-      // of carrying the previous wheel impulse past the user's intent.
-      position = target = current;
+    const impulse = deltaY * unit * impulseGain;
+    if (velocity && Math.sign(velocity) !== Math.sign(impulse) && Math.abs(impulse) > .04) {
+      velocity = impulse;
+    } else {
+      velocity += impulse;
     }
-    target = bound(target + deltaY * unit);
-    if (Math.abs(target - current) < .5) {
-      stop();
-      return;
-    }
+    velocity = Math.max(-maxVelocity, Math.min(maxVelocity, velocity));
 
     event.preventDefault();
     start();
@@ -99,7 +107,8 @@ export function mountSoftScroll({ reducedMotion } = {}) {
     // without fighting the interpolated wheel position.
     if (animating) return;
     const current = root.scrollTop;
-    position = target = current;
+    position = current;
+    velocity = 0;
   }
 
   window.addEventListener('wheel', onWheel, { passive: false, signal });
