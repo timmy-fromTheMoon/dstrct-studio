@@ -1,4 +1,5 @@
 import { mountSonicField } from './sonic-field.js?v=signal-3';
+import { drawReel, reelStops, reelEnd } from './portfolio.js?v=reel-1';
 import { appendThreadCurve, paintThread, threadIntersection, visibleThread } from './thread-path.js?v=signal-3';
 
 const clamp = n => Math.min(1, Math.max(0,n));
@@ -8,8 +9,8 @@ const ease = (t,a,b) => {
   return u*u*(3-2*u);
 };
 const tau = 2*Math.PI;
-const chapters = {approach:.36, method:1.76, sound:3.81, process:5.25, work:7.28};
-const holdEnd = 8.98;
+const chapters = {approach:.36, method:1.76, sound:3.81, process:5.25, work:7.28, reel:reelStops[0]};
+const holdEnd = reelEnd;
 const pose = (el, x, y, scale=1, angle=0) => {
   el.style.transform = 'translate3d('+x+'px,'+y+'px,0) rotate('+angle+'deg) scale('+scale+')';
 };
@@ -34,7 +35,8 @@ export function mountStudioScenes({reducedMotion}) {
   const features = [...stage.querySelectorAll('.feature')];
   const process = stage.querySelector('.process');
   const notes = [...process.querySelectorAll('li')];
-  const heading = stage.querySelector('.showcase h2');
+  const heading = stage.querySelector('.concept-heading');
+  const reel = stage.querySelector('.work-reel');
   const samples = [...stage.querySelectorAll('.sample')];
   const labels = samples.map(el=>el.querySelector('.sample-title'));
   const film = document.querySelector('.brand-film');
@@ -47,6 +49,7 @@ export function mountStudioScenes({reducedMotion}) {
     dispose = reducedMotion || fallback.matches || !ctx || !back ? stack() : animate();
   }
   function stack() {
+    drawReel(reel,0,1);
     const copies = features.map((feature,i)=>{
       const copy = samples[i].cloneNode(true);
 
@@ -112,7 +115,6 @@ export function mountStudioScenes({reducedMotion}) {
       endThickness=end.width;
       finalX=end.left+end.width/2;
       finalY=end.top+end.height/2+y;
-      const studio=document.querySelector('#studio').getBoundingClientRect();
       const contact=document.querySelector('#contact').getBoundingClientRect();
       const pit=document.querySelector('.glyph-pit-field').getBoundingClientRect();
       const baseY=top+(holdEnd+.5)*height;
@@ -163,7 +165,7 @@ export function mountStudioScenes({reducedMotion}) {
       cardHeight=cardWidth/1.62+34;
       const titleY=Math.max(80,height*(portrait?.13:.106));
       heading.style.top=titleY+'px';
-      const areaTop=titleY+heading.offsetHeight+(portrait?30:20);
+      const areaTop=titleY+heading.offsetHeight+(portrait?18:12);
       const areaBottom=height-82;
       const mid=(areaTop+areaBottom)/2;
       const tall=height/width>1.16;
@@ -303,7 +305,7 @@ export function mountStudioScenes({reducedMotion}) {
       const titleAlpha=ease(t,6.78,7.11)*(1-ease(t,8.19,8.54));
       visible(heading,titleAlpha,titleAlpha>.4);
       heading.style.translate='0 '+(1-titleAlpha)*26+'px';
-      journey.classList.toggle('gallery',t>=3.15);
+      journey.classList.toggle('gallery',t>=3.15 && t<8.92);
       const centers=[];
       for (const [i,el] of samples.entries()){
         const right=!!(i%2), lower=i>=2;
@@ -338,7 +340,7 @@ export function mountStudioScenes({reducedMotion}) {
               sy=lerp(sy,cy+17*k,dive);
             }
           }else alpha*=wipe===1?0:1;
-          label=0;
+          label=(i===0?ease(t,.12,.28)*(1-ease(t,.7,.84)):ease(t,1.46,1.62)*(1-ease(t,2.05,2.19)));
         } else if(el.style.clipPath)el.style.clipPath='';
         if(!wide && i===1)el.style.removeProperty('--through');
         const ready=wide?i===0?t>.18&&t<.77:i===1&&t>1.54&&t<2.11:flight>.978;
@@ -493,7 +495,7 @@ export function mountStudioScenes({reducedMotion}) {
           dot(cx+r0*Math.cos(a),cy+r0*Math.sin(a),thickness*.325,fade,'#101222');
         }
       }
-      if(t>=6.32 && t<holdEnd){
+      if(t>=6.32 && t<8.9){
         const amount=ease(t,6.32,6.56);
         for(const [x,sy] of centers){
           const dx=x-cx,dy=sy-hubY;
@@ -504,6 +506,29 @@ export function mountStudioScenes({reducedMotion}) {
           paint(spoke,back,amount,ink);
         }
         dot(cx,hubY,thickness/2,amount);
+      }
+      const aperture=ease(t,8.88,9.38)*(1-ease(t,11.53,holdEnd));
+      const reelIndex=ease(t,9.72,10.27)+ease(t,10.59,11.14);
+      if (aperture>0 || !reel.inert || reel.style.visibility!=='hidden'){
+        visible(reel,aperture,aperture>.9);
+        if(aperture>0){
+          drawReel(reel,reelIndex,aperture);
+        }
+      }
+      if(t>=8.9 && t<holdEnd){
+        const reach=ease(aperture,.04,.94);
+        const span=Math.min(width*.55,height*.51)*reach;
+        const x=cx+(reelIndex-1)*span/2;
+        const sy=cy+height*.226*reach;
+        ctx.save();
+        ctx.fillStyle=ink;
+        for(let n=0;n<=48;n++){
+          const tick=(n%12===0?13:n%4===0?8:4)*reach;
+          ctx.globalAlpha=(n<=reelIndex*24 ? .88 : .28)*reach;
+          ctx.fillRect(cx+span*(n/48-.5),sy-tick/2,1,tick);
+        }
+        ctx.restore();
+        dot(x,sy,thickness*(.5-.25*reach));
       }
       if(t>=holdEnd){
         const length=ease(t,holdEnd,holdEnd+.48);
@@ -551,7 +576,7 @@ export function mountStudioScenes({reducedMotion}) {
       film.style.removeProperty('--departure');
       stage.append(canvas);
       terminal.removeAttribute('data-thread-landed');
-      for (const el of [stage,sheet,field,sound,...sound.children,...lines.flat(),backdrop,interior,product,...features,process,...notes,heading,...samples,...labels]){
+      for (const el of [stage,sheet,field,sound,...sound.children,...lines.flat(),backdrop,interior,product,...features,process,...notes,heading,reel,...samples,...labels]){
         el.removeAttribute('style');el.removeAttribute('inert');
       }
     };

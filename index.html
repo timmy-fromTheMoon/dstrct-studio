@@ -35,7 +35,8 @@
   <link rel="stylesheet" href="./signal.css?v=signal-3">
   <link rel="stylesheet" href="./preview-places.css?v=signal-3">
   <link rel="stylesheet" href="./preview-products.css?v=signal-3">
-  <script type="module" src="./studio.js?v=glide-1"></script>
+  <link rel="stylesheet" href="./portfolio.css?v=reel-1">
+  <script type="module" src="./studio.js?v=reel-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -114,8 +115,13 @@
           </ol>
         </section>
         <section class="showcase" id="work" aria-labelledby="work-title">
-          <span hidden id="preview-tip">Hover or focus to preview. Tap to watch, or press Enter to try the demo.</span>
-          <h2 id="work-title">Explore the <em>concepts.</em></h2>
+          <div class="concept-heading">
+            <h2 id="work-title">Explore the <em>concepts.</em></h2>
+            <p id="preview-tip">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="m5 4 15 8-7 1-2 7z"/><path d="M2 8H0m9-5V0m4 5 2-2"/></svg>
+              <span class="hover-copy">Hover over a site to preview</span><span class="tap-copy">Tap a site to preview</span>
+            </p>
+          </div>
           <button class="sample" type="button" aria-describedby="preview-tip" data-project="restaurant" aria-label="Explore restaurant website" aria-haspopup="dialog">
             <span class="site-preview lido">
               <span class="mock-header"><b>∗ &nbsp; TRATTORIA LIDO</b><span>Our menu　　 Our story　　 Book a table ↗</span></span>
@@ -152,6 +158,18 @@
             </span>
             <span class="sample-title">Creative portfolio <span aria-hidden="true">↗</span></span>
           </button>
+        </section>
+        <section class="work-reel" id="reel" aria-labelledby="reel-title">
+          <div class="reel-top">
+            <h2 id="reel-title">Studio <em>reel.</em></h2>
+            <button class="portfolio-link" type="button" aria-haspopup="dialog">View full portfolio <span>↗</span></button>
+          </div>
+          <div class="reel-track"></div>
+          <div class="reel-caption">
+            <button type="button" data-step="-1" aria-label="Previous site">←</button>
+            <div aria-live="polite" aria-atomic="true"><h3></h3><p></p></div>
+            <button type="button" data-step="1" aria-label="Next site">→</button>
+          </div>
         </section>
       </div>
     </div>
@@ -212,6 +230,46 @@
   </footer>
 
 
+  <dialog class="collection" aria-labelledby="collection-title">
+    <header class="collection-bar">
+      <button class="collection-back" type="button" hidden>← &nbsp; Portfolio</button>
+      <span class="collection-id">d/str/ct. &nbsp; / &nbsp; Concept sites</span>
+      <button class="collection-close" aria-label="Close portfolio" type="button" autofocus>×</button>
+    </header>
+    <div class="collection-index">
+      <h2 id="collection-title">Portfolio<em>.</em></h2>
+      <p>Choose a site to edit it in the playground.</p>
+      <div class="collection-list"></div>
+    </div>
+    <div class="play-space" hidden tabindex="0">
+      <div class="play-scroll">
+        <section class="play-stage" aria-labelledby="play-title">
+          <div class="play-copy">
+            <p class="eyebrow">Design playground</p>
+            <h2 id="play-title"></h2>
+            <p class="play-hint">Scroll to build the site, or pick a step.</p>
+            <div class="play-steps" role="group" aria-label="Build steps">
+              <button type="button">Layout</button><button type="button">Photo</button><button type="button">Type</button><button type="button">Mobile</button>
+            </div>
+          </div>
+          <div class="play-desk">
+            <div class="play-device"><div class="play-screen"></div><i class="measure-line" aria-hidden="true"></i></div>
+          </div>
+          <div class="play-tools">
+            <label>Headline<input type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
+            <div class="play-colours" role="group" aria-label="Headline colour">
+              <button type="button" aria-label="Original colour"></button>
+              <button type="button" aria-label="Mint" style="--swatch:#89f0c9"></button>
+              <button type="button" aria-label="Lavender" style="--swatch:#b1a4ff"></button>
+              <button type="button" aria-label="Orange" style="--swatch:#ff653b"></button>
+            </div>
+            <button type="button" class="play-font">Aa <span>Font</span></button>
+            <button type="button" class="play-reset">Reset</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
   <dialog class="site-dialog project-dialog" aria-labelledby="project-dialog-title" id="project-dialog">
     <button class="close-dialog" type="button" aria-label="Close preview" autofocus>×</button>
     <div class="example-layout">

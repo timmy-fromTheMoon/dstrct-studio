@@ -1,10 +1,11 @@
 import { mountBrandFilm } from './brand-film.js?v=signal-3';
-import { mountStudioScenes } from './studio-scenes.js?v=signal-3';
-import { mountPreviews } from './preview-player.js?v=signal-3';
+import { mountStudioScenes } from './studio-scenes.js?v=reel-1';
+import { mountPreviews } from './preview-player.js?v=reel-1';
+import { mountPortfolio } from './portfolio.js?v=reel-1';
 import { renderDemo } from './project-demo.js?v=signal-3';
 import { mountPointerPresence } from './pointer-presence.js?v=glide-1';
 import { mountSoftScroll } from './soft-scroll.js?v=glide-1';
-import { mountNextUp } from './next-up.js?v=signal-3';
+import { mountNextUp } from './next-up.js?v=reel-1';
 import { mountStudioMenu } from './studio-menu.js?v=signal-3';
 import { mountGlyphPit } from './glyph-pit.js';
 
@@ -90,6 +91,7 @@ briefForm.addEventListener('submit', (event) => {
   briefStatus.textContent = 'Your brief is ready to share.';
 });
 
+mountPortfolio();
 setMotion();
 mountPreviews(showDemo);
 mountNextUp();

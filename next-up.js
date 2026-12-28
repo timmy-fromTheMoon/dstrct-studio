@@ -4,6 +4,7 @@ const chapters = [
   ['sound', 'Feel the bass'],
   ['process', 'How we work'],
   ['work', 'Website concepts'],
+  ['reel', 'Studio reel'],
   ['studio', 'The studio'],
   ['contact', 'Start a project'],
 ];
