@@ -1,5 +1,5 @@
-import {mountPlaceReel} from './preview-places.js?v=signal-2';
-import {mountProductReel} from './preview-products.js?v=signal-2';
+import {mountPlaceReel} from './preview-places.js?v=signal-3';
+import {mountProductReel} from './preview-products.js?v=signal-3';
 
 const editions = {
   restaurant: ['Lido', 'Try a reservation'],

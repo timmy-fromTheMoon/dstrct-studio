@@ -1,5 +1,5 @@
-import { mountSonicField } from './sonic-field.js?v=signal-2';
-import { appendThreadCurve, paintThread, threadIntersection, visibleThread } from './thread-path.js?v=signal-2';
+import { mountSonicField } from './sonic-field.js?v=signal-3';
+import { appendThreadCurve, paintThread, threadIntersection, visibleThread } from './thread-path.js?v=signal-3';
 
 const clamp = n => Math.min(1, Math.max(0,n));
 const lerp = (a,b,t) => a+(b-a)*t;

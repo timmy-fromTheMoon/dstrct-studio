@@ -19,35 +19,41 @@ export function mountSoftScroll({ reducedMotion } = {}) {
   const { signal } = controller;
   const bound = (value) => Math.min(Math.max(0, root.scrollHeight - root.clientHeight), Math.max(0, value));
   let frame = 0;
-  let target = 0;
-  let position = 0;
-  let written = 0;
+  let target = root.scrollTop;
+  let position = root.scrollTop;
   let previousTime = 0;
-  let direction = 0;
+  let animating = false;
 
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
     previousTime = 0;
+    animating = false;
+    position = target = root.scrollTop;
   }
 
   function move(time) {
     frame = 0;
-    // Let navigation, scroll restoration and scrollbar drags take over.
-    if (Math.abs(window.scrollY - written) > 1) {
-      stop();
-      return;
-    }
-
     const elapsed = previousTime ? Math.min(time - previousTime, 40) : 16;
     previousTime = time;
     target = bound(target);
-    position += (target - position) * (1 - Math.exp(-elapsed / 76));
-    const reached = Math.abs(target - position) < .75;
+    const distance = target - position;
+    position += distance * (1 - Math.exp(-elapsed / 92));
+    const reached = Math.abs(distance) < .55;
 
-    window.scrollTo({ top: reached ? target : position, behavior: 'instant' });
-    written = window.scrollY;
-    if (!reached) frame = requestAnimationFrame(move);
+    root.scrollTop = reached ? target : position;
+    if (reached) {
+      animating = false;
+      previousTime = 0;
+    } else {
+      frame = requestAnimationFrame(move);
+    }
+  }
+
+  function start() {
+    if (frame) return;
+    animating = true;
+    frame = requestAnimationFrame(move);
   }
 
   function onWheel(event) {
@@ -65,13 +71,10 @@ export function mountSoftScroll({ reducedMotion } = {}) {
     }
 
     const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? root.clientHeight : 1;
-    const current = window.scrollY;
-    const nextDirection = Math.sign(deltaY);
-    if (!frame || Math.abs(current - written) > 1 || direction !== nextDirection) {
-      written = position = target = current;
-      previousTime = 0;
+    const current = root.scrollTop;
+    if (!animating || Math.abs(current - position) > 2) {
+      position = target = current;
     }
-    direction = nextDirection;
     target = bound(target + deltaY * unit);
     if (Math.abs(target - current) < .5) {
       stop();
@@ -79,12 +82,22 @@ export function mountSoftScroll({ reducedMotion } = {}) {
     }
 
     event.preventDefault();
-    if (!frame) frame = requestAnimationFrame(move);
+    start();
+  }
+
+  function onScroll() {
+    // Native navigation, restoration, and scrollbar dragging should take over
+    // without fighting the interpolated wheel position.
+    if (animating) return;
+    const current = root.scrollTop;
+    position = target = current;
   }
 
   window.addEventListener('wheel', onWheel, { passive: false, signal });
-  window.addEventListener('pointerdown', stop, { capture: true, passive: true, signal });
-  window.addEventListener('click', stop, { capture: true, signal });
+  window.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.clientX >= document.documentElement.clientWidth) stop();
+  }, { capture: true, passive: true, signal });
+  window.addEventListener('scroll', onScroll, { passive: true, signal });
   window.addEventListener('keydown', (event) => {
     if (scrollKeys.has(event.key)) stop();
   }, { capture: true, signal });

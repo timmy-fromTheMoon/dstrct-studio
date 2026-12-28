@@ -1,11 +1,11 @@
-import { mountBrandFilm } from './brand-film.js?v=signal-2';
-import { mountStudioScenes } from './studio-scenes.js?v=signal-2';
-import { mountPreviews } from './preview-player.js?v=signal-2';
-import { renderDemo } from './project-demo.js?v=signal-2';
-import { mountPointerPresence } from './pointer-presence.js';
-import { mountSoftScroll } from './soft-scroll.js';
-import { mountNextUp } from './next-up.js?v=signal-2';
-import { mountStudioMenu } from './studio-menu.js?v=signal-2';
+import { mountBrandFilm } from './brand-film.js?v=signal-3';
+import { mountStudioScenes } from './studio-scenes.js?v=signal-3';
+import { mountPreviews } from './preview-player.js?v=signal-3';
+import { renderDemo } from './project-demo.js?v=signal-3';
+import { mountPointerPresence } from './pointer-presence.js?v=signal-3';
+import { mountSoftScroll } from './soft-scroll.js?v=signal-3';
+import { mountNextUp } from './next-up.js?v=signal-3';
+import { mountStudioMenu } from './studio-menu.js?v=signal-3';
 import { mountGlyphPit } from './glyph-pit.js';
 
 const root = document.documentElement;
