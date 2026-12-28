@@ -1,5 +1,5 @@
 import { mountSonicField } from './sonic-field.js?v=signal-3';
-import { drawReel, reelStops, reelEnd } from './portfolio.js?v=film-2';
+import { drawReel, reelStops, reelEnd } from './portfolio.js?v=cuts-1';
 import { appendThreadCurve, paintThread, threadIntersection, visibleThread } from './thread-path.js?v=signal-3';
 
 const clamp = n => Math.min(1, Math.max(0,n));

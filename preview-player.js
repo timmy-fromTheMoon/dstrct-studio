@@ -1,5 +1,6 @@
 import {mountPlaceReel} from './preview-places.js?v=signal-3';
 import {mountProductReel} from './preview-products.js?v=signal-3';
+import {playBuildCut} from './portfolio.js?v=cuts-1';
 
 const editions = {
   restaurant: ['Lido', 'Try a reservation'],
@@ -90,9 +91,12 @@ export function mountPreviews(openDemo) {
     source.setAttribute('aria-expanded','true');
     document.body.classList.add('watching');
     const transform='translate3d('+(rect.left-x)+'px,'+(rect.top-y)+'px,0) scale('+(rect.width/width)+','+(rect.height/height)+')';
-    if(!reduced()) stage.animate([{transform,opacity:.78},{transform:'none',opacity:1}],{duration:470,easing:ease});
     const mount=id==='hotel'||id==='portfolio'?mountPlaceReel:mountProductReel;
-    const stop=mount(screen,id);
+    let extended;
+    const details=()=>{extended=mount(screen,id)};
+    const cancelCut=reduced()?details():playBuildCut(stage,id,details);
+    const stop=()=>{cancelCut?.();extended?.()};
+    if(!reduced()) stage.animate([{transform,opacity:.78},{transform:'none',opacity:1}],{duration:330,easing:ease});
     active={stage,source,transform,stop,mode,x,y,width,height,mx:0,my:0};
     if(mode==='pointer')track();
     stage.querySelector('.try-demo').onclick=()=>{

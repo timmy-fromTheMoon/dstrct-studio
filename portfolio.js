@@ -1,3 +1,5 @@
+import {featureFilm,featureNames} from './feature-films.js?v=cuts-1';
+
 // The same live site markup travels from the reel to the index and into the build film.
 export const reelStops = [9.48, 10.43, 11.31];
 export const reelEnd = 12.04;
@@ -81,6 +83,7 @@ export function mountPortfolio() {
   const identity=dialog.querySelector('.collection-id');
   const space=dialog.querySelector('.build-film');
   const player=buildPlayer(space);
+  const previews=hoverFilms(dialog,indexPane);
   let project,returnScroll=0;
 
   function entry(i, reelCard) {
@@ -88,7 +91,7 @@ export function mountPortfolio() {
     const item=document.createElement('button');
     item.type='button';
     item.className=reelCard?'reel-frame':'index-card';
-    item.setAttribute('aria-label','Watch '+title+' being built');
+    item.setAttribute('aria-label','Watch '+title+' being built — '+featureNames[i]);
     if(reelCard) item.setAttribute('aria-haspopup','dialog');
     item.append(makeScreen(i));
     if (!reelCard) {
@@ -96,10 +99,11 @@ export function mountPortfolio() {
     } else {
       const link=document.createElement('span');
       link.className='enter-play';
-      link.textContent='▶　Watch timelapse';
+      link.innerHTML='<span class="hover-copy">Hover to play</span><span class="tap-copy">▶　Watch timelapse</span>';
       item.append(link);
     }
-    item.addEventListener('click',()=>showFilm(i));
+    previews.bind(item,i);
+    item.addEventListener('click',()=>showFilm(i,previews.position(item)));
     return item;
   }
   for (const i of [4,0,1,2,3]) track.append(entry(i,true));
@@ -116,6 +120,7 @@ export function mountPortfolio() {
   }
 
   function showIndex() {
+    previews.dismiss();
     const fresh=!dialog.open;
     if(fresh) returnScroll=0;
     player.stop();
@@ -132,12 +137,14 @@ export function mountPortfolio() {
   back.onclick=showIndex;
   dialog.querySelector('.collection-close').onclick=()=>dialog.close();
   dialog.addEventListener('close',()=>{
+    previews.dismiss();
     player.stop();
     returnScroll=0;
   });
 
 
-  function showFilm(i) {
+  function showFilm(i,position=0) {
+    previews.dismiss();
     if(dialog.open && !indexPane.hidden) returnScroll=indexPane.scrollTop;
     project=i;
     indexPane.hidden=true;
@@ -146,7 +153,7 @@ export function mountPortfolio() {
     identity.textContent='d/str/ct.　 /　 Design timelapse';
     dialog.setAttribute('aria-labelledby','film-title');
     if(!dialog.open) dialog.showModal();
-    player.start(i);
+    player.start(i,position);
   }
   space.querySelector('.film-next').onclick=()=>showFilm((project+1)%projects.length);
 }
@@ -163,13 +170,10 @@ const shots = [
   ['', '.mira-caption', '.mira-caption span:last-child', 'Adding gallery controls']
 ];
 const mix=(a,b,t)=>a+(b-a)*t;
-const timestamps=[0,1.65,3.7,5.6,8.1,10.85];
+const timestamps=[0,.91,1.55,2.23,2.85,6.49];
 
 function buildPlayer(space) {
   const set=space.querySelector('.film-set');
-  const canvas=set.querySelector('.film-canvas');
-  const page=set.querySelector('.film-page');
-  const phone=set.querySelector('.film-phone');
   const toggle=space.querySelector('.film-toggle');
   const seek=space.querySelector('input');
   const clock=space.querySelector('.film-clock');
@@ -186,7 +190,7 @@ function buildPlayer(space) {
     seek.value=t;
     seek.style.setProperty('--position',100*t/duration+'%');
     const time='0:'+String(Math.floor(t)).padStart(2,'0');
-    clock.textContent=time+' / 0:'+duration;
+    clock.textContent=time+' / 0:'+String(duration).padStart(2,'0');
     const index=timestamps.filter(start=>t>=start).length-1;
     if(index!==chapter){
       count.textContent='0'+(index+1)+' / 06';
@@ -221,8 +225,9 @@ function buildPlayer(space) {
     render=null;
     scrubbing=false;
     resume=false;
-    page.replaceChildren();
-    phone.replaceChildren();
+    set.querySelector('.film-page').replaceChildren();
+    set.querySelector('.film-phone').replaceChildren();
+    set.querySelector('.feature-film')?.remove();
   }
   toggle.onclick=()=>play(!playing);
   space.addEventListener('keydown',e=>{
@@ -252,22 +257,50 @@ function buildPlayer(space) {
   }
   new ResizeObserver(fit).observe(set);
   document.fonts.ready.then(fit);
-  function start(i){
+  function start(i,position){
     stop();
     const name=projects[i][1];
     space.querySelector('h2').textContent=name;
-    labels=['Drawing the layout','Framing the photo','Building the navigation',
-      'Setting the headline',shots[i][3],'Adapting to mobile'];
+    labels=['Layout & imagery','Building the navigation','Setting the headline',
+      shots[i][3],featureNames[i],'Adapting to mobile'];
     chapter=-1;
-    page.append(makeScreen(i));
-    phone.append(makeScreen(i));
-    render=choreograph(canvas,phone,i);
-    render.measure();
-    draw(reduced.matches?duration:0);
+    render=createFilm(set,i);
+    draw(reduced.matches?duration:position);
     play(!reduced.matches);
     toggle.focus({preventScroll:true});
   }
   return {start,stop};
+}
+
+// Share the same cuts and playhead between a hovering card and its full player.
+function createFilm(set,i){
+  const canvas=set.querySelector('.film-canvas');
+  const phone=set.querySelector('.film-phone');
+  set.querySelector('.film-page').replaceChildren(makeScreen(i));
+  phone.replaceChildren(makeScreen(i));
+  const build=choreograph(canvas,phone,i);
+  const feature=featureFilm(canvas,i);
+  let frozen=false;
+  function render(seconds){
+    // Hold on the finished desktop after the simulated button press. Use the
+    // pressed control as the origin for the cut into the working feature.
+    const t=seconds<3 ? seconds/3*10.85 : 10.85+clamp((seconds-6.5)/1.5)*3.15;
+    if(!frozen || t!==10.85)build(t);
+    frozen=t===10.85;
+    const reveal=ease(seconds,2.76,3.23);
+    const out=ease(seconds,6.25,6.75);
+    const layer=feature.layer;
+    layer.hidden=reveal===0 || out===1;
+    if(!layer.hidden){
+      layer.style.clipPath=reveal<1?'circle('+reveal*147+'% at '+build.origin+')':'none';
+      layer.style.opacity=1-out;
+      layer.style.transform='scale('+(1+.09*(1-reveal)+out*.11)+')';
+      feature.paint((seconds-2.94)/3.38);
+    }
+  }
+  render.measure=()=>{build.measure();frozen=false};
+  render.measure();
+  return render;
 }
 
 // One reversible timeline drives the actual site elements and the simulated
@@ -309,6 +342,7 @@ function choreograph(canvas,phone,i){
     if(i===4)photo={x:.39*w,y:0,w:.61*w,h};
     nav=bounds(header.getBoundingClientRect());
     buttonBox=bounds(button.getBoundingClientRect());
+    paint.origin=(buttonBox.x+buttonBox.w*.69)/w*100+'% '+(buttonBox.y+buttonBox.h*.59)/h*100+'%';
     const range=document.createRange();
     range.selectNodeContents(title);
     hero=bounds(range.getBoundingClientRect());
@@ -419,4 +453,117 @@ function choreograph(canvas,phone,i){
   }
   paint.measure=measure;
   return paint;
+}
+
+// The floating film uses a copy of the stage so opening the player can
+// continue from the hovered frame without moving the original button.
+function quickCut(host,i,onFinish){
+  const set=document.querySelector('.build-film .film-set').cloneNode(true);
+  set.classList.add('quick-cut');
+  host.append(set);
+  const render=createFilm(set,i);
+  const begin=performance.now();
+  let seconds=0,frame;
+  function tick(now){
+    seconds=Math.max(0,Math.min(8,(now-begin)*.00128));
+    render(seconds);
+    set.style.setProperty('--played',seconds*12.5+'%');
+    if(seconds<8)frame=requestAnimationFrame(tick);
+    else onFinish?.();
+  }
+  tick(begin);
+  return {
+    position:()=>seconds>=7.6?0:seconds,
+    stop(){cancelAnimationFrame(frame);set.remove()}
+  };
+}
+
+// The first four cards keep their interactive demos and extended product
+// sequences. Show the condensed film first, then dissolve into those details.
+export function playBuildCut(stage,id,finish){
+  const i=projects.findIndex(([key])=>key===id);
+  const cut=quickCut(stage,i,()=>{
+    finish();
+    const set=stage.querySelector('.quick-cut');
+    set.animate([{opacity:1},{opacity:0}],{duration:340,fill:'forwards'}).onfinish=()=>cut.stop();
+  });
+  return cut.stop;
+}
+
+function hoverFilms(dialog,indexPane){
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let active,pending,timer,scrolled=0;
+  function dismiss(){
+    clearTimeout(timer);
+    pending=null;
+    if(!active)return;
+    const {item,cut,host}=active;
+    active=null;
+    item.classList.remove('is-playing');
+    cut.stop();
+    host.remove();
+  }
+  function cue(item,i,keyboard){
+    if(reduced.matches || pending===item || active?.item===item)return;
+    dismiss();
+    pending=item;
+    function start(){
+      if(performance.now()-scrolled<90){
+        timer=setTimeout(start,95);
+        return;
+      }
+      pending=null;
+      if(item.closest('[inert]') || !item.matches(keyboard?':focus-visible':':hover'))return;
+      const card=item.querySelector('.site-preview').getBoundingClientRect();
+      const reel=item.closest('.work-reel');
+      const top=reel?Math.max(14,reel.querySelector('.reel-top').getBoundingClientRect().bottom+14):
+        dialog.querySelector('.collection-bar').getBoundingClientRect().bottom+10;
+      const bottom=reel?Math.min(innerHeight-55,reel.querySelector('.reel-caption').getBoundingClientRect().top-56):innerHeight-55;
+      const width=Math.min(innerWidth-32,(innerHeight-80)*1.62,
+        Math.max(card.width,Math.min(830,card.width*1.44,(bottom-top)*1.62)));
+      const height=width/1.62;
+      const x=Math.min(innerWidth-width-16,Math.max(16,card.left+(card.width-width)/2));
+      const y=Math.min(innerHeight-height-55,Math.max(top,Math.min(bottom-height,card.top+(card.height-height)/2)));
+      const host=document.createElement('div');
+      host.className='cut-host';
+      host.setAttribute('aria-hidden','true');
+      // Keep the enlarged card in the portfolio's scroll container, so the
+      // wheel and trackpad keep working over the film itself.
+      const offset=dialog.open?indexPane.scrollTop-indexPane.getBoundingClientRect().top:0;
+      host.style.cssText='width:'+width+'px;height:'+height+'px;left:'+x+'px;top:'+(y+offset)+'px';
+      host.innerHTML='<span><b>'+featureNames[i]+'</b> <span>Watch in full ↗</span></span>';
+      (dialog.open?indexPane:document.body).append(host);
+      item.classList.add('is-playing');
+      const cut=quickCut(host,i);
+      active={item,cut,host};
+      host.onpointerdown=event=>event.preventDefault();
+      host.onclick=()=>item.click();
+      host.addEventListener('pointerleave',e=>{
+        if(!item.contains(e.relatedTarget) && active?.host===host)dismiss();
+      });
+      host.animate([{transform:'translate('+(card.left-x)+'px,'+(card.top-y)+'px) scale('+card.width/width+')',opacity:.62},
+        {transform:'none',opacity:1}],{duration:330,easing:'cubic-bezier(.18,.78,.19,1)'});
+    }
+    timer=setTimeout(start,keyboard?0:90);
+  }
+  function bind(item,i){
+    const leave=()=>{if(pending===item || active?.item===item)dismiss()};
+    item.addEventListener('pointermove',e=>{
+      if(e.pointerType!=='touch' && !e.buttons)cue(item,i,false);
+    });
+    item.addEventListener('pointerleave',e=>{if(!active?.host.contains(e.relatedTarget))leave()});
+    item.addEventListener('focus',()=>{if(item.matches(':focus-visible'))cue(item,i,true)});
+    item.addEventListener('blur',leave);
+  }
+  function scroll(){
+    scrolled=performance.now();
+    if(active)dismiss();
+  }
+  window.addEventListener('scroll',scroll,{passive:true});
+  indexPane.addEventListener('scroll',scroll,{passive:true});
+  window.addEventListener('resize',dismiss);
+  window.addEventListener('blur',dismiss);
+  reduced.addEventListener('change',dismiss);
+  window.addEventListener('keydown',event=>{if(event.key==='Escape')dismiss()});
+  return {bind,dismiss,position:item=>active?.item===item?active.cut.position():0};
 }
