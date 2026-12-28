@@ -38,10 +38,12 @@ export function mountSoftScroll({ reducedMotion } = {}) {
     previousTime = time;
     target = bound(target);
     const distance = target - position;
-    position += distance * (1 - Math.exp(-elapsed / 92));
+    position += distance * (1 - Math.exp(-elapsed / 84));
     const reached = Math.abs(distance) < .55;
 
-    root.scrollTop = reached ? target : position;
+    // CSS smooth scrolling is useful for links, but it must not animate every
+    // frame of this wheel integrator. Write each eased position immediately.
+    window.scrollTo({ top: reached ? target : position, behavior: 'instant' });
     if (reached) {
       animating = false;
       previousTime = 0;
@@ -73,6 +75,13 @@ export function mountSoftScroll({ reducedMotion } = {}) {
     const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? root.clientHeight : 1;
     const current = root.scrollTop;
     if (!animating || Math.abs(current - position) > 2) {
+      position = target = current;
+    }
+    const inputDirection = Math.sign(deltaY);
+    const glideDirection = Math.sign(target - position);
+    if (animating && glideDirection && inputDirection !== glideDirection) {
+      // A deliberate reversal should take over from the current frame instead
+      // of carrying the previous wheel impulse past the user's intent.
       position = target = current;
     }
     target = bound(target + deltaY * unit);
