@@ -13,6 +13,14 @@ export function mountPointerPresence({ reducedMotion } = {}) {
 
   const controller = new AbortController();
   const { signal } = controller;
+  // Modal dialogs paint above fixed page elements, regardless of z-index.
+  const layer = new MutationObserver(() => {
+    const parent = document.querySelector('dialog[open]') || document.body;
+    if (light.parentElement !== parent) parent.append(light);
+  });
+  for (const dialog of document.querySelectorAll('dialog')) {
+    layer.observe(dialog, { attributes: true, attributeFilter: ['open'] });
+  }
   let x = 0;
   let y = 0;
   let aimX = 0;
@@ -24,8 +32,8 @@ export function mountPointerPresence({ reducedMotion } = {}) {
 
   function paint(time) {
     frame = 0;
-    const elapsed = previousTime ? Math.min(time - previousTime, 40) : 16;
-    const ease = 1 - Math.exp(-elapsed / 20);
+    const elapsed = previousTime ? Math.max(0, Math.min(time - previousTime, 40)) : 16;
+    const ease = 1 - Math.exp(-elapsed / 12);
     previousTime = time;
     const dx = aimX - x;
     const dy = aimY - y;
@@ -54,10 +62,12 @@ export function mountPointerPresence({ reducedMotion } = {}) {
     cancelAnimationFrame(frame);
     frame = 0;
     previousTime = 0;
+    speed = 0;
   }
 
   function move(event) {
-    if (event.pointerType !== 'mouse' || !finePointer.matches) {
+    if (event.pointerType !== 'mouse' || !finePointer.matches ||
+        event.target.closest?.('input, textarea, select, [contenteditable="true"]')) {
       hide();
       return;
     }
@@ -85,6 +95,7 @@ export function mountPointerPresence({ reducedMotion } = {}) {
 
   return () => {
     controller.abort();
+    layer.disconnect();
     hide();
     light.remove();
   };

@@ -1,4 +1,4 @@
-const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
+const scrollKeys = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab', 'Escape']);
 
 function usesNativeScroll(event, root) {
   for (const element of event.composedPath()) {
@@ -17,110 +17,87 @@ export function mountSoftScroll({ reducedMotion } = {}) {
 
   const controller = new AbortController();
   const { signal } = controller;
-  const bound = (value) => Math.min(Math.max(0, root.scrollHeight - root.clientHeight), Math.max(0, value));
-  const impulseGain = .0025;
-  const decayTime = 480;
-  const maxVelocity = 3.2;
+  const limit = (value, max) => Math.sign(value) * Math.min(Math.abs(value), max);
+  const bound = (value) => Math.max(0, Math.min(root.scrollHeight - root.clientHeight, value));
   let frame = 0;
-  let position = root.scrollTop;
-  let velocity = 0;
+  let position = 0;
+  let target = 0;
   let previousTime = 0;
-  let animating = false;
+  let decay = 0;
 
   function stop() {
     cancelAnimationFrame(frame);
     frame = 0;
     previousTime = 0;
-    animating = false;
-    velocity = 0;
-    position = root.scrollTop;
+    decay = 0;
   }
 
   function move(time) {
-    frame = 0;
-    const elapsed = previousTime ? Math.min(time - previousTime, 40) : 16;
+    // Yield to native navigation, the scrollbar, and newly opened dialogs.
+    if (Math.abs(root.scrollTop - position) > 1 || document.querySelector('dialog[open]')) {
+      stop();
+      return;
+    }
+    const elapsed = Math.max(0, Math.min(time - previousTime, 120));
     previousTime = time;
-    const external = root.scrollTop - position;
-    if (Math.abs(external) > 2) {
-      // A scrollbar drag or native navigation has taken over.
-      position = root.scrollTop;
-      velocity = 0;
+    target = bound(target);
+    const remaining = target - position;
+    const done = Math.abs(remaining) < .5;
+    // Avoid a catch-up jump after a slow frame, especially during image reveals.
+    const advance = remaining * (1 - Math.exp(-elapsed / decay));
+    position = done ? target : position + limit(advance, 42);
+
+    // Bypass CSS anchor easing so there is only one animation per frame.
+    window.scrollTo({ top: position, behavior: 'instant' });
+    if (done) stop();
+    else frame = requestAnimationFrame(move);
+  }
+
+  function onWheel(event) {
+    const { deltaMode, deltaX, deltaY } = event;
+    if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
+        event.shiftKey || event.altKey || Math.abs(deltaY) <= Math.abs(deltaX) ||
+        document.querySelector('dialog[open]') || usesNativeScroll(event, root)) {
       stop();
       return;
     }
 
-    const next = bound(position + velocity * elapsed);
-    const atLimit = next === 0 || next === root.scrollHeight - root.clientHeight;
-    position = next;
-
-    // CSS smooth scrolling is useful for links, but it must not animate every
-    // frame of this wheel integrator. Write each eased position immediately.
-    window.scrollTo({ top: position, behavior: 'instant' });
-    velocity *= Math.exp(-elapsed / decayTime);
-    if (atLimit || Math.abs(velocity) < .02) {
+    const current = root.scrollTop;
+    const height = root.clientHeight;
+    const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? height : 1;
+    const step = limit(deltaY * unit * .78, Math.min(280, height * .36));
+    if (!frame || Math.abs(current - position) > 1 || step * (target - position) < 0) {
       stop();
-    } else {
+      position = target = current;
+    }
+
+    // Budget distance in CSS pixels. Splitting one gesture into more events
+    // cannot multiply its travel, and rapid bursts can only queue half a scene.
+    const carry = limit(target - position + step, Math.min(440, height * .5));
+    target = bound(position + carry);
+    if (target === position) {
+      stop();
+      return;
+    }
+
+    // Fine adjustments settle quickly. Longer gestures retain their glide even
+    // as the remaining distance shrinks, without a late burst of speed.
+    decay = Math.max(decay, 90 + 245 * (1 - Math.exp(-Math.abs(carry) / 145)));
+    event.preventDefault();
+    if (!frame) {
+      previousTime = performance.now();
       frame = requestAnimationFrame(move);
     }
   }
 
-  function start() {
-    if (frame) return;
-    animating = true;
-    frame = requestAnimationFrame(move);
-  }
-
-  function onWheel(event) {
-    if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey ||
-        event.shiftKey || event.altKey || document.querySelector('dialog[open]') ||
-        usesNativeScroll(event, root)) {
-      stop();
-      return;
-    }
-
-    const { deltaMode, deltaX, deltaY } = event;
-    if (Math.abs(deltaY) <= Math.abs(deltaX)) {
-      stop();
-      return;
-    }
-
-    const unit = deltaMode === 1 ? 16 : deltaMode === 2 ? root.clientHeight : 1;
-    const current = root.scrollTop;
-    if (!animating || Math.abs(current - position) > 2) {
-      position = current;
-      velocity = 0;
-    }
-    const impulse = deltaY * unit * impulseGain;
-    if (velocity && Math.sign(velocity) !== Math.sign(impulse) && Math.abs(impulse) > .04) {
-      velocity = impulse;
-    } else {
-      velocity += impulse;
-    }
-    velocity = Math.max(-maxVelocity, Math.min(maxVelocity, velocity));
-
-    event.preventDefault();
-    start();
-  }
-
-  function onScroll() {
-    // Native navigation, restoration, and scrollbar dragging should take over
-    // without fighting the interpolated wheel position.
-    if (animating) return;
-    const current = root.scrollTop;
-    position = current;
-    velocity = 0;
-  }
-
   window.addEventListener('wheel', onWheel, { passive: false, signal });
-  window.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' && event.clientX >= document.documentElement.clientWidth) stop();
-  }, { capture: true, passive: true, signal });
-  window.addEventListener('scroll', onScroll, { passive: true, signal });
+  window.addEventListener('pointerdown', stop, { capture: true, passive: true, signal });
   window.addEventListener('keydown', (event) => {
     if (scrollKeys.has(event.key)) stop();
   }, { capture: true, signal });
   window.addEventListener('hashchange', stop, { signal });
   window.addEventListener('popstate', stop, { signal });
+  window.addEventListener('blur', stop, { signal });
   document.addEventListener('visibilitychange', stop, { signal });
 
   return () => {

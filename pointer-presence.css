@@ -1,3 +1,12 @@
+/* Keep the system pointer until the replacement has a real mouse position. */
+@media (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  html:has(.pointer-presence[data-pointer-active]),
+  html:has(.pointer-presence[data-pointer-active]) *,
+  html:has(.pointer-presence[data-pointer-active]) dialog::backdrop {
+    cursor: none !important;
+  }
+}
+
 .pointer-presence {
   --pointer-x: 0px;
   --pointer-y: 0px;
@@ -5,7 +14,7 @@
   --dot-squash: 1;
   --dot-rotate: 0deg;
   position: fixed;
-  z-index: 2;
+  z-index: 40;
   top: 0;
   left: 0;
   width: 0;
@@ -13,12 +22,11 @@
   opacity: 0;
   pointer-events: none;
   transform: translate3d(calc(var(--pointer-x) - 50%), calc(var(--pointer-y) - 50%), 0);
-  transition: opacity .32s ease;
+  transition: none;
 }
 
 .pointer-presence[data-pointer-active] {
   opacity: 1;
-  transition-duration: .16s;
 }
 
 .pointer-dot {
@@ -33,7 +41,7 @@
   background:
     radial-gradient(circle at 34% 28%, #ffffff 0 7%, #d2fff1 20%, transparent 22%),
     linear-gradient(140deg, #9a8aff 8%, #a6cfff 45%, #8ef0ca 94%);
-  box-shadow: 0 0 0 2px #9ff9df18, 0 0 12px #88e7df55, 0 0 24px #8294ff1f;
+  box-shadow: 0 0 7px #88e7df24, 0 0 0 1px #08091536;
   opacity: .88;
   transform: translate(-50%, -50%) rotate(var(--dot-rotate)) scale(var(--dot-stretch), var(--dot-squash));
   transition: opacity .32s ease, border-radius .7s cubic-bezier(.2,.8,.2,1);
@@ -50,6 +58,6 @@
   50% { border-radius: 43% 57% 55% 45% / 48% 54% 46% 52%; }
 }
 
-@media (prefers-reduced-motion: reduce) {
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
   .pointer-presence { display: none; }
 }
