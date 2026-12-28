@@ -1,0 +1,106 @@
+.hover-stage .product-reel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+  color: inherit;
+  isolation: isolate;
+  background: #fff3d9;
+}
+.hover-stage .product-reel img { z-index: auto; transform: none }
+.hover-stage .lid-room { position:absolute; inset:0; overflow:hidden; background:#482114 }
+.hover-stage .lid-room img { transform: scale(1.05) translate(calc(-1.4% * var(--mx,0)), calc(-1.8% * var(--my,0))) }
+.hover-stage .lid-room::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(0deg,#2e1105d9,transparent 59%),#5d271327;
+}
+.hover-stage .lid-credit { position:absolute; left:0; width:44%; bottom:8%; color:#fff3d9; text-align:center }
+.hover-stage .lid-credit i { display:block; font:bold italic 17cqw/.99 Georgia,serif; letter-spacing:-.085em; padding-right:1.3cqw }
+.hover-stage .lid-credit span { display:block; font:1.48cqw/2 var(--mono); letter-spacing:.16em }
+.hover-stage .lid-panel {
+  position:absolute; width:56%; inset:0 0 0 auto; padding:4cqw 4.2cqw 0;
+  background:#fff3d9; color:#a12d12;
+}
+.hover-stage .lid-title { font:italic 5.6cqw/1 Georgia,serif; letter-spacing:-.055em; text-align:center }
+.hover-stage .lid-hours { display:flex; align-items:center; justify-content:space-between; margin:2.3cqw 0; font-size:2cqw }
+.hover-stage .lid-hours span { padding:1cqw 1.5cqw; border-radius:5cqw }
+.hover-stage .lid-hours span:first-child { margin-right:auto; padding-left:0; font-weight:600 }
+.hover-stage .lid-hours span:nth-child(3) { color:#fff3d9; background:#b42810 }
+.hover-stage .lid-plan { width:100%; display:block; text-anchor:middle; font:19px var(--mono) }
+.hover-stage .lid-plan text:not(.lid-selection text) { fill:currentColor; stroke:none }
+.hover-stage .lid-seat, .hover-stage .lid-selection { transform-box:fill-box; transform-origin:center }
+.hover-stage .lid-ink { stroke-dasharray:1; stroke-dashoffset:1 }
+.hover-stage .lid-table {
+  display:flex; align-items:center; gap:1.7cqw; border-top:.12cqw solid #b4281066;
+  margin-top:2cqw; padding-top:1.6cqw; font: 3.4cqw/1 Georgia,serif; letter-spacing:-.06em;
+}
+.hover-stage .lid-table i { font-size:2.35cqw; letter-spacing:-.02em }
+.hover-stage .lid-table span {
+  display:grid; place-items:center; margin-left:auto; width:4.2cqw; aspect-ratio:1;
+  background:#b42810; color:#fff3d9; font:2.55cqw/1 sans-serif; border-radius:50%;
+}
+.hover-stage .lid-paper { position:absolute; inset:10% 6% 10% auto; width:47%; transform:translate(calc(var(--mx,0)*.8cqw),calc(var(--my,0)*.6cqw)) }
+.hover-stage .lid-ticket {
+  text-align:center; height:100%; padding:1.5cqw; color:#ae220e;
+  background:#fff3d9;
+  mask-image:radial-gradient(circle at left 72%,transparent 1.45cqw,#000 1.53cqw),
+             radial-gradient(circle at right 72%,transparent 1.45cqw,#000 1.53cqw);
+  mask-composite:intersect;
+}
+.hover-stage .lid-frame { border:.32cqw double; height:100%; padding:3cqw 0 0 }
+.hover-stage .lid-frame>span { font:1.55cqw/1.1 var(--mono); letter-spacing:.23em }
+.hover-stage .lid-frame>svg { display:block; width:10cqw; margin:2.2cqw auto 1.7cqw; overflow:visible }
+.hover-stage .lid-frame b { display:block; font:italic 6.6cqw/1.07 Georgia,serif; letter-spacing:-.067em }
+.hover-stage .lid-frame i { display:block; font:italic 2.6cqw/1.8 Georgia,serif }
+.hover-stage .lid-guests { position:absolute; top:72%; left:5%; right:5%; display:flex; justify-content:space-around; border-top:.2cqw dashed; padding-top:3.35cqw; font:2.45cqw/1 var(--mono) }
+
+.hover-stage .form .product-reel { background:#ffce25 }
+.hover-stage .frm-camera { position:absolute; inset:0 }
+.hover-stage .frm-camera img, .hover-stage .frm-crop img { transform-origin:0 0 }
+.hover-stage .frm-camera::after { content:""; position:absolute; inset:0; background:linear-gradient(90deg,#ffce25 10%,#ffce25fa 33%,transparent 57%) }
+/* The lens samples the same image as the full-bleed layer. Offsetting its
+   backing image by -1.8× the pointer offset keeps both views registered. */
+.hover-stage .frm-optic {
+  position:absolute; width:38cqw; height:38cqw;
+  top:calc(51% - 19cqw); left:53%;
+  translate:calc(var(--mx,0)*3cqw) calc(var(--my,0)*2.4cqw);
+}
+.hover-stage .frm-dial { position:absolute; left:-9%; top:-9%; width:118%; height:118%; color:#111 }
+.hover-stage .frm-crop { position:absolute; inset:0; border-radius:50%; overflow:hidden; outline:.28cqw solid #fff7da }
+.hover-stage .frm-crop>div {
+  position:absolute; width:100cqw; aspect-ratio:1.62;
+  top:calc(19cqw - 31.48148cqw); left:-53cqw;
+  transform:translate(calc(var(--mx,0)*-5.4cqw),calc(var(--my,0)*-4.32cqw));
+}
+.hover-stage .frm-specs { position:absolute; inset:0; color:#100f0e }
+.hover-stage .frm-top { position:absolute; top:6%; left:5%; display:flex; align-items:center; gap:3cqw }
+.hover-stage .frm-top b { font-size:4.7cqw; letter-spacing:-.085em }
+.hover-stage .frm-top sup { vertical-align:top; font:500 1.6cqw sans-serif }
+.hover-stage .frm-top span { font:1.75cqw var(--mono) }
+.hover-stage .frm-info { position:absolute; left:5%; top:25.5%; font-weight:500 }
+.hover-stage .frm-info span { display:block }
+.hover-stage .frm-info > span, .hover-stage .frm-row > span { height:1em; overflow:hidden; line-height:1 }
+.hover-stage .frm-index { font:2.1cqw var(--mono); margin-bottom:1.4cqw }
+.hover-stage .frm-index span::before { content:"●　"; font-size:.8em }
+.hover-stage .frm-row { display:flex; align-items:baseline; margin-left:-1.1cqw }
+.hover-stage .frm-numeral { font-size:20cqw; font-variant-numeric:tabular-nums; font-weight:500; letter-spacing:-.1em; padding-right:.045em }
+.hover-stage .frm-unit { font-size:6.1cqw; letter-spacing:-.065em; margin-left:1cqw }
+.hover-stage .frm-info .frm-name { font-size:3.9cqw; height:1.2em; line-height:1.2; letter-spacing:-.055em; margin-top:1.1cqw }
+.hover-stage .frm-name span { height:100% }
+.hover-stage .frm-sound { display:flex; align-items:center; justify-content:space-between; position:absolute; left:5%; width:33%; height:7.8cqw; bottom:8%; transform-origin:left; transform:scaleX(calc(1 + var(--mx,0)*.09)) }
+.hover-stage .frm-sound i { height:100%; width:.45cqw; background:currentColor; border-radius:1cqw }
+.hover-stage .frm-cart { position:absolute; inset:0; background:#181816; color:#ffce25 }
+.hover-stage .frm-bag-shot { position:absolute; inset:0 50% 0 0; overflow:hidden }
+.hover-stage .frm-bag-shot img { object-position:80% 50% }
+.hover-stage .frm-receipt { position:absolute; inset:11% 5% 9% 55% }
+.hover-stage .frm-receipt > div { display:flex; justify-content:space-between; align-items:center }
+.hover-stage .frm-bag-title { font-size:7.2cqw; letter-spacing:-.08em; padding-bottom:3.45cqw; border-bottom:.15cqw solid #ffce2577 }
+.hover-stage .frm-bag-title span { font:2.9cqw var(--mono); letter-spacing:0; display:grid; place-items:center; width:5.6cqw; height:5.6cqw; border-radius:50%; color:#181816; background:#ffce25 }
+.hover-stage .frm-product { margin-top:3.6cqw; font-size:3.6cqw; letter-spacing:-.05em }
+.hover-stage .frm-product span { font-size:2.5cqw; color:#fff9e6 }
+.hover-stage .frm-details { margin-top:1.25cqw; font-size:2.15cqw; color:#fff9e6 }
+.hover-stage .frm-total { font-size:2.75cqw; letter-spacing:-.04em; margin-top:6cqw; padding-top:2.8cqw; border-top:.15cqw solid #ffce2577 }
+.hover-stage .frm-checkout { background:#ffce25; color:#181816; font-size:2.45cqw; font-weight:600; border-radius:10cqw; padding:2.45cqw 3cqw; margin-top:4.3cqw }

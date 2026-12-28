@@ -1,10 +1,11 @@
-import { mountBrandFilm } from './brand-film.js?v=journey-02';
-import { mountStudioScenes } from './studio-scenes.js?v=journey-02';
-import { renderDemo } from './project-demo.js?v=journey-02';
+import { mountBrandFilm } from './brand-film.js?v=signal-1';
+import { mountStudioScenes } from './studio-scenes.js?v=signal-1';
+import { mountPreviews } from './preview-player.js?v=signal-1';
+import { renderDemo } from './project-demo.js?v=signal-1';
 import { mountPointerPresence } from './pointer-presence.js';
 import { mountSoftScroll } from './soft-scroll.js';
-import { mountNextUp } from './next-up.js?v=journey-02';
-import { mountStudioMenu } from './studio-menu.js?v=journey-02';
+import { mountNextUp } from './next-up.js?v=signal-1';
+import { mountStudioMenu } from './studio-menu.js?v=signal-1';
 import { mountGlyphPit } from './glyph-pit.js';
 
 const root = document.documentElement;
@@ -63,7 +64,7 @@ function showDemo(id) {
   projectDialog.scrollTop = 0;
 }
 document.addEventListener('click', event => {
-  const trigger = event.target.closest('[data-project]');
+  const trigger = event.target.closest('.feature-copy [data-project]');
   if (!trigger) return;
   trigger.focus({preventScroll:true});
   showDemo(trigger.dataset.project);
@@ -104,5 +105,6 @@ briefForm.addEventListener('submit', (event) => {
 });
 
 setMotion();
+mountPreviews(showDemo);
 mountNextUp();
 mountStudioMenu();

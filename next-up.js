@@ -1,6 +1,7 @@
 const chapters = [
   ['approach', 'Restaurant websites'],
   ['method', 'Online shops'],
+  ['sound', 'Feel the bass'],
   ['process', 'How we work'],
   ['work', 'Website concepts'],
   ['studio', 'The studio'],
@@ -35,7 +36,7 @@ export function mountNextUp() {
     const scroll = Math.max(0, window.scrollY);
     if (measure) {
       for (const stop of stops) stop.section=document.getElementById(stop.id);
-      for (const stop of stops) stop.position = stop.section.getBoundingClientRect().top + scroll;
+      for (const stop of stops) stop.position = stop.section.getClientRects().length ? stop.section.getBoundingClientRect().top + scroll : -1;
       measure = false;
     }
 

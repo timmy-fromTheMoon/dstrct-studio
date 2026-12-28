@@ -24,16 +24,19 @@
       }
     } catch {}
   </script>
-  <link rel="stylesheet" href="./studio.css?v=journey-02">
-  <link rel="stylesheet" href="./brand-mark.css?v=journey-02">
-  <link rel="stylesheet" href="./brand-film.css?v=journey-02">
-  <link rel="stylesheet" href="./glyph-pit.css?v=journey-02">
-  <link rel="stylesheet" href="./pointer-presence.css?v=journey-02">
-  <link rel="stylesheet" href="./next-up.css?v=journey-02">
-  <link rel="stylesheet" href="./studio-menu.css?v=journey-02">
-  <link rel="stylesheet" href="./studio-scenes.css?v=journey-02">
-  <link rel="stylesheet" href="./project-demo.css?v=journey-02">
-  <script type="module" src="./studio.js?v=journey-02"></script>
+  <link rel="stylesheet" href="./studio.css?v=signal-1">
+  <link rel="stylesheet" href="./brand-mark.css?v=signal-1">
+  <link rel="stylesheet" href="./brand-film.css?v=signal-1">
+  <link rel="stylesheet" href="./glyph-pit.css?v=signal-1">
+  <link rel="stylesheet" href="./pointer-presence.css?v=signal-1">
+  <link rel="stylesheet" href="./next-up.css?v=signal-1">
+  <link rel="stylesheet" href="./studio-menu.css?v=signal-1">
+  <link rel="stylesheet" href="./studio-scenes.css?v=signal-1">
+  <link rel="stylesheet" href="./project-demo.css?v=signal-1">
+  <link rel="stylesheet" href="./signal.css?v=signal-1">
+  <link rel="stylesheet" href="./preview-places.css?v=signal-1">
+  <link rel="stylesheet" href="./preview-products.css?v=signal-1">
+  <script type="module" src="./studio.js?v=signal-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -83,11 +86,19 @@
           <img src="./assets/trattoria.jpg" alt="" fetchpriority="low">
           <img src="./assets/shop.jpg" alt="" fetchpriority="low">
         </div>
+        <div class="contact-sheet" aria-hidden="true"></div>
+        <canvas class="sound-field" aria-hidden="true"></canvas>
+        <canvas class="ink-under" aria-hidden="true"></canvas>
+        <section class="sound-story" id="sound" aria-labelledby="bass-title">
+          <p class="eyebrow">Form® &nbsp; / &nbsp; H–01</p>
+          <h2 id="bass-title">Feel the <em>bass.</em></h2>
+          <div class="sound-scale" aria-hidden="true"><span>20 Hz</span><i></i><span>120 Hz</span></div>
+        </section>
         <canvas class="story-ink" aria-hidden="true"></canvas>
         <section class="feature dining" id="approach" aria-labelledby="hero-title">
           <div class="feature-copy">
             <p class="eyebrow">01 &nbsp; / &nbsp; Restaurant websites</p>
-            <h1 id="hero-title">From menu <br>to <em>table.</em></h1>
+            <h1 id="hero-title"><span>From menu</span> <span>to <em>table.</em></span></h1>
             <p>See what’s cooking, pick a time and book dinner without leaving the page.</p>
             <button data-project="restaurant" aria-haspopup="dialog" type="button">Try a reservation <span>↗</span></button>
           </div>
@@ -95,8 +106,8 @@
         <section class="feature retail" id="method" aria-labelledby="shop-title">
           <div class="feature-copy">
             <p class="eyebrow">02 &nbsp; / &nbsp; Online shops</p>
-            <h2 id="shop-title">A closer <br><em>look.</em></h2>
-            <p>Put one product in focus. Let shoppers choose a quantity and see their bag update instantly.</p>
+            <h2 id="shop-title"><span>A closer</span> <span><em>look.</em></span></h2>
+            <p>Scroll into the headphones to see how a bass note moves through the air.</p>
             <button data-project="shop" aria-haspopup="dialog" type="button">Try the shop <span>↗</span></button>
           </div>
         </section>
@@ -110,8 +121,9 @@
           </ol>
         </section>
         <section class="showcase" id="work" aria-labelledby="work-title">
+          <span hidden id="preview-tip">Hover or focus to preview. Tap to watch, or press Enter to try the demo.</span>
           <h2 id="work-title">Explore the <em>concepts.</em></h2>
-          <button class="sample" type="button" data-project="restaurant" aria-label="Explore restaurant website" aria-haspopup="dialog">
+          <button class="sample" type="button" aria-describedby="preview-tip" data-project="restaurant" aria-label="Explore restaurant website" aria-haspopup="dialog">
             <span class="site-preview lido">
               <span class="mock-header"><b>∗ &nbsp; TRATTORIA LIDO</b><span>Our menu　　 Our story　　 Book a table ↗</span></span>
               <span class="lido-art"><img data-photo src="./assets/restaurant.jpg" alt="Penne in a rich tomato sauce"></span>
@@ -120,7 +132,7 @@
             </span>
             <span class="sample-title">Restaurant <span aria-hidden="true">↗</span></span>
           </button>
-          <button class="sample" type="button" data-project="shop" aria-label="Explore online shop" aria-haspopup="dialog">
+          <button class="sample" type="button" aria-describedby="preview-tip" data-project="shop" aria-label="Explore online shop" aria-haspopup="dialog">
             <span class="site-preview form">
               <img data-photo src="./assets/shop.jpg" alt="Black headphones against bright yellow">
               <span class="mock-header"><b>form<sup>®</sup></b><span>Audio　　 Journal　　 Bag (<span data-bag>0</span>)</span></span>
@@ -129,7 +141,7 @@
             </span>
             <span class="sample-title">Online shop <span aria-hidden="true">↗</span></span>
           </button>
-          <button class="sample" type="button" data-project="hotel" aria-label="Explore hotel website" aria-haspopup="dialog">
+          <button class="sample" type="button" aria-describedby="preview-tip" data-project="hotel" aria-label="Explore hotel website" aria-haspopup="dialog">
             <span class="site-preview casa">
               <img data-photo src="./assets/hotel.jpg" alt="Palms reflecting in a pool at twilight">
               <span class="mock-header">☰　EXPLORE<span>BOOK A STAY　↗</span></span>
@@ -138,7 +150,7 @@
             </span>
             <span class="sample-title">Hotel <span aria-hidden="true">↗</span></span>
           </button>
-          <button class="sample" type="button" data-project="portfolio" aria-label="Explore creative portfolio" aria-haspopup="dialog">
+          <button class="sample" type="button" aria-describedby="preview-tip" data-project="portfolio" aria-label="Explore creative portfolio" aria-haspopup="dialog">
             <span class="site-preview mira">
               <img data-photo src="./assets/portfolio.jpg" alt="Desert road between red mountains">
               <span class="mock-header"><b>MV∗</b><span>Photographer</span><span>Archive　　 Contact ↗</span></span>
