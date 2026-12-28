@@ -35,8 +35,8 @@
   <link rel="stylesheet" href="./signal.css?v=signal-3">
   <link rel="stylesheet" href="./preview-places.css?v=signal-3">
   <link rel="stylesheet" href="./preview-products.css?v=signal-3">
-  <link rel="stylesheet" href="./portfolio.css?v=reel-1">
-  <script type="module" src="./studio.js?v=reel-1"></script>
+  <link rel="stylesheet" href="./portfolio.css?v=film-2">
+  <script type="module" src="./studio.js?v=film-2"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -238,37 +238,34 @@
     </header>
     <div class="collection-index">
       <h2 id="collection-title">Portfolio<em>.</em></h2>
-      <p>Choose a site to edit it in the playground.</p>
+      <p>Choose a site to watch it come together.</p>
       <div class="collection-list"></div>
     </div>
-    <div class="play-space" hidden tabindex="0">
-      <div class="play-scroll">
-        <section class="play-stage" aria-labelledby="play-title">
-          <div class="play-copy">
-            <p class="eyebrow">Design playground</p>
-            <h2 id="play-title"></h2>
-            <p class="play-hint">Scroll to build the site, or pick a step.</p>
-            <div class="play-steps" role="group" aria-label="Build steps">
-              <button type="button">Layout</button><button type="button">Photo</button><button type="button">Type</button><button type="button">Mobile</button>
-            </div>
-          </div>
-          <div class="play-desk">
-            <div class="play-device"><div class="play-screen"></div><i class="measure-line" aria-hidden="true"></i></div>
-          </div>
-          <div class="play-tools">
-            <label>Headline<input type="text" maxlength="18" autocomplete="off" spellcheck="false"></label>
-            <div class="play-colours" role="group" aria-label="Headline colour">
-              <button type="button" aria-label="Original colour"></button>
-              <button type="button" aria-label="Mint" style="--swatch:#89f0c9"></button>
-              <button type="button" aria-label="Lavender" style="--swatch:#b1a4ff"></button>
-              <button type="button" aria-label="Orange" style="--swatch:#ff653b"></button>
-            </div>
-            <button type="button" class="play-font">Aa <span>Font</span></button>
-            <button type="button" class="play-reset">Reset</button>
-          </div>
-        </section>
+    <section class="build-film" hidden aria-labelledby="film-title">
+      <div class="film-set" aria-hidden="true">
+        <div class="film-canvas">
+          <div class="film-page"></div>
+          <div class="film-guides"></div>
+          <div class="film-outline"></div>
+          <svg class="film-pointer" viewBox="0 0 32 38"><path d="M2 2L29 22L16 23L9 35Z" fill="#a1efd4" stroke="#0d1721" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="film-phone vertical gallery"></div>
       </div>
-    </div>
+      <div class="film-panel">
+        <div class="film-info">
+          <h2 id="film-title"></h2>
+          <p><span class="film-count"></span><span class="film-action"></span></p>
+        </div>
+        <div class="film-controls">
+          <button class="film-toggle" type="button" aria-label="Pause timelapse">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zm8 0h4v16h-4z"/></svg>
+          </button>
+          <input aria-label="Timelapse position" type="range" min="0" max="14" step="0.01" value="0">
+          <span class="film-clock"></span>
+          <button type="button" class="film-next">Next site <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
   </dialog>
   <dialog class="site-dialog project-dialog" aria-labelledby="project-dialog-title" id="project-dialog">
     <button class="close-dialog" type="button" aria-label="Close preview" autofocus>×</button>
