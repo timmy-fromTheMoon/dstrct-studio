@@ -16,6 +16,85 @@ export function appendThreadCurve(points, a, b, end, amount = 1) {
   }
 }
 
+// Track distance once per path. Both ends of the thread can then travel
+// independently without changing the curve or restarting at a Bézier join.
+export function measureThread(points) {
+  const lengths = new Float64Array(points.length);
+  for(let i=1;i<points.length;i++){
+    lengths[i]=lengths[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);
+  }
+  return {points,lengths,total:lengths.at(-1)};
+}
+
+function locate(values, distance){
+  let lo=0,hi=values.length-1;
+  while(lo+1<hi){
+    const mid=(lo+hi)>>1;
+    if(values[mid]<=distance)lo=mid;
+    else hi=mid;
+  }
+  const ratio=(distance-values[lo])/(values[hi]-values[lo]||1);
+  return {lo,hi,ratio};
+}
+
+export function cutThread({points,lengths,total},from,to,scroll=0){
+  const a=locate(lengths,from*total),b=locate(lengths,to*total);
+  const point=({lo,hi,ratio})=>[mix(points[lo][0],points[hi][0],ratio),
+    mix(points[lo][1],points[hi][1],ratio)-scroll];
+  const part=[point(a)];
+  for(let i=a.hi;i<=b.lo;i++)part.push([points[i][0],points[i][1]-scroll]);
+  part.push(point(b));
+  return part;
+}
+
+// A small fan of filaments opens on the long throws and folds back into
+// the core at both ends. Phase comes from scroll, including when rewinding.
+export function refractThread(context,points,ink,width,phase,amount) {
+  if(amount<.01||points.length<18)return;
+  const {lengths,total}=measureThread(points);
+  const spread=Math.min(width*5.8,total*.098)*amount;
+  if(spread<1)return;
+  const count=points.length;
+  const envelope=new Float32Array(count);
+  for(let i=1;i<count-1;i++){
+    const u=lengths[i]/total;
+    envelope[i]=Math.sin(Math.PI*u)**2*spread;
+  }
+  context.save();
+  context.strokeStyle=ink;
+  context.lineWidth=Math.min(1.65,Math.max(.96,width*.089));
+  for(let j=1;j<=7;j++){
+    const q=j/7;
+    const angle=phase+q*.34;
+    const dx=Math.cos(angle)*q,dy=Math.sin(angle)*q;
+    context.globalAlpha=(.87-q*.49)*amount;
+    context.beginPath();
+    context.moveTo(...points[0]);
+    for(let i=1;i<count;i++){
+      context.lineTo(points[i][0]+dx*envelope[i],points[i][1]+dy*envelope[i]);
+    }
+    context.stroke();
+  }
+  context.restore();
+}
+
+// A vertical clock alone races through horizontal sections. A distance
+// clock alone can leave the visible page. Blend the two before inversion.
+export function pageThread(points) {
+  const path=measureThread(points);
+  const start=points[0][1],height=points.at(-1)[1]-start;
+  const clock=path.lengths.map((s,i)=>mix((points[i][1]-start)/height,s/path.total,.61));
+  path.atHeight=y=>{
+    const i=indexAtY(points,y);
+    return i ? path.lengths[i-1]/path.total : 0;
+  };
+  path.progress=value=>{
+    const {lo,hi,ratio}=locate(clock,Math.max(0,Math.min(1,value)));
+    return mix(path.lengths[lo],path.lengths[hi],ratio)/path.total;
+  };
+  return path;
+}
+
 export function appendThreadLine(points, end) {
   const [x, y] = points.at(-1);
   const steps = Math.max(1, Math.ceil(Math.hypot(end[0] - x, end[1] - y) / 10));
@@ -102,8 +181,8 @@ export function threadIntersection(points, from, to) {
 function wavePoint(points, index, pulse, age, scroll) {
   const [x, y] = points[index];
   if (!pulse || index === 0 || index === points.length - 1) return [x, y];
-  const distance = Math.hypot(x - pulse.x, y + scroll - pulse.y);
-  if (distance > 160) return [x, y];
+  const distance = Math.hypot(x - pulse.x, y + scroll - pulse.y, 26);
+  if (distance > 240) return [x, y];
   const before = points[index - 1];
   const after = points[index + 1];
   const dx = after[0] - before[0];
@@ -112,11 +191,11 @@ function wavePoint(points, index, pulse, age, scroll) {
   // Keep pointer feedback as a soft acknowledgement instead of a second
   // animation system. The route should stay readable while the cursor is
   // moving through the page.
-  const displacement = Math.sin(distance * .1 - age * 18) * 1.8 * Math.exp(-distance / 54 - age * 4.6);
+  const displacement = Math.sin(distance * .048 - age * 16) * 3.5 * Math.exp(-distance*distance/8100 - age * 5);
   return [x - dy / tangent * displacement, y + dx / tangent * displacement];
 }
 
-export function paintThread(context, points, { width, height, scroll, pulse, age, tip, alpha = 1, thickness, gradient }) {
+export function paintThread(context, points, { width, height, scroll, pulse, age, tip, alpha = 1, thickness, gradient, light }) {
   if (points.length < 2) return;
   const ink = context.createLinearGradient(0, -height * .08, width, height * .93);
   ink.addColorStop(0, '#9debd4');
@@ -133,6 +212,22 @@ export function paintThread(context, points, { width, height, scroll, pulse, age
   context.globalAlpha = alpha;
   context.lineWidth = weight;
   context.stroke();
+  // A travelling reflection rides inside the ink. Reuse the original path
+  // so the two drawing planes agree exactly at a type crossing.
+  if(light){
+    const [x,y]=light;
+    const radius=Math.max(weight*6,Math.min(width,height)*.17);
+    const gleam=context.createRadialGradient(x,y,0,x,y,radius);
+    gleam.addColorStop(0,'rgba(232,255,255,.86)');
+    gleam.addColorStop(.28,'rgba(191,255,248,.44)');
+    gleam.addColorStop(.68,'rgba(143,235,255,.15)');
+    gleam.addColorStop(1,'rgba(143,235,255,0)');
+    context.strokeStyle=gleam;
+    context.stroke();
+    context.lineWidth=weight*.16;
+    context.globalAlpha=alpha*.58;
+    context.stroke();
+  }
   context.globalAlpha = 1;
   if (tip > 0) {
     context.globalAlpha = tip;

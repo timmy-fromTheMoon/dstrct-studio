@@ -1,6 +1,6 @@
 import { mountSonicField } from './sonic-field.js?v=pocket-1';
 import { drawReel, reelStops, reelEnd } from './portfolio.js?v=pocket-1';
-import { appendThreadCurve, paintThread, threadIntersection, visibleThread } from './thread-path.js?v=signal-3';
+import { appendThreadCurve, paintThread, threadIntersection, measureThread, cutThread, pageThread, refractThread } from './thread-path.js?v=current-1';
 
 const clamp = n => Math.min(1, Math.max(0,n));
 const lerp = (a,b,t) => a+(b-a)*t;
@@ -9,6 +9,13 @@ const ease = (t,a,b) => {
   return u*u*(3-2*u);
 };
 const tau = 2*Math.PI;
+// Rounded acceleration and braking, with a constant-speed middle.
+function ramp(value,edge=.16){
+  const u=clamp(value);
+  if(u<edge)return u*u/(2*edge*(1-edge));
+  if(u>1-edge)return 1-(1-u)**2/(2*edge*(1-edge));
+  return (u-edge*.5)/(1-edge);
+}
 const chapters = {approach:.36, method:1.76, sound:3.81, process:5.25, work:7.28, reel:reelStops[0]};
 const holdEnd = reelEnd;
 const pose = (el, x, y, scale=1, angle=0) => {
@@ -43,6 +50,7 @@ export function mountStudioScenes({reducedMotion}) {
   const film = document.querySelector('.brand-film');
   const origin = film.querySelector('.brand-film-ink .district-period');
   const terminal = document.querySelector('[data-thread-terminal]');
+  const pitField = document.querySelector('.glyph-pit-field');
   const fallback = matchMedia('(max-height:550px), (max-width:309px)');
   let dispose;
   function refresh() {
@@ -90,7 +98,7 @@ export function mountStudioScenes({reducedMotion}) {
     let thickness, endThickness, endColor, headline, tileSize, bottom, unit, phone, warmed=false;
     let width,height,top,portrait,originX,originY,finalX,finalY,route,ringRadius,cardWidth,cardHeight;
     let gallery, focus,frame,coords=[],pulse,mouse,dirty=true;
-    let ripple, waveOpen=false;
+    let ripple, waveOpen=false, pitBounds, lastTip;
     const observer = new ResizeObserver(resize);
     document.fonts.ready.then(()=>{if(!signal.aborted)resize()});
     for(const el of [stage,film,document.body,terminal]) observer.observe(el);
@@ -122,47 +130,41 @@ export function mountStudioScenes({reducedMotion}) {
       endThickness=end.width;
       finalX=end.left+end.width/2;
       finalY=end.top+end.height/2+y;
-      const contact=document.querySelector('#contact').getBoundingClientRect();
-      const pit=document.querySelector('.glyph-pit-field').getBoundingClientRect();
+      const pit=pitField.getBoundingClientRect();
+      pitBounds={left:pit.left,top:pit.top+y,height:pit.height};
+      lastTip=null;
       const baseY=top+holdEnd*unit+height*.5;
       bottom=document.documentElement.scrollHeight-document.documentElement.clientHeight;
-      const mobile=width<=650;
       const studioTitle=document.querySelector('.studio-intro h2').getBoundingClientRect();
       const contactTitle=document.querySelector('.contact h2').getBoundingClientRect();
-      const foot=document.querySelector('.footer .wordmark').getBoundingClientRect();
-      const first=studioTitle.top+y;
-      const second=contactTitle.top+y;
-      // Throw a loop through each headline. The white type is above the ink,
-      // so the crossing moves behind the letters without washing out the copy.
-      // Vertical tangents are shared at each turn. Keeping y monotonic
-      // allows clipping by scroll without retracing the entire document.
-      const w=width, s=studioTitle.height, c=contactTitle.height;
-      const shoulder=mobile?.944:.569;
-      const waist=contact.top+y-80;
-      const gutter=mobile?.96:.627;
-      route=[[w*.5,baseY]];
-      function bend(ax,ay,bx,by,x,v){
-        appendThreadCurve(route,[ax*w,ay],[bx*w,by],[x*w,v]);
+      const first=studioTitle.top+y,second=contactTitle.top+y;
+      const w=width,s=studioTitle.height,c=contactTitle.height;
+      const stacked=width<=650;
+      // A single sweep between each pair of extrema. The vertical handles
+      // meet on a common tangent and bow out over the entire available span.
+      const trail=[[w*.5,baseY]];
+      function sweep(x,level,out=.59,into=.59){
+        const [px,py]=trail.at(-1);
+        const dy=level-py;
+        appendThreadCurve(trail,[px,py+out*dy],[x,level-into*dy],[x,level]);
       }
-      if(phone){
-        bend(.5,baseY+(first-baseY)*.38,.038,first-s*.7,.038,first+s*.18);
-        bend(.038,first+s*1.66,shoulder,first+s*.62,shoulder,first+s*1.44);
+      const shoulder=stacked?.957*w:studioTitle.right+w*.011;
+      sweep(stacked?.035*w:studioTitle.left+w*.021,first-s*(stacked?.58:.38),.49,.48);
+      const shoulderY=stacked?first+s*1.6:Math.min(first+s*1.98,lerp(first,second,.5));
+      sweep(shoulder,shoulderY,.62,.64);
+      // On a narrow screen the thread passes outside the service descriptions.
+      if(stacked)sweep(.966*w,second-c*2.24,.34,.34);
+      sweep(stacked?.036*w:contactTitle.left+Math.max(92,.081*w),
+        second+c*(stacked?-.31:.102),.59,.59);
+      if(stacked){
+        sweep(.966*w,second+c*1.65,.59,.61);
+        sweep(.95*w,pit.top+y-55,.32,.32);
       }else{
-        bend(.5,baseY+(first-baseY)*.46,.145,first-s*.66,.145,first-s*.14);
-        bend(.145,first+s*.55,shoulder,first+s*.21,shoulder,first+s*1.5);
+        sweep(.744*w,pit.top+y+pit.height*.086,.57,.61);
       }
-      if(mobile){
-        bend(.952,first+s*1.94,.927,waist-168,.95,waist);
-      }else{
-        bend(.569,first+s*1.64,.58,waist-60,.55,waist);
-      }
-      bend(mobile?.972:.48,waist+140,.036,second-24,.036,second+c*.49);
-      bend(.036,second+c*(phone?1.55:1.2),gutter,second+c*(phone?.84:.6),gutter,second+c*1.45);
-      const fieldTop=pit.top+y;
-      bend(gutter,fieldTop-12,.81,fieldTop,.81,fieldTop+pit.height*.18);
-      bend(.81,fieldTop+pit.height*.41,.227,fieldTop+pit.height*.41,.227,fieldTop+pit.height*.7);
-      bend(.227,pit.bottom+y+74,finalX/w,foot.top+y-165,finalX/w,foot.top+y-5);
-      bend(finalX/w,foot.top+y+4,finalX/w,finalY-10,finalX/w,finalY);
+      sweep(w*(stacked?.298:.344),pit.bottom+y-pit.height*.098,.53,.52);
+      sweep(finalX,finalY,.55,.55);
+      route=pageThread(trail);
       ringRadius=Math.min(width*(portrait?.328:.187),height*(portrait?.182:.325));
       const centerX=width/2,centerY=height/2;
       const r=ringRadius*Math.SQRT1_2;
@@ -383,85 +385,83 @@ export function mountStudioScenes({reducedMotion}) {
         ctx.beginPath();ctx.arc(x,sy,r,0,tau);ctx.fill();
         ctx.globalAlpha=1;
       }
-      function paint(points,layer=ctx,alpha=1,gradient=ink,weight=thickness){
+      function paint(points,layer=ctx,alpha=1,gradient=ink,weight=thickness,light){
         if(points.length<2||alpha<=0)return;
-        paintThread(layer,points,{width,height,scroll:y,pulse,age:pulse?(time-pulse.time)/1000:0,tip:0,alpha,gradient,thickness:weight});
+        paintThread(layer,points,{width,height,scroll:y,pulse,age:pulse?(time-pulse.time)/1000:0,tip:0,alpha,gradient,thickness:weight,light});
       }
       // The stroke starts at the measured SVG period. A second drawing plane
       // lets the same continuous path move behind the type and re-emerge.
       if(y>0 && t<2.72){
-        const intro=ease(t,-1,-.38);
-        const weave=ease(t,-.39,.18);
-        const exit=ease(t,1.98,2.65);
-        const h0=headline[0],h1=headline[1];
-        const topY=lerp(h0.y,h1.y,mix);
-        const size=lerp(h0.h,h1.h,mix);
-        const mobileShort=!phone&&portrait&&height<=710&&width<=760;
-        const fromY=Math.max(-.07*height,originY-y);
-        const x1=lerp(originX,width*(portrait?.86:lerp(.22,.805,mix)),ease(t,-.5,-.05));
-        const edge=lerp(.052,.954,mix)*width;
-        const dir=1-2*mix;
-        const loop=lerp(.32,.758,mix)*width;
-        const cx1=lerp(cx,portrait?width*.771:loop,weave);
-        const cy1=lerp(height*.47,topY+size*(mobileShort?.84:.46),weave);
-        const arrival=lerp(cx,cx1,intro);
-        const ay=lerp(height*.76,cy1,intro);
-        const start=[[x1,fromY]];
         const w=width,h=height;
-        const x2=portrait?.953*w:lerp(.551,.439,mix)*w;
-        const x3=portrait?.043*w:edge;
-        const lobeY=topY+size*(mobileShort?.96:.74);
-        // Sweep across the photo mosaic as it becomes the full-bleed scene.
-        appendThreadCurve(start,[x1,lerp(fromY,ay,.62)],
-          [lerp(w*.58,x2,weave),ay-lerp(h*.24,portrait?size*.13:h*.18,weave)],[arrival,ay],intro);
-        const strand=start;
-        const firstEnd=strand.length-1;
-        const wrap=ease(t,-.218,.08);
-        if(portrait){
-          appendThreadCurve(strand,[w*.62,cy1+size*.127],[x3,lobeY-size*.4],[x3,lobeY],wrap);
-        } else {
-          appendThreadCurve(strand,[loop-w*.077*dir,cy1+size*.244],
-            [edge,lobeY-size*.468],[edge,lobeY],wrap);
-        }
-        const midEnd=strand.length-1;
+        const weave=ease(t,-.58,.075);
+        const exit=ease(t,2.02,2.69);
+        const topY=lerp(headline[0].y,headline[1].y,mix);
+        const size=lerp(headline[0].h,headline[1].h,mix);
+        const bridge=Math.sin(Math.PI*mix);
+        const source=originY-y;
+        const fromY=source>=0?source:.11*h*Math.expm1(source/(.11*h));
+        const fromX=lerp(originX,w*(portrait?.865:lerp(.316,.689,mix)),ease(t,-.55,-.10));
+        const side=portrait?.035:lerp(.041,.942,mix);
+        const apexX=lerp(.481,side,weave)*w;
+        const apexY=lerp(h*(.55+.38*(1-ease(t,-1,-.48))),topY-size*(portrait?.235:.047)+bridge*h*.036,weave)
+          -(portrait?.22*h*exit:0);
+        const targetY=topY+size*1.068;
         const cardX=lerp(focus[0].x,focus[1].x,mix);
         const cardY=lerp(focus[0].y,focus[1].y,mix);
-        const topCard=cardY-cardWidth*lerp(focus[0].scale,focus[1].scale,mix)/3.24;
-        const stretch=ease(t,.04,.298);
-        if(portrait) {
-          const a=topY+size*1.32;
-          appendThreadCurve(strand,[x3,lobeY+size*(phone?.49:.66)],[.953*w,topY+size*(phone?.91:.659)],[.953*w,a],stretch);
-          appendThreadCurve(strand,[.953*w,topCard+.031*h],[.804*w,topCard-.03*h],[cardX,topCard+.03*h],stretch);
-        } else {
-          appendThreadCurve(strand,[edge,lobeY+size*.413],
-            [edge+w*.062*dir,topY+size*1.088],[edge+w*.157*dir,topY+size*1.028],stretch);
-          appendThreadCurve(strand,[edge+w*.238*dir,topY+size*.974],
-            [lerp(.4,.575,mix)*w,cardY+h*.061],[cardX,cardY],stretch);
+        const path=[[fromX,fromY]];
+        // Draw the whole ribbon first. Revealing partial control polygons
+        // independently would create a moving corner at every splice.
+        const dy=apexY-fromY;
+        appendThreadCurve(path,[fromX,fromY+dy*.48],[apexX,apexY-dy*.55],[apexX,apexY]);
+        const turn=path.length-1;
+        if(portrait){
+          const right=lerp(.954,.82,exit)*w;
+          const entry=lerp(lerp(.78*h,topY+size*1.63,weave),.25*h,exit);
+          const delta=entry-apexY;
+          appendThreadCurve(path,[apexX,apexY+delta*.567],[right,entry-delta*.635],[right,entry]);
+          const landing=lerp(lerp(h*1.15,cardY,weave),.42*h,exit);
+          const endpoint=lerp(cardX,.78*w,exit);
+          appendThreadCurve(path,[right,entry+(landing-entry)*.57],
+            [lerp(right,endpoint,.58),landing-(landing-entry)*.08],[endpoint,landing]);
+        }else{
+          const landing=lerp(h*.86,targetY+bridge*h*.137,weave);
+          const reach=lerp(.83*w,cardX,weave);
+          const endpoint=lerp(reach,.78*w,exit);
+          const deep=lerp(landing,.42*h,exit);
+          const span=deep-apexY;
+          const pass=bridge**4;
+          appendThreadCurve(path,[apexX,apexY+span*(1.065-.61*pass)],
+            [lerp(apexX,endpoint,.302),deep+span*(.122-.38*pass)],[endpoint,deep]);
         }
-        const tone=ctx.createLinearGradient(0,fromY,0,lerp(Math.max(ay+.19*h,fromY+2),h*.42,exit));
-        tone.addColorStop(0,endColor);tone.addColorStop(.34,'#9693f7');
-        tone.addColorStop(.65,'#88baf2');tone.addColorStop(1,'#94ebc9');
-        const tip=[w*.78,h*.42];
+        const track=measureThread(path);
+        const turnAt=track.lengths[turn]/track.total;
+        const head=.18*ease(t,-1,-.47)+.82*ramp((t+1)/1.39,.19);
+        const tail=ramp((t-2.015)/.64,.26);
+        coords=cutThread(track,tail,head);
+        const tone=ctx.createLinearGradient(0,fromY,0,Math.max(fromY+2,coords.at(-1)[1],targetY));
+        tone.addColorStop(0,endColor);
+        tone.addColorStop(.24,'#938aff');
+        tone.addColorStop(.67,'#82bbff');
+        tone.addColorStop(1,'#99efd1');
+        // A specular wave races ahead as the two layouts exchange places.
+        const trace=Math.min(head,Math.max(tail,head-.73*Math.sin(Math.PI*clamp((t-.19)/1.82))**2));
+        const light=cutThread(track,trace,trace)[0];
+        const flare=Math.max(Math.sin(Math.PI*ease(t,-.94,.15)),bridge,
+          Math.sin(Math.PI*exit));
+        refractThread(back,coords,tone,thickness,t*3.25+1.88,flare);
+        paint(coords,back,1,tone,thickness,light);
+        const a=Math.max(tail,turnAt-.046),b=Math.min(head,turnAt+.061);
+        const reveal=weave*(1-bridge)*(1-exit);
+        if(b>a&&reveal>0)paint(cutThread(track,a,b),ctx,reveal,tone,thickness,light);
+        // Reel the tail along precisely the same path. Let the final segment
+        // surface over the product and resolve into the falling bead.
         if(exit>0){
-          for(let j=0;j<strand.length;j++){
-            const u=j/(strand.length-1);
-            // Unwind into a single falling stroke before making contact.
-            const uncoil=ease(exit,.02,.81);
-            strand[j]=[lerp(strand[j][0],tip[0]+w*(1-exit)*(.22*Math.sin(u*Math.PI)-.12*u),uncoil),
-              lerp(strand[j][1],tip[1]-.52*h*(1-u)*(1-exit),uncoil)];
-          }
+          const above=ease(exit,.12,.64);
+          paint(coords,ctx,above,tone,thickness,light);
+          dot(...coords.at(-1),thickness*.5,above,'#a5ead6');
         }
-        coords=strand;
-        paint(strand,back,1,tone);
-        // Only one short crossing is in front. The rest is always below text,
-        // controls and screens. Both passes share the same gradient coordinates.
-        const overStart=Math.max(0,firstEnd-Math.ceil(firstEnd*(.29-.225*mix)));
-        const overEnd=firstEnd+Math.round((midEnd-firstEnd)*.12);
-        const reveal=weave*(1-ease(mix,.012,.16)+ease(mix,.88,1))*(1-exit);
-        if(!portrait && reveal>0)paint(strand.slice(overStart,overEnd+1),ctx,reveal,tone);
-        if(portrait && stretch>.01)paint(strand.slice(midEnd,midEnd+Math.floor((strand.length-midEnd)*.14)),ctx,stretch*(1-exit),tone);
-        if(exit>.15)paint(strand,ctx,ease(exit,.15,.62),tone);
       }
+
 
       if(t>=2.72 && t<=4.34){
         // The ball falls into the sound field, rebounds and joins the halo.
@@ -485,9 +485,9 @@ export function mountStudioScenes({reducedMotion}) {
         }
       }
       if(t>=4.34 && t<6.66){
-        const shrink=ease(t,6.21,6.66);
+        const shrink=ease(t,6.14,6.54);
         const r0=ringRadius*(1-shrink);
-        const n=320, count=Math.ceil(n*ring);
+        const n=420, count=Math.ceil(n*ring);
         ctx.strokeStyle=ink;
         ctx.lineWidth=1;
         ctx.globalAlpha=.5*(1-wind);
@@ -502,11 +502,15 @@ export function mountStudioScenes({reducedMotion}) {
         ctx.stroke();ctx.globalAlpha=1;
         for(let i=0;i<=count;i++){
           const u=Math.min(ring,i/n);
-          const angle=-Math.PI/2+tau*(u+wind*(1.55*u+.31));
+          // Release the last turn into a tangent, then unwind the outer
+          // orbit as it shrinks instead of grinding down to subpixel loops.
+          const turns=u+wind*(1.36*u-.43*u**5);
+          const angle=-Math.PI/2+tau*(turns*(1-shrink)+wind*.38+shrink*1.3);
           const radius=r0*(1-wind*u);
-          coords.push([cx+Math.cos(angle)*radius,cy+Math.sin(angle)*radius]);
+          coords.push([cx+Math.cos(angle)*radius,hubY+Math.sin(angle)*radius]);
         }
-        paint(coords);
+        const orbitLight=coords.at(-1);
+        if(r0>thickness*1.55)paint(coords,ctx,ease(r0,thickness*1.55,thickness*4.3),ink,thickness,orbitLight);
         dot(...coords.at(-1),thickness*.5);
         for(let i=0;i<4;i++){
           const u=(i+.5)/4;
@@ -520,10 +524,13 @@ export function mountStudioScenes({reducedMotion}) {
         for(const [x,sy] of centers){
           const dx=x-cx,dy=sy-hubY;
           const spoke=[[cx,hubY]];
-          const destX=x-Math.sign(dx)*gallery.itemWidth*.215*show;
-          const destY=sy-Math.sign(dy)*gallery.itemHeight*.18*show-16*show;
-          appendThreadCurve(spoke,[cx+dx*.023,hubY+dy*.41],[cx+dx*.11,destY],[destX,destY]);
-          paint(spoke,back,amount,ink);
+          // Launch each arm along its actual vector. Offsets based on the
+          // sign of a coordinate jump when a card crosses the centre.
+          const ex=dx*.76,ey=dy*.81;
+          const flex=(portrait?.249:.18)*ease(Math.hypot(dx,dy),0,thickness*11);
+          appendThreadCurve(spoke,[cx+ex*(.32-flex),hubY+ey*(.32+flex)],
+            [cx+ex*(.68-flex),hubY+ey*(.68+flex)],[cx+ex,hubY+ey]);
+          paint(spoke,back,amount,ink,thickness,[cx+ex*show,hubY+ey*show]);
         }
         dot(cx,hubY,thickness/2,amount);
       }
@@ -551,17 +558,36 @@ export function mountStudioScenes({reducedMotion}) {
         dot(x,sy,thickness*(.5-.25*reach));
       }
       if(t>=holdEnd){
-        const length=ease(t,holdEnd,holdEnd+.48);
-        const base=route[0][1];
-        const landing=Math.max(bottom-175,finalY-height*.77);
-        const end=lerp(base,Math.max(base,Math.min(finalY,y+height*.82)),length);
-        const tuck=ease(y,landing,bottom);
-        const clipY=lerp(y-thickness,finalY,tuck);
-        coords=visibleThread(route,clipY,Math.min(finalY,end),y);
-        const weight=lerp(thickness,endThickness,ease(end,finalY-height*.4,finalY));
-        paint(coords,ctx,1,ink,weight);
-        dot(cx,base-y,thickness/2,1-length);
-        terminal.toggleAttribute('data-thread-landed',end>=finalY);
+        const base=route.points[0][1],start=base-height*.5;
+        const travel=y-start;
+        const lead=height*.26*ease(travel,0,height*.64);
+        // Allow the same graceful landing even with a tall phone viewport.
+        const finish=Math.min(bottom-height*.102,finalY-height*.72);
+        const run=finish-start;
+        const advance=(travel+lead)/(run+height*.26);
+        const end=route.progress(ramp(advance,.074));
+        const tuck=ease(y,bottom-Math.min(.52*height,run*.35),bottom);
+        const clip=route.atHeight(y-2*thickness);
+        const tail=lerp(Math.min(clip,end),end,tuck);
+        coords=cutThread(route,tail,end,y);
+        const weight=lerp(thickness,endThickness,ease(end,.84,1));
+        const light=coords.at(-1);
+        const py=light[1]+y-pitBounds.top;
+        if(py>-60&&py<pitBounds.height+60){
+          const px=light[0]-pitBounds.left;
+          if(lastTip){
+            const dx=px-lastTip[0],dy=py-lastTip[1];
+            if(Math.abs(dx)+Math.abs(dy)>.01){
+              pitField.dispatchEvent(new CustomEvent('threadmove',{detail:{px,py,dx,dy}}));
+            }
+          }
+          lastTip=[px,py];
+        }else lastTip=null;
+        const passing=ease(py,-pitBounds.height*.35,0)*(1-ease(py,pitBounds.height*.95,pitBounds.height*1.45));
+        refractThread(ctx,coords,ink,weight,.71+py/pitBounds.height*.74,passing*.96);
+        paint(coords,ctx,1,ink,weight,light);
+        dot(...light,weight/2,1-tuck,'#a4eedc');
+        terminal.toggleAttribute('data-thread-landed',end>=.99999);
       }else terminal.removeAttribute('data-thread-landed');
       if(pulse && time-pulse.time<440) schedule();
       else pulse=null;

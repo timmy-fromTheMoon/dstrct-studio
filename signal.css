@@ -84,8 +84,10 @@ body.watching::after{opacity:1}
 .pinned:not(.gallery) .sample .form::before {opacity:calc(1 - var(--through,0))}
 .pinned:not(.gallery) .sample .form img {transform:translateX(calc(12% * (1 - var(--through,0)))) scale(calc(1.02 - var(--through,0) * .02))}
 .motion-enabled .film-actions {opacity:var(--departure,1)}
-.pinned .story-stage .feature-copy :is(h1,h2)>span{filter:drop-shadow(0 1px 4px #05061188)}
-.motion-enabled :is(.studio-intro,.contact-inner) h2{filter:drop-shadow(0 1px 3px #060712b5)}
+.pinned .story-stage .feature-copy :is(h1,h2)>span,
+.motion-enabled :is(.studio-intro,.contact-inner) h2{
+  filter:drop-shadow(0 0 .027em #060715e0) drop-shadow(0 1px .087em #060715b8)
+}
 .pinned .feature-copy :is(h1,h2) {line-height:1.025}
 .pinned .feature-copy :is(h1,h2)+p {margin-top:clamp(21px,2.6vw,37px)}
 @media(max-aspect-ratio:1/1),(max-width:760px){

@@ -298,6 +298,27 @@ export function mountGlyphPit({ reducedMotion } = {}) {
     pointer = undefined;
   }
 
+  // Sweep the full distance between frames, even during a fast flick.
+  // Impulse is proportional to distance travelled, independent of refresh rate.
+  function brush({detail:{px,py,dx,dy}}) {
+    if (!enabled || !nearby) return;
+    const distance = Math.hypot(dx,dy);
+    if (!distance || distance > height*.5) return;
+    for (const ball of balls) {
+      const k=clamp(((px-ball.x)*dx+(py-ball.y)*dy)/(distance*distance),0,1);
+      const x=ball.x-px+k*dx, y=ball.y-py+k*dy;
+      const radius=Math.hypot(x,y);
+      const range=ball.radius*2.2;
+      if(radius>=range)continue;
+      const force=Math.min(distance,range)*9*(1-radius/range)**2;
+      const push=x/Math.max(1,radius)+dx/distance*.38;
+      ball.vx+=push*force;
+      ball.vy-=force*(.78+Math.max(0,-y)/range);
+      ball.spin+=push*force*.022;
+    }
+    wake(2300);
+  }
+
   function stirPit() {
     if (!enabled) return;
     for (const ball of balls) {
@@ -344,6 +365,7 @@ export function mountGlyphPit({ reducedMotion } = {}) {
   field.addEventListener('pointerdown', movePointer, { passive: true });
   field.addEventListener('pointerleave', clearPointer);
   field.addEventListener('pointercancel', clearPointer);
+  field.addEventListener('threadmove', brush);
   stir.addEventListener('click', stirPit);
   updateMotion();
   document.fonts?.load("400 16px 'IBM Plex Mono'").then(() => {
@@ -363,6 +385,7 @@ export function mountGlyphPit({ reducedMotion } = {}) {
     field.removeEventListener('pointerdown', movePointer);
     field.removeEventListener('pointerleave', clearPointer);
     field.removeEventListener('pointercancel', clearPointer);
+    field.removeEventListener('threadmove', brush);
     stir.removeEventListener('click', stirPit);
     pit.classList.remove('has-live-pit');
     stir.hidden = true;
