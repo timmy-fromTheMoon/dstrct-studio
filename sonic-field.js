@@ -1,5 +1,5 @@
 // The same lattice is a photograph, a vibrating membrane and the process ring.
-// Its phase is derived solely from scroll. No accumulated simulation to rewind.
+// The scroll phase is reversible. A tap adds a short, independent wave.
 const vertex = `
 precision highp float;
 attribute vec2 cell;
@@ -8,6 +8,7 @@ attribute vec3 photo;
 uniform vec2 view;
 uniform vec2 cells;
 uniform float phase;
+uniform vec3 tap;
 uniform float radius;
 uniform float dpr;
 varying vec4 light;
@@ -42,6 +43,13 @@ void main() {
   tone *= smoothstep(.07,.8,r);
   float lens = 1./(1.-z*.223);
   float lift = tone+impact;
+  float highlight = impulse*bell(wave*7.);
+  if (tap.z > 0.) {
+    float front = length(vec2(x*.655*lens, z*.144*lens)-tap.xy)-tap.z*.87;
+    float crest = cos(front*39.)*bell(front*10.)*bell(tap.z*1.95)*smoothstep(0.,.065,tap.z);
+    lift += .094*crest;
+    highlight += max(crest,0.);
+  }
   // Keep the contact patch attached to the bead during compression and
   // recoil. The travelling rim is free to propagate beyond this patch.
   float anchor = -.087*smoothstep(.5,.67,p)/.655;
@@ -51,7 +59,6 @@ void main() {
   lift = mix(lift,contact/gain,bell(contactDistance*4.35)*hold);
   vec2 surface = vec2(x*.655, z*.144-lift)*lens;
   surface.y *= gain;
-  float highlight = impulse*bell(wave*7.);
 
   // Ballistic spray. Most grains stay in the fabric, the rest lift off
   // once as the first compression reaches them.
@@ -142,7 +149,7 @@ function createGPU(gl) {
   }
   gl.useProgram(program);
   const uniforms = {};
-  for (const name of ['view','cells','phase','radius','dpr','dotAspect'])
+  for (const name of ['view','cells','phase','radius','dpr','dotAspect','tap'])
     uniforms[name] = gl.getUniformLocation(program,name);
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
@@ -183,9 +190,10 @@ function createGPU(gl) {
       gl.uniform1f(uniforms.dpr,scale);
       gl.uniform2f(uniforms.dotAspect,scale/dx,scale/dy);
     },
-    draw(p,radius) {
+    draw(p,radius,tap) {
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(uniforms.phase,p);
+      gl.uniform3f(uniforms.tap,tap?.x||0,tap?.y||0,tap?.age||0);
       gl.uniform1f(uniforms.radius,radius);
       gl.drawArrays(gl.POINTS,0,count);
     },
@@ -243,7 +251,7 @@ function createCPU(ctx) {
         }
       }
     },
-    draw(p,radius) {
+    draw(p,radius,tap) {
       const {width:w,height:h} = frame;
       if (p<.126) {
         clear.set(film);
@@ -263,6 +271,7 @@ function createCPU(ctx) {
       const az = Math.sin(p*15), ac = Math.cos(p*15);
       const bz = Math.sin(p*8), bc = Math.cos(p*8);
       const cz = Math.sin(p*10), cc = Math.cos(p*10);
+      const tapStrength = tap ? .094*Math.exp(-3.8025*tap.age*tap.age)*smooth(0,.065,tap.age) : 0;
       for (let j=0;j<rows;j++) {
         const z = (j+.5)/rows*2-1;
         const lens = 1/(1-z*.223);
@@ -277,6 +286,10 @@ function createCPU(ctx) {
             cc*grid[at+9]-cz*grid[at+10])*grid[at+2];
           if (impulse) lift += impulse*(-.118*Math.exp(-16.8*r*r-289*(hit-.048)**2)
             +.075*Math.cos(wave*16.4)*Math.exp(-6.76*(wave+.17)**2)+.037*Math.exp(-64*wave*wave));
+          if (tapStrength) {
+            const front = Math.sqrt((x*.655*lens-tap.x)**2+(z*.144*lens-tap.y)**2)-tap.age*.87;
+            lift += tapStrength*Math.cos(front*39)*Math.exp(-100*front*front);
+          }
           if (hold) {
             const delta = (x-anchor)*stretch;
             lift += (contact-lift)*hold*Math.exp(-18.92*(delta*delta+z*z));
@@ -343,7 +356,7 @@ export function mountSonicField(canvas,image) {
     if (request && !ready) draw(...request);
   }
   function lost(event) { event.preventDefault(); }
-  function draw(p,width,height,radius) {
+  function draw(p,width,height,radius,tap) {
     if (done || width<=0 || height<=0) return;
     request = [p,width,height,radius];
     if (!renderer) {
@@ -375,7 +388,7 @@ export function mountSonicField(canvas,image) {
       }
       renderer.prepare(w,h,dpr,image);
     }
-    renderer.draw(p,radius);
+    renderer.draw(p,radius,tap);
   }
   image.addEventListener('load',loaded);
   canvas.addEventListener('webglcontextlost',lost);

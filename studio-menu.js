@@ -36,7 +36,8 @@ export function mountStudioMenu() {
     frame = 0;
     const readingLine = Math.min(window.innerHeight * .35, 185);
     for (const chapter of chapters) chapter.section=document.getElementById(chapter.link.hash.slice(1));
-    const next = chapters.findLast(({ section }) => section.getBoundingClientRect().top <= readingLine);
+    const next = chapters.findLast(({ section,link }) =>
+      (compact.matches || !link.closest('.phone-link')) && section.getBoundingClientRect().top <= readingLine);
     if (next === active) return;
     active?.link.removeAttribute('aria-current');
     next?.link.setAttribute('aria-current', 'location');
@@ -48,7 +49,7 @@ export function mountStudioMenu() {
   }
 
   toggle.addEventListener('click', () => setOpen(!isOpen()), { signal });
-  for (const { link, section } of chapters) {
+  for (const { link } of chapters) {
     link.addEventListener('click', (event) => {
       if (!compact.matches || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       setOpen(false);

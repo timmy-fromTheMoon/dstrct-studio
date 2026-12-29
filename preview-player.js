@@ -1,6 +1,6 @@
 import {mountPlaceReel} from './preview-places.js?v=signal-3';
 import {mountProductReel} from './preview-products.js?v=signal-3';
-import {playBuildCut} from './portfolio.js?v=cuts-1';
+import {playBuildCut} from './portfolio.js?v=pocket-1';
 
 const editions = {
   restaurant: ['Lido', 'Try a reservation'],

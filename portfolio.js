@@ -1,4 +1,4 @@
-import {featureFilm,featureNames} from './feature-films.js?v=cuts-1';
+import {featureFilm,featureNames} from './feature-films.js?v=pocket-1';
 
 // The same live site markup travels from the reel to the index and into the build film.
 export const reelStops = [9.48, 10.43, 11.31];
@@ -108,14 +108,13 @@ export function mountPortfolio() {
   }
   for (const i of [4,0,1,2,3]) track.append(entry(i,true));
   projects.forEach((_,i)=>list.append(entry(i,false)));
+  mountPrints(showFilm);
+  bindReelSwipes(reel);
 
   for(const button of reel.querySelectorAll('[data-step]')){
     button.addEventListener('click',()=>{
       const to=(Number(reel.dataset.frame)+Number(button.dataset.step)+3)%3;
-      if(!reel.closest('.pinned')) return drawReel(reel,to,1);
-      const h=reel.parentElement.getBoundingClientRect().height;
-      const start=document.getElementById('reel').getBoundingClientRect().top+scrollY;
-      window.scrollTo({top:start+(reelStops[to]-reelStops[0])*h,behavior:'smooth'});
+      seekReel(reel,to);
     });
   }
 
@@ -181,6 +180,19 @@ function buildPlayer(space) {
   const count=space.querySelector('.film-count');
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const duration=Number(seek.max);
+  const chapterBar=space.querySelector('.film-chapters');
+  const markers=['Layout','Menu','Type','Details','Feature','Mobile'].map((name,i)=>{
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent=name;
+    button.onclick=()=>{
+      // Show a composed still at the end of each move when playback is off.
+      draw(reduced.matches ? [.81,1.47,2.17,2.70,5.91,duration][i] : timestamps[i]+(i===4?1.3:.16));
+      play(!reduced.matches);
+    };
+    chapterBar.append(button);
+    return button;
+  });
   let render,seconds=0,frame=0,playing=false,epoch=0,chapter=-1,labels;
   let scrubbing=false,resume=false;
 
@@ -193,6 +205,7 @@ function buildPlayer(space) {
     clock.textContent=time+' / 0:'+String(duration).padStart(2,'0');
     const index=timestamps.filter(start=>t>=start).length-1;
     if(index!==chapter){
+      markers.forEach((el,i)=>el.setAttribute('aria-current',String(index===i)));
       count.textContent='0'+(index+1)+' / 06';
       action.textContent=labels[index];
       chapter=index;
@@ -263,6 +276,7 @@ function buildPlayer(space) {
     space.querySelector('h2').textContent=name;
     labels=['Layout & imagery','Building the navigation','Setting the headline',
       shots[i][3],featureNames[i],'Adapting to mobile'];
+    markers[4].textContent=['Bookings','Interiors','Trail','Tables','Sales','Booking','Gallery'][i];
     chapter=-1;
     render=createFilm(set,i);
     draw(reduced.matches?duration:position);
@@ -327,7 +341,7 @@ function choreograph(canvas,phone,i){
   const links=[...header.children];
   const elements=[image,title,...links,...extras,button,subtitle].filter(Boolean);
   const phoneParts=[...phone.querySelectorAll('.site-preview > :not(img)')];
-  let hero,photo,nav,buttonBox,letters,stacked,w,h,phoneH,room;
+  let hero,photo,nav,buttonBox,letters,stacked,w,h,phoneH,phoneW,room;
   function measure(){
     canvas.style.transform='none';
     for(const el of elements)el.removeAttribute('style');
@@ -336,6 +350,7 @@ function choreograph(canvas,phone,i){
     h=box.height;
     room=canvas.parentNode.getBoundingClientRect();
     phoneH=phone.offsetHeight;
+    phoneW=phone.offsetWidth;
     stacked=room.height>room.width*1.05;
     const bounds=r=>({x:r.left-box.left,y:r.top-box.top,w:r.width,h:r.height});
     photo=bounds((screen.querySelector('.lido-art')||image).getBoundingClientRect());
@@ -384,13 +399,16 @@ function choreograph(canvas,phone,i){
       }
       return offset(nav,navZoom)*focusNav+offset(hero,typeZoom)*focusType+offset(buttonBox,linkZoom)*focusLink;
     }
-    const endScale=stacked?Math.min(.94,(room.height-phoneH-32)/h):.735;
-    const x=stacked?0:-w*.169;
+    const compact=room.width<650&&!stacked;
+    const endScale=stacked?Math.min(.94,(room.height-phoneH-32)/h):
+      compact?Math.min(.735,(room.width-phoneW-36)/w):.735;
+    const x=stacked?0:compact?-(phoneW+12)/2:-w*.169;
+    const phoneX=stacked?0:compact?(w*endScale+12)/2:w*.383;
     const y=stacked?-(phoneH+22)/2:0;
     canvas.style.transform='translate('+ (pan('x','w',w)+x*done)+'px,'+(pan('y','h',h)+y*done)+'px) scale('+mix(zoom,endScale,done)+')';
     const rise=at(11.22,12.44);
     phone.style.opacity=rise;
-    phone.style.transform='translate('+(stacked?0:w*.383)+'px,'+((stacked?(h*endScale+22)/2:0)+phoneH*.19*(1-rise))+'px) scale('+(.84+.16*rise)+')';
+    phone.style.transform='translate('+phoneX+'px,'+((stacked?(h*endScale+22)/2:0)+phoneH*.19*(1-rise))+'px) scale('+(.84+.16*rise)+')';
     phoneParts.forEach((part,j)=>reveal(part,at(11.67+j*.13,12.24+j*.13),18));
     screen.style.clipPath=layout===1?'none':'inset(0 '+(100-100*layout)+'% '+(100-100*layout)+'% 0)';
     screen.style.opacity=at(.36,1.28);
@@ -566,4 +584,96 @@ function hoverFilms(dialog,indexPane){
   reduced.addEventListener('change',dismiss);
   window.addEventListener('keydown',event=>{if(event.key==='Escape')dismiss()});
   return {bind,dismiss,position:item=>active?.item===item?active.cut.position():0};
+}
+
+// A pair of native, independently scrollable contact strips around the mark.
+// Reuse the live screens so every print opens its own full-resolution film.
+function mountPrints(showFilm){
+  const holder=document.querySelector('.opening-prints');
+  const media=matchMedia('(max-width: 650px) and (orientation: portrait)');
+  function mount(){
+    if(!media.matches){holder.replaceChildren();return}
+    for(const row of [[2,5,0,1,3],[1,6,4,3,5]]){
+      const lane=document.createElement('div');
+      lane.className='print-lane';
+      for(const i of row){
+        const btn=document.createElement('button');
+        btn.type='button';
+        btn.setAttribute('aria-label','Watch '+projects[i][1]+' being built');
+        btn.style.setProperty('--order',lane.childElementCount);
+        btn.setAttribute('aria-haspopup','dialog');
+        btn.append(makeScreen(i));
+        btn.onclick=()=>showFilm(i);
+        lane.append(btn);
+      }
+      holder.append(lane);
+      // Tilt the prints, keeping the scroll axis level for vertical flicks
+      // starting on a card. Rotated scrollers can trap them on Chromium.
+      const tilt=()=>lane.style.setProperty('--offset',lane.scrollLeft+'px');
+      lane.addEventListener('scroll',tilt,{passive:true});
+      lane.scrollLeft=(lane.scrollWidth-lane.clientWidth)/2;
+      tilt();
+    }
+  }
+  mount();
+  media.addEventListener('change',mount);
+}
+
+function reelPosition(){
+  const marker=document.getElementById('reel').getBoundingClientRect().top;
+  const previous=document.getElementById('work').getBoundingClientRect().top;
+  return {start:marker+scrollY,unit:(marker-previous)/(reelStops[0]-7.28)};
+}
+
+function seekReel(reel,index){
+  if(!reel.closest('.pinned'))return drawReel(reel,index,1);
+  const {start,unit}=reelPosition();
+  window.scrollTo({top:start+(reelStops[index]-reelStops[0])*unit,behavior:'smooth'});
+}
+
+// Horizontal movement follows the same camera path as vertical scrolling.
+// Let the browser keep vertical inertia and pinch zoom. Only take over once
+// the direction is clear, and never open a film at the end of a swipe.
+function bindReelSwipes(reel){
+  let drag,blockClick=false;
+  const track=reel.querySelector('.reel-track');
+  track.addEventListener('pointerdown',e=>{
+    blockClick=false;
+    if(e.pointerType!=='touch'||!e.isPrimary||innerWidth>650)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,index:Number(reel.dataset.frame),active:false};
+  });
+  track.addEventListener('pointermove',e=>{
+    if(!drag||e.pointerId!==drag.id)return;
+    const dx=drag.x-e.clientX,dy=drag.y-e.clientY;
+    if(!drag.active){
+      if(Math.abs(dx)<9)return;
+      if(Math.abs(dy)>Math.abs(dx)){drag=null;return}
+      drag.active=true;
+      blockClick=true;
+      track.setPointerCapture(e.pointerId);
+      if(reel.closest('.pinned'))Object.assign(drag,reelPosition());
+    }
+    const direction=Math.sign(dx);
+    drag.target=Math.max(0,Math.min(2,drag.index+direction));
+    drag.distance=Math.abs(dx);
+    if(!drag.unit||drag.target===drag.index)return;
+    const fraction=clamp(drag.distance/(innerWidth*.75));
+    const left=Math.min(drag.index,drag.target);
+    const progress=direction>0?fraction:1-fraction;
+    // Invert the smoothstep in drawReel, keeping the card under the finger.
+    const u=.5-Math.sin(Math.asin(1-2*progress)/3);
+    const t=(left===0?9.72:10.59)+.55*u;
+    window.scrollTo({top:drag.start+(t-reelStops[0])*drag.unit,behavior:'instant'});
+  });
+  function release(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    if(drag.active)seekReel(reel,drag.distance>innerWidth*.14&&e.type==='pointerup'?drag.target:drag.index);
+    drag=null;
+  }
+  track.addEventListener('pointerup',release);
+  track.addEventListener('pointercancel',release);
+  track.addEventListener('click',e=>{
+    if(blockClick&&e.detail){e.preventDefault();e.stopPropagation()}
+    blockClick=false;
+  },true);
 }

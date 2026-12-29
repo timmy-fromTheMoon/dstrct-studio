@@ -1,5 +1,5 @@
-import { mountSonicField } from './sonic-field.js?v=signal-3';
-import { drawReel, reelStops, reelEnd } from './portfolio.js?v=cuts-1';
+import { mountSonicField } from './sonic-field.js?v=pocket-1';
+import { drawReel, reelStops, reelEnd } from './portfolio.js?v=pocket-1';
 import { appendThreadCurve, paintThread, threadIntersection, visibleThread } from './thread-path.js?v=signal-3';
 
 const clamp = n => Math.min(1, Math.max(0,n));
@@ -30,6 +30,7 @@ export function mountStudioScenes({reducedMotion}) {
   const field = stage.querySelector('.sound-field');
   const sound = stage.querySelector('.sound-story');
   const sheet = stage.querySelector('.contact-sheet');
+  const prints = document.querySelector('.opening-prints');
   const backdrop = journey.querySelector('.backdrop');
   const [interior,product] = backdrop.children;
   const features = [...stage.querySelectorAll('.feature')];
@@ -42,7 +43,7 @@ export function mountStudioScenes({reducedMotion}) {
   const film = document.querySelector('.brand-film');
   const origin = film.querySelector('.brand-film-ink .district-period');
   const terminal = document.querySelector('[data-thread-terminal]');
-  const fallback = matchMedia('(max-height:550px), (max-width:339px)');
+  const fallback = matchMedia('(max-height:550px), (max-width:309px)');
   let dispose;
   function refresh() {
     dispose?.();
@@ -63,7 +64,7 @@ export function mountStudioScenes({reducedMotion}) {
     const controller = new AbortController();
     const {signal} = controller;
     journey.classList.add('pinned');
-    journey.style.height=(holdEnd+2)*100+'svh';
+    journey.style.height='calc('+(holdEnd+1)*100+'svh + var(--stage-size,100svh))';
     canvas.classList.add('active');
     document.body.append(canvas);
     // Real fragment links land in the still part of each scene, even on a deep link.
@@ -86,23 +87,29 @@ export function mountStudioScenes({reducedMotion}) {
       return img;
     });
     const lines=features.map(el=>[...el.querySelectorAll('.feature-copy > .eyebrow,h1 > span,h2 > span,.feature-copy > p:not(.eyebrow),.feature-copy > button')]);
-    let thickness, endThickness, endColor, headline, tileSize, bottom, warmed=false;
+    let thickness, endThickness, endColor, headline, tileSize, bottom, unit, phone, warmed=false;
     let width,height,top,portrait,originX,originY,finalX,finalY,route,ringRadius,cardWidth,cardHeight;
     let gallery, focus,frame,coords=[],pulse,mouse,dirty=true;
+    let ripple, waveOpen=false;
     const observer = new ResizeObserver(resize);
     document.fonts.ready.then(()=>{if(!signal.aborted)resize()});
     for(const el of [stage,film,document.body,terminal]) observer.observe(el);
     function measure(){
       const y=scrollY;
       const rect=stage.getBoundingClientRect();
-      top=journey.getBoundingClientRect().top+y+rect.height;
+      // Keep chapter positions stable as the address bar retracts. Only the
+      // visible stage grows, never the distance between the scroll markers.
+      unit=film.getBoundingClientRect().height;
+      top=journey.getBoundingClientRect().top+y+unit;
       width=rect.width;
       height=rect.height;
+      phone=width<=650 && height>=width;
       portrait=width<=760 || width<=height;
       const dpr=Math.min(2,devicePixelRatio||1);
       for(const c of [ctx,back]){
-        c.canvas.width=Math.round(width*dpr);
-        c.canvas.height=Math.round(c.canvas.clientHeight*dpr);
+        const px=Math.round(width*dpr),py=Math.round(c.canvas.clientHeight*dpr);
+        if(c.canvas.width!==px)c.canvas.width=px;
+        if(c.canvas.height!==py)c.canvas.height=py;
         c.setTransform(dpr,0,0,dpr,0,0);
         c.lineCap=c.lineJoin='round';
       }
@@ -117,7 +124,7 @@ export function mountStudioScenes({reducedMotion}) {
       finalY=end.top+end.height/2+y;
       const contact=document.querySelector('#contact').getBoundingClientRect();
       const pit=document.querySelector('.glyph-pit-field').getBoundingClientRect();
-      const baseY=top+(holdEnd+.5)*height;
+      const baseY=top+holdEnd*unit+height*.5;
       bottom=document.documentElement.scrollHeight-document.documentElement.clientHeight;
       const mobile=width<=650;
       const studioTitle=document.querySelector('.studio-intro h2').getBoundingClientRect();
@@ -130,22 +137,27 @@ export function mountStudioScenes({reducedMotion}) {
       // Vertical tangents are shared at each turn. Keeping y monotonic
       // allows clipping by scroll without retracing the entire document.
       const w=width, s=studioTitle.height, c=contactTitle.height;
-      const shoulder=mobile?.952:.569;
+      const shoulder=mobile?.944:.569;
       const waist=contact.top+y-80;
       const gutter=mobile?.96:.627;
       route=[[w*.5,baseY]];
       function bend(ax,ay,bx,by,x,v){
         appendThreadCurve(route,[ax*w,ay],[bx*w,by],[x*w,v]);
       }
-      bend(.5,baseY+(first-baseY)*.46,.145,first-s*.66,.145,first-s*.14);
-      bend(.145,first+s*.55,shoulder,first+s*.21,shoulder,first+s*1.5);
+      if(phone){
+        bend(.5,baseY+(first-baseY)*.38,.038,first-s*.7,.038,first+s*.18);
+        bend(.038,first+s*1.66,shoulder,first+s*.62,shoulder,first+s*1.44);
+      }else{
+        bend(.5,baseY+(first-baseY)*.46,.145,first-s*.66,.145,first-s*.14);
+        bend(.145,first+s*.55,shoulder,first+s*.21,shoulder,first+s*1.5);
+      }
       if(mobile){
         bend(.952,first+s*1.94,.927,waist-168,.95,waist);
       }else{
         bend(.569,first+s*1.64,.58,waist-60,.55,waist);
       }
       bend(mobile?.972:.48,waist+140,.036,second-24,.036,second+c*.49);
-      bend(.036,second+c*1.2,gutter,second+c*.6,gutter,second+c*1.45);
+      bend(.036,second+c*(phone?1.55:1.2),gutter,second+c*(phone?.84:.6),gutter,second+c*1.45);
       const fieldTop=pit.top+y;
       bend(gutter,fieldTop-12,.81,fieldTop,.81,fieldTop+pit.height*.18);
       bend(.81,fieldTop+pit.height*.41,.227,fieldTop+pit.height*.41,.227,fieldTop+pit.height*.7);
@@ -161,18 +173,18 @@ export function mountStudioScenes({reducedMotion}) {
           :centerY+(lower?r:-r)-el.offsetHeight*.5;
         pose(el,x,v);
       });
-      cardWidth=portrait?Math.min(width*.85,height*.565):Math.min(width*.485,height*.907,868);
+      cardWidth=portrait?Math.min(width*(phone?.89:.85),height*.565):Math.min(width*.485,height*.907,868);
       cardHeight=cardWidth/1.62+34;
-      const titleY=Math.max(80,height*(portrait?.13:.106));
+      const titleY=Math.max(76,height*(phone?.116:portrait?.13:.106));
       heading.style.top=titleY+'px';
       const areaTop=titleY+heading.offsetHeight+(portrait?18:12);
       const areaBottom=height-82;
       const mid=(areaTop+areaBottom)/2;
       const tall=height/width>1.16;
-      const gap=portrait?Math.min(width*.073,50):Math.min(width*.055,88);
+      const gap=portrait?Math.min(width*(phone?.054:.073),50):Math.min(width*.055,88);
       const rowHeight=(areaBottom-areaTop)/2;
       const itemWidth=Math.min((width*(portrait?.92:.89)-gap)/2, (rowHeight-47)*1.62);
-      const itemHeight=tall?Math.min(rowHeight-65,itemWidth*1.26):itemWidth/1.62;
+      const itemHeight=phone?Math.min(rowHeight-49,itemWidth*1.34):tall?Math.min(rowHeight-65,itemWidth*1.26):itemWidth/1.62;
       const offsetX=(itemWidth+gap)/2;
       const offsetY=Math.min(rowHeight/2,(itemHeight+34)/2+(tall?32:18));
       gallery={mid,offsetX,offsetY,itemWidth,itemHeight};
@@ -182,9 +194,9 @@ export function mountStudioScenes({reducedMotion}) {
       journey.classList.toggle('vertical',itemHeight>itemWidth*.94);
       focus=features.map((el,i)=>{
         const copy=el.querySelector('.feature-copy');
-        const space=height-82-copy.offsetTop-copy.offsetHeight-20;
+        const space=height-(phone?96:82)-copy.offsetTop-copy.offsetHeight-20;
         const scale=portrait? Math.min(1,Math.max(.43,space/(cardWidth/1.62))):1;
-        return {x:portrait?centerX:(i?.306:.694)*width, y:portrait?height-82-space*.5:height*.5,scale};
+        return {x:portrait?centerX:(i?.306:.694)*width, y:portrait?height-(phone?96:82)-space*.5:height*.5,scale};
       });
       // Measure in the copy's own coordinates so repeated resizes do not
       // accumulate transforms from a partially completed transition.
@@ -215,6 +227,8 @@ export function mountStudioScenes({reducedMotion}) {
       const photos=ease(t,-.96,-.58)*(1-ease(t,-.35,.04));
       visible(sheet,photos);
       film.style.setProperty('--departure',1-ease(t,-1,-.82));
+      if(phone)film.style.setProperty('--drift-away',ease(t,-.98,-.64));
+      if(prints.inert!==(phone&&t>-.7))prints.inert=phone&&t>-.7;
       if(photos>0){
         tiles.forEach((img,i)=>{
           const [u,v,s]=pos[i];
@@ -248,7 +262,7 @@ export function mountStudioScenes({reducedMotion}) {
       }
       const soundAlpha=ease(p,0,.12)*(1-ease(p,.91,1));
       visible(field,soundAlpha);
-      if(p>0&&p<1)sonic.draw(p,width,height,ringRadius);
+      if(p>0&&p<1)sonic.draw(p,width,height,ringRadius,ripple);
       const caption=ease(p,.22,.36)*(1-ease(p,.69,.83));
       visible(sound,caption);
       if(caption>0){
@@ -280,10 +294,16 @@ export function mountStudioScenes({reducedMotion}) {
       frame=0;
       if(dirty)measure();
       const y=Math.max(0,scrollY);
-      const t=(y-top)/height;
+      const t=(y-top)/unit;
       const cx=width/2, cy=height/2;
       const mix=ease(t,.67,1.60),dive=ease(t,2.04,2.72);
       const p=clamp((t-2.72)/2);
+      waveOpen=phone&&p>.34&&p<.7;
+      if(ripple){
+        ripple.age=clamp((time-ripple.start)/940);
+        if(!waveOpen||ripple.age>=1)ripple=null;
+        else schedule();
+      }
       const ring=ease(t,4.34,5.14),wind=ease(t,5.60,6.44);
       const spread=ease(t,6.38,7.09),gather=ease(t,8.19,8.89);
       const show=spread*(1-gather);
@@ -376,7 +396,7 @@ export function mountStudioScenes({reducedMotion}) {
         const h0=headline[0],h1=headline[1];
         const topY=lerp(h0.y,h1.y,mix);
         const size=lerp(h0.h,h1.h,mix);
-        const mobileShort=portrait&&height<=710&&width<=760;
+        const mobileShort=!phone&&portrait&&height<=710&&width<=760;
         const fromY=Math.max(-.07*height,originY-y);
         const x1=lerp(originX,width*(portrait?.86:lerp(.22,.805,mix)),ease(t,-.5,-.05));
         const edge=lerp(.052,.954,mix)*width;
@@ -410,7 +430,7 @@ export function mountStudioScenes({reducedMotion}) {
         const stretch=ease(t,.04,.298);
         if(portrait) {
           const a=topY+size*1.32;
-          appendThreadCurve(strand,[x3,lobeY+size*.66],[.953*w,topY+size*.659],[.953*w,a],stretch);
+          appendThreadCurve(strand,[x3,lobeY+size*(phone?.49:.66)],[.953*w,topY+size*(phone?.91:.659)],[.953*w,a],stretch);
           appendThreadCurve(strand,[.953*w,topCard+.031*h],[.804*w,topCard-.03*h],[cardX,topCard+.03*h],stretch);
         } else {
           appendThreadCurve(strand,[edge,lobeY+size*.413],
@@ -550,6 +570,13 @@ export function mountStudioScenes({reducedMotion}) {
     function resize(){dirty=true;schedule()}
     window.addEventListener('resize',resize,{signal});
     window.addEventListener('scroll',schedule,{signal,passive:true});
+    window.addEventListener('pointerdown',e=>{
+      if(!waveOpen||!e.isPrimary||e.target.closest('button,a,dialog,nav'))return;
+      const y=e.clientY/height-.5;
+      if(Math.abs(y)>.23)return;
+      ripple={x:e.clientX/width-.5,y:Math.min(.13,Math.max(-.11,y)),start:performance.now()};
+      schedule();
+    },{signal,passive:true});
     window.addEventListener('pointermove',e=>{
       if(e.pointerType!=='mouse')return;
       const here=[e.clientX,e.clientY];
@@ -574,6 +601,8 @@ export function mountStudioScenes({reducedMotion}) {
       journey.removeAttribute('style');
       canvas.classList.remove('active');
       film.style.removeProperty('--departure');
+      film.style.removeProperty('--drift-away');
+      prints.inert=false;
       stage.append(canvas);
       terminal.removeAttribute('data-thread-landed');
       for (const el of [stage,sheet,field,sound,...sound.children,...lines.flat(),backdrop,interior,product,...features,process,...notes,heading,reel,...samples,...labels]){
